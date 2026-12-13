@@ -35,7 +35,12 @@ Verified GhaylShield source, migration and test selection.
 - Passed · `Shield.Tests.RulesTests.TreatmentAndAcceptanceHaveSeparateOwnersAndDeadlines`
 - Passed · `Shield.Tests.RulesTests.EvidenceApprovalDoesNotCompleteAnIndependentPlan`
 
-http · no completed run recorded.
+**http** · 4/4 passed. Exit code 0.
+
+- Passed · `Integration.Tests.Tests.Shield.ProductBoundaryTests.TenantAndRoleBoundariesPersistAcrossRequests`
+- Passed · `Integration.Tests.Tests.Shield.ProductBoundaryTests.ScopedQueueHistoryAndRevocation`
+- Passed · `Integration.Tests.Tests.Shield.ProductBoundaryTests.AnonymousCannotReadOrWrite`
+- Passed · `Integration.Tests.Tests.Shield.ProductBoundaryTests.ViewOnlyAndImpersonatedManagersCannotMutate`
 
 ## [f92365462806](https://github.com/GhaylStack/ghayl-shield/commit/f92365462806c57b05b84a2a6333cb77b5ba0634)
 
