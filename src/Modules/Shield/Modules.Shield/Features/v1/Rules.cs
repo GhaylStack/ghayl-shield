@@ -21,26 +21,71 @@ internal static class Rules
 
     internal static Document? Apply(Document? current, Change change, Guid actor, DateTimeOffset now)
     {
+        var note = change.Text?.Trim() ?? string.Empty;
+        var today = Today(now);
+        if (actor == Guid.Empty) return null;
         if (current is null)
         {
-            if (change.Action != "create" || !Valid(change.Text) || !Valid(change.Control) ||
+            if (change.Action != "create" || change.Version != 0 || !Valid(change.Text) || !Valid(change.Control) ||
+                change.Reviewer == Guid.Empty || change.Reviewer == actor || Normalize(change.RiskCode) is not { } risk ||
                 change.Due is not { Year: >= 1900 } due) return null;
-            return new Document(change.Text!.Trim(), change.Control!.Trim(), actor, due, "open",
-                [new Decision("create", string.Empty, actor, now)]);
+            return new Document(note, change.Control!.Trim(), actor, due, "open",
+                [new Decision("create", risk, actor, now, due, change.Reviewer)], risk, change.Reviewer);
         }
 
-        if (current.History.Count >= 500) return null;
-        var note = change.Text?.Trim() ?? string.Empty;
-        var status = change.Action switch
+        if (change.Version != current.Revision) return null;
+        bool owner = actor == current.Owner;
+        bool reviewer = !owner && actor == current.Reviewer && actor != current.Submitter;
+        bool future = change.Due > today;
+        var next = change.Action switch
         {
-            "submit" when actor == current.Owner && (current.Status is "open" or "returned") &&
-                Normalize(note) is not null => "pending",
-            "approve" when actor != current.Owner && current.Status == "pending" => "approved",
-            "return" when actor != current.Owner && current.Status == "pending" && Valid(note) => "returned",
+            "assign" when owner && change.Owner != Guid.Empty && change.Reviewer != Guid.Empty &&
+                change.Owner != change.Reviewer && change.Reviewer != current.Submitter &&
+                change.Reviewer != current.Requester && Valid(note)
+                => current with { Owner = change.Owner, Reviewer = change.Reviewer, Status = "open",
+                    Evidence = null, Submitter = null, AwaitingVerification = false },
+            "submit" when owner && current.Status is "open" or "returned" && Normalize(note) is not null
+                => current with { Status = "pending", Submitter = actor, Evidence = note, AwaitingVerification = current.TaskDue.HasValue },
+            "approve" when reviewer && current.Status == "pending" => current with { Status = "approved", TaskDue = current.ReturnRevision.HasValue ? null : current.TaskDue,
+                    Task = current.ReturnRevision.HasValue ? null : current.Task, ReturnRevision = null, AwaitingVerification = false },
+            "return" when reviewer && current.Status == "pending" && Valid(note) => current with { Status = "returned",
+                    TaskDue = change.Due ?? current.TaskDue ?? current.Due, Task = note,
+                    ReturnRevision = current.Revision + 1, AwaitingVerification = false },
+            "renew" when owner && current.Status == "approved" && future
+                => current with { Status = "open", Due = change.Due!.Value, Evidence = null, Submitter = null },
+            "applicable" or "exclude" when reviewer && Valid(note) => current with { Applicable = change.Action == "applicable", ApplicabilityReason = note },
+            "plan" when owner && Valid(note) && current.TaskDue is null && change.Due >= today
+                => current with { TaskDue = change.Due, Task = note },
+            "progress" when owner && current.TaskDue.HasValue && Valid(note) => current with { AwaitingVerification = false },
+            "complete" when owner && current.TaskDue.HasValue && Valid(note) && !current.AwaitingVerification
+                => current with { AwaitingVerification = true },
+            "verify" when reviewer && current.AwaitingVerification && Valid(note)
+                => current with { TaskDue = null, Task = null, ReturnRevision = null, AwaitingVerification = false },
+            "request" when owner && Valid(note) && future && change.Due <= today.AddYears(1) &&
+                !(current.RequestedUntil > today) && !(current.AcceptedUntil > today)
+                => current with { RequestedUntil = change.Due, Requester = actor },
+            "accept" when reviewer && current.Requester != actor && current.RequestedUntil > today && Valid(note)
+                => current with { AcceptedUntil = current.RequestedUntil, RequestedUntil = null, Requester = null },
+            "decline" when reviewer && current.Requester != actor && current.RequestedUntil.HasValue && Valid(note)
+                => current with { RequestedUntil = null, Requester = null },
             _ => null
         };
-        if (status is null) return null;
-        var decision = new Decision(change.Action, status == "approved" ? string.Empty : note, actor, now);
-        return current with { Status = status, History = [.. current.History, decision] };
+        if (next is null) return null;
+        var date = change.Action switch
+        {
+            "renew" or "plan" or "request" => change.Due,
+            "return" => next.TaskDue,
+            "accept" => current.RequestedUntil,
+            _ => null
+        };
+        var description = change.Action switch
+        {
+            "assign" => $"{next.Reviewer} {note}",
+            "renew" or "approve" => string.Empty,
+            _ => note
+        };
+        var decision = new Decision(change.Action, description,
+            actor, now, date, change.Action is "plan" or "return" or "assign" ? next.Owner : null);
+        return next with { Revision = current.Revision + 1, History = [.. current.History.TakeLast(19), decision] };
     }
 }

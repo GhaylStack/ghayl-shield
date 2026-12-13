@@ -1,3 +1,6 @@
+using GhaylShield.Modules.Identity.Contracts.Services;
+using GhaylShield.Modules.Organizations.Contracts;
+using GhaylShield.Modules.Shield.Contracts.Authorization;
 using System.Text.Json;
 using Finbuckle.MultiTenant.Abstractions;
 using GhaylShield.Framework.Core.Context;
@@ -23,23 +26,76 @@ internal static class Records
         ?? throw new InvalidDataException();
 
     internal static async Task<IResult> ListAsync(ShieldDbContext db, ICurrentUser user,
-        IMultiTenantContextAccessor<AppTenantInfo> accessor, CancellationToken ct, int page = 1)
+        IMultiTenantContextAccessor<AppTenantInfo> accessor, IOrganizationParticipants participants,
+        HttpContext http, CancellationToken ct, int page = 1, bool overdue = false, Guid? unitId = null, string? risk = null,
+        Guid? owner = null, string? status = null, string? code = null, bool export = false, int? before = null)
     {
         var tenant = accessor.MultiTenantContext.TenantInfo?.Id;
         if (!Allowed(tenant, user.GetTenant(), user.GetUserId())) return Results.Forbid();
         if (page is < 1 or > 100000) return Results.BadRequest();
-        var rows = await db.Entries.AsNoTracking().Where(x => x.TenantId == tenant)
-            .OrderBy(x => x.Code).Skip((page - 1) * 20).Take(21).ToListAsync(ct).ConfigureAwait(false);
+        http.Response.Headers.CacheControl = "no-store";
+        var units = await participants.ListActiveUnitsAsync(ShieldPermissions.View, ct).ConfigureAwait(false);
+        var ids = units.Select(u => u.Id).ToArray();
+        var today = Rules.Today(TimeProvider.System.GetUtcNow());
+        var query = db.Entries.AsNoTracking().Where(x => x.TenantId == tenant && ids.Contains(x.UnitId));
+        if (unitId.HasValue) query = query.Where(x => x.UnitId == unitId.Value);
+        if (risk is not null)
+        {
+            if (Rules.Normalize(risk) is not { } key) return Results.BadRequest();
+            query = query.Where(x => x.RiskCode == key);
+        }
+        if (owner.HasValue) query = query.Where(x => x.Owner == owner.Value);
+        if (status is not null)
+        {
+            if (status is not ("open" or "pending" or "approved" or "returned")) return Results.BadRequest();
+            query = query.Where(x => x.Status == status);
+        }
+        if (code is not null)
+        {
+            if (Rules.Normalize(code) is not { } control) return Results.BadRequest();
+            query = query.Where(x => x.Code == control);
+        }
+        if (before.HasValue)
+        {
+            if (!unitId.HasValue || code is null || before <= 0 || export) return Results.BadRequest();
+            var events = await db.Activities.AsNoTracking()
+                .Where(x => x.TenantId == tenant && query.Any(r => r.Id == x.EntryId) && x.Revision < before.Value)
+                .OrderByDescending(x => x.Revision).Take(20).ToListAsync(ct).ConfigureAwait(false);
+            return Results.Ok(events.AsEnumerable().Reverse().Select(x =>
+                JsonSerializer.Deserialize<Decision>(x.Payload, JsonSerializerOptions.Web)).ToArray());
+        }
+        query = query.Include(x => x.Risk);
+        var late = query.Where(x => x.ReviewDue < today || x.TaskDue < today ||
+            (x.Code == x.Risk.PrimaryCode && x.Risk.AcceptedUntil <= today));
+        if (export)
+        {
+            if (http.User.HasClaim(c => c.Type == ClaimConstants.ActorSubject)) return Results.Forbid();
+            var records = await (overdue ? late : query).OrderBy(x => x.Code).ThenBy(x => x.UnitId)
+                .Take(2001).ToListAsync(ct).ConfigureAwait(false);
+            if (records.Count > 2000) return Results.UnprocessableEntity();
+            db.Downloads.Add(new Download
+            {
+                TenantId = tenant!, Actor = user.GetUserId(), At = TimeProvider.System.GetUtcNow(), Rows = records.Count,
+                Filters = JsonSerializer.Serialize(new { overdue, unitId, risk, owner, status, code })
+            });
+            await db.SaveChangesAsync(ct).ConfigureAwait(false);
+            return Results.File(Report.Render(records), "text/csv; charset=utf-8", "shield.csv");
+        }
+        var overdueCount = await late.CountAsync(ct).ConfigureAwait(false);
+        var total = await query.CountAsync(ct).ConfigureAwait(false);
+        var rows = await (overdue ? late : query).OrderBy(x => x.Code).ThenBy(x => x.UnitId)
+            .Skip((page - 1) * 20).Take(21).ToListAsync(ct).ConfigureAwait(false);
         return Results.Ok(new
         {
+            units, total, overdueCount,
             more = rows.Count > 20,
-            today = Rules.Today(TimeProvider.System.GetUtcNow()),
-            items = rows.Take(20).Select(x => new { x.Code, x.Version, data = Read(x) }).ToArray()
+            today,
+            items = rows.Take(20).Select(x => new { x.UnitId, x.Code, x.Version, primaryCode = x.Risk.PrimaryCode, data = Read(x) with { AcceptedUntil = x.Risk.AcceptedUntil } }).ToArray()
         });
     }
 
     internal static async Task<IResult> SaveAsync(Change request, ShieldDbContext db, ICurrentUser user,
-        IMultiTenantContextAccessor<AppTenantInfo> accessor, HttpContext http, CancellationToken ct)
+        IMultiTenantContextAccessor<AppTenantInfo> accessor, IOrganizationParticipants participants, IUserProfileService profiles, HttpContext http, CancellationToken ct)
     {
         var tenant = accessor.MultiTenantContext.TenantInfo?.Id;
         var actor = user.GetUserId();
@@ -48,21 +104,44 @@ internal static class Records
         var code = Rules.Normalize(request.Code);
         if (code is null || request.Version < 0) return Results.BadRequest();
 
-        var row = await db.Entries.SingleOrDefaultAsync(x => x.TenantId == tenant && x.Code == code, ct)
+        var unit = request.UnitId;
+        if (!await participants.IsActiveUnitAsync(unit, ct).ConfigureAwait(false) ||
+            !await CanManageAsync(profiles, participants, actor, unit, ct).ConfigureAwait(false))
+            return Results.Forbid();
+        var row = await db.Entries.Include(x => x.Risk).SingleOrDefaultAsync(x => x.TenantId == tenant && x.UnitId == unit && x.Code == code, ct)
             .ConfigureAwait(false);
         if ((row?.Version ?? 0) != request.Version) return Results.Conflict();
         var next = Rules.Apply(row is null ? null : Read(row), request, actor, TimeProvider.System.GetUtcNow());
         if (next is null) return Results.UnprocessableEntity();
+        if (row is not null && request.Action is "request" or "accept" or "decline" && row.Risk.PrimaryCode != code)
+            return Results.UnprocessableEntity();
+        if ((row is null || request.Action == "assign") &&
+            (!await CanManageAsync(profiles, participants, next.Reviewer, unit, ct).ConfigureAwait(false) ||
+             !await CanManageAsync(profiles, participants, next.Owner, unit, ct).ConfigureAwait(false)))
+            return Results.UnprocessableEntity();
         var payload = JsonSerializer.Serialize(next, JsonSerializerOptions.Web);
         if (row is null)
         {
-            db.Entries.Add(new Entry { TenantId = tenant!, Code = code, Version = 1, Payload = payload });
+            var risk = await db.Risks.SingleOrDefaultAsync(x => x.TenantId == tenant && x.UnitId == unit &&
+                x.RiskCode == next.RiskCode, ct).ConfigureAwait(false);
+            if (risk is not null && risk.Title != next.Risk) return Results.Conflict();
+            risk ??= new Risk { TenantId = tenant!, UnitId = unit, RiskCode = next.RiskCode, Title = next.Risk, PrimaryCode = code };
+            row = new Entry { TenantId = tenant!, UnitId = unit, Code = code, RiskCode = next.RiskCode,
+                Payload = payload, Status = next.Status, Risk = risk };
+            db.Entries.Add(row);
         }
-        else
+        if (request.Action == "accept") row.Risk.AcceptedUntil = next.AcceptedUntil;
+        row.Owner = next.Owner;
+        row.Status = next.Status;
+        db.Activities.Add(new Activity
         {
-            row.Payload = payload;
-            row.Version++;
-        }
+            TenantId = tenant!, EntryId = row.Id, Revision = next.Revision,
+            Payload = JsonSerializer.Serialize(next.History[^1], JsonSerializerOptions.Web)
+        });
+        row.Payload = payload;
+        row.Version++;
+        row.ReviewDue = next.Status == "approved" ? null : next.Due;
+        row.TaskDue = next.TaskDue;
 
         try
         {
@@ -78,4 +157,9 @@ internal static class Records
             return Results.Conflict();
         }
     }
+
+    private static async Task<bool> CanManageAsync(IUserProfileService profiles, IOrganizationParticipants participants, Guid subject, Guid unit, CancellationToken ct) =>
+        (await profiles.GetAsync(subject.ToString(), ct).ConfigureAwait(false)).IsActive &&
+        await participants.HasScopeAsync(subject, unit, ShieldPermissions.View, ct).ConfigureAwait(false) &&
+        await participants.HasScopeAsync(subject, unit, ShieldPermissions.Manage, ct).ConfigureAwait(false);
 }

@@ -12,11 +12,54 @@ for (const manage of [false, true]) {
     if (manage) grants.push("Permissions.Shield.Records.Manage");
     await mockJsonResponse(page, "**/api/v1/identity/permissions**", grants);
     await mockJsonResponse(page, "**/api/v1/shield/records**", {
-      items: [], more: false, today: "2026-06-10",
+      items: [], units: [{ id: "u", name: "Audit" }], total: 0, overdueCount: 0, more: false, today: "2026-06-10",
     });
     await page.goto("/shield");
     await expect(page.getByText("No records on this page.")).toBeVisible();
-    await expect(page.locator('input[name="code"]')).toHaveCount(manage ? 1 : 0);
+    await expect(page.locator('details input[name="code"]')).toHaveCount(manage ? 1 : 0);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   });
+}
+
+for (const culture of ["ar-OM", "en-US"]) for (const theme of ["dark", "light"]) {
+  for (const width of [375, 768, 1280]) {
+    test(`reviewer keyboard decision ${culture} ${theme} ${width}`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 900 });
+      await page.addInitScript(value => localStorage.setItem("GhaylShield.theme", value), theme);
+      await seedAuthedSession(page, TEST_USER);
+      await installShellMocks(page);
+      await mockJsonResponse(page, "**/api/v1/identity/permissions**",
+        ["Permissions.Shield.Records.View", "Permissions.Shield.Records.Manage"]);
+      const actor = "91238061-c492-4d5e-b70e-12a0d44585e1";
+      const unitId = "22b3654d-4411-412c-93d4-d400a419cab8";
+      const row = { code: "AC-1", primaryCode: "AC-1", unitId, version: 2, data: {
+        riskCode: "R1", risk: "صلاحيات زائدة", control: "Access review", owner: actor, reviewer: TEST_USER.sub,
+        due: "2026-06-09", evidence: "EV-007", status: "pending",
+        history: ["create", "submit"].map(action => ({ action, actor, note: "EV-007", at: "2026-06-08T09:00:00Z" })),
+      } };
+      await page.route("**/api/v1/shield/records**", route => route.request().method() === "POST"
+        ? route.fulfill({ status: 409, json: {} })
+        : route.fulfill({ json: { items: [row], today: "2026-06-10", total: 1, overdueCount: 1,
+          units: [{ id: unitId, name: "Audit", arabicName: "التدقيق" }], more: false } }));
+      await page.goto("/shield?culture=" + culture);
+      const ar = culture === "ar-OM";
+      await expect(page.locator("html")).toHaveAttribute("dir", ar ? "rtl" : "ltr");
+      await expect(page.locator("article").getByText("EV-007", { exact: true }).first()).toBeVisible();
+      expect(await page.locator("html").evaluate(el => el.classList.contains("dark"))).toBe(theme === "dark");
+      const approval = ar ? "اعتماد الدليل" : "Approve evidence";
+      const summary = page.locator("article summary").filter({ hasText: approval });
+      await summary.focus();
+      await page.keyboard.press("Enter");
+      const button = page.getByRole("button", { name: approval, exact: true });
+      await expect(button).toBeVisible();
+      await page.keyboard.press("Tab");
+      await expect(button).toBeFocused();
+      await page.evaluate(() => document.fonts.ready);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+      const post = page.waitForRequest(req => req.method() === "POST" && req.url().endsWith("/shield/records"));
+      await page.keyboard.press("Enter");
+      expect((await post).postDataJSON()).toEqual({ code: "AC-1", version: 2, unitId, action: "approve" });
+      await expect(page.getByText(ar ? /الرمز مكرّر/ : /Duplicate code/)).toBeVisible();
+    });
+  }
 }

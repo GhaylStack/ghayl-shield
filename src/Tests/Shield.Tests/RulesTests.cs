@@ -28,13 +28,14 @@ public sealed class RulesTests
     public void ReviewerMustBeIndependentAndReturnRequiresReason()
     {
         var reviewer = Guid.NewGuid();
-        var start = Rules.Apply(null, new Change("C1", 0, "create", "Access", "Review", Today), Actor, Now)!;
+        var start = Rules.Apply(null, new Change("C1", 0, "create", "Access", "Review", Today, RiskCode: "R1", Reviewer: reviewer), Actor, Now)!;
         var submit = new Change("C1", 1, "submit", "E1");
         Assert.Null(Rules.Apply(start, submit, reviewer, Now));
         Assert.Null(Rules.Apply(start, submit with { Text = "https://example.test" }, Actor, Now));
         var pending = Rules.Apply(start, submit, Actor, Now)!;
         var approve = new Change("C1", 2, "approve");
         Assert.Null(Rules.Apply(pending, approve, Actor, Now));
+        Assert.Null(Rules.Apply(pending, approve, Guid.NewGuid(), Now));
         Assert.Null(Rules.Apply(pending, approve with { Action = "return" }, reviewer, Now));
         var back = Rules.Apply(pending, new Change("C1", 2, "return", "Missing date"), reviewer, Now)!;
         Assert.Null(Rules.Apply(back, approve, reviewer, Now));
@@ -45,4 +46,80 @@ public sealed class RulesTests
         Assert.Equal("E2", done.History[3].Note);
         Assert.Equal(reviewer, done.History[4].Actor);
     }
+
+    [Fact]
+    public void TreatmentAndAcceptanceHaveSeparateOwnersAndDeadlines()
+    {
+        var reviewer = Guid.NewGuid();
+        var create = new Change("C1", 0, "create", "Access", "Review", Today, RiskCode: "r1", Reviewer: reviewer);
+        Assert.Null(Rules.Apply(null, create with { Reviewer = Actor }, Actor, Now));
+        var start = Rules.Apply(null, create, Actor, Now)!;
+        Assert.Equal("R1", start.RiskCode);
+        var request = new Change("C1", 1, "request", "Exception", Due: Today.AddDays(5));
+        Assert.Null(Rules.Apply(start, request with { Due = Today.AddYears(2) }, Actor, Now));
+        var waiting = Rules.Apply(start, request, Actor, Now)!;
+        var accept = new Change("C1", 2, "accept", "Limited exposure");
+        Assert.Null(Rules.Apply(waiting, accept, Actor, Now));
+        Assert.Null(Rules.Apply(waiting, accept, reviewer, Now.AddDays(5)));
+        var accepted = Rules.Apply(waiting, accept, reviewer, Now)!;
+        Assert.Equal(request.Due, accepted.AcceptedUntil);
+        Assert.Equal("open", accepted.Status);
+        var plan = new Change("C1", 3, "plan", "Rotate keys", Due: Today);
+        Assert.Null(Rules.Apply(accepted, plan, reviewer, Now));
+        var planned = Rules.Apply(accepted, plan, Actor, Now)!;
+        Assert.Equal(Actor, planned.History[^1].AssignedTo);
+        var done = Rules.Apply(planned, new Change("C1", 4, "complete", "Rotated"), Actor, Now)!;
+        Assert.Equal(Today, done.TaskDue);
+        Assert.Null(Rules.Apply(done, new Change("C1", 5, "verify", "OK"), Actor, Now));
+        Assert.Null(Rules.Apply(done, new Change("C1", 5, "verify", "OK"), reviewer, Now)!.TaskDue);
+        Assert.Null(Rules.Apply(done, new Change("C1", 5, "exclude"), reviewer, Now));
+        Assert.False(Rules.Apply(done, new Change("C1", 5, "exclude", "Retired"), reviewer, Now)!.Applicable);
+    }
+
+    [Fact]
+    public void RenewalPreservesEvidenceAndRejectsReplayedDecisions()
+    {
+        var reviewer = Guid.NewGuid();
+        var start = Rules.Apply(null, new Change("C1", 0, "create", "A", "B", Today, RiskCode: "R1", Reviewer: reviewer), Actor, Now);
+        var pending = Rules.Apply(start, new Change("C1", 1, "submit", "E1"), Actor, Now);
+        var approval = new Change("C1", 2, "approve");
+        var approved = Rules.Apply(pending, approval, reviewer, Now);
+        var renewed = Rules.Apply(approved, new Change("C1", 3, "renew", Due: Today.AddDays(4)), Actor, Now)!;
+        Assert.Equal("open", renewed.Status);
+        Assert.Equal("E1", renewed.History[1].Note);
+        var resubmitted = Rules.Apply(renewed, new Change("C1", 4, "submit", "E2"), Actor, Now);
+        Assert.Null(Rules.Apply(resubmitted, approval, reviewer, Now));
+        Assert.Equal("approved", Rules.Apply(resubmitted, approval with { Version = 5 }, reviewer, Now)!.Status);
+    }
+
+    [Fact]
+    public void ReassignmentCannotPromoteSubmitterToReviewer()
+    {
+        var reviewer = Guid.NewGuid();
+        var start = Rules.Apply(null, new Change("C1", 0, "create", "Access", "Review", Today, RiskCode: "R1", Reviewer: reviewer), Actor, Now);
+        var pending = Rules.Apply(start, new Change("C1", 1, "submit", "E1"), Actor, Now);
+        var assign = new Change("C1", 2, "assign", "Rotation", Owner: Guid.NewGuid(), Reviewer: Actor);
+        Assert.Null(Rules.Apply(pending, assign, Actor, Now));
+        var reopened = Rules.Apply(pending, assign with { Reviewer = reviewer }, Actor, Now)!;
+        Assert.Equal("open", reopened.Status);
+        Assert.Null(Rules.Apply(reopened, new Change("C1", 3, "approve"), reviewer, Now));
+        Assert.Equal(assign.Owner, reopened.History[^1].AssignedTo);
+    }
+
+    [Fact]
+    public void RevisionContinuesBeyondFiveHundredWithBoundedLatestPage()
+    {
+        var reviewer = Guid.NewGuid();
+        var state = Rules.Apply(null, new Change("C1", 0, "create", "Access", "Review", Today, RiskCode: "R1", Reviewer: reviewer), Actor, Now)!;
+        for (int i = 1; i <= 500; i++)
+            state = Rules.Apply(state, new Change("C1", i, "applicable", "Reviewed"), reviewer, Now)!;
+        Assert.Equal(501, state.Revision);
+        Assert.Equal(20, state.History.Count);
+    }
+
+    [Theory]
+    [InlineData("=1+1", "\"'=1+1\"")]
+    [InlineData("  @x", "\"'  @x\"")]
+    [InlineData("غيل,\"أ\"", "\"غيل,\"\"أ\"\"\"")]
+    public void ExportEscapesText(string input, string expected) => Assert.Equal(expected, Report.Cell(input));
 }

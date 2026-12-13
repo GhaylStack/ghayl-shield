@@ -1,3 +1,4 @@
+using GhaylShield.Modules.Organizations.Contracts;
 using Asp.Versioning;
 using GhaylShield.Framework.Persistence;
 using GhaylShield.Framework.Shared.Constants;
@@ -24,6 +25,7 @@ public sealed class ShieldModule : IModule
     {
         ArgumentNullException.ThrowIfNull(builder);
         PermissionConstants.Register(ShieldPermissions.All);
+        builder.Services.AddSingleton<IOrganizationScopePermissions, ShieldScope>();
         builder.Services.AddHeroDbContext<ShieldDbContext>();
         builder.Services.AddScoped<IDbInitializer, ShieldDbInitializer>();
     }
@@ -47,4 +49,9 @@ public sealed class ShieldModule : IModule
         group.MapPost("/records", Records.SaveAsync).WithName("SaveShieldRecord")
             .RequirePermission(ShieldPermissions.Manage);
     }
+}
+
+internal sealed class ShieldScope : IOrganizationScopePermissions
+{
+    public IReadOnlyCollection<string> Permissions { get; } = [ShieldPermissions.View, ShieldPermissions.Manage];
 }
