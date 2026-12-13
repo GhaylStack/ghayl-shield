@@ -1,0 +1,23 @@
+# Architecture
+
+The tenant dashboard calls versioned ASP.NET Core endpoints in one modular application.
+
+## Request path
+
+1. `/shield` → `clients/dashboard/src/pages/shield.tsx`
+2. `GET /api/v1/shield/records` · `POST /api/v1/shield/records`
+3. `src/Modules/Shield/Modules.Shield` → `ShieldDbContext` → PostgreSQL 18.7
+
+List pages contain up to 20 records.
+
+## Permissions and storage
+
+`Permissions.Shield.Records.View` · `Permissions.Shield.Records.Manage`
+
+The workspace is shared across the tenant. Grant these permissions only to people who may see all its records. Use a non-root tenant without impersonation. Use two separate managers for submission and review.
+
+PostgreSQL enforces uniqueness of the normalized code within a tenant. New records use version 0. After HTTP 409 fetch the latest version and review the intended operation before retrying.
+
+The API and DbMigrator share module registration. Apply migrations through DbMigrator. Use Contracts for cross-module references.
+
+[GitHub](https://github.com/GhaylStack/ghayl-shield/tree/main/src/Modules/Shield) · [Development](development.md)

@@ -1,0 +1,10 @@
+{
+  "name": "ghayl-shield-handbook",
+  "private": true,
+  "scripts": {
+    "docs:build": "node scripts/build-docs.mjs"
+  },
+  "dependencies": {
+    "marked": "17.0.5"
+  }
+}
