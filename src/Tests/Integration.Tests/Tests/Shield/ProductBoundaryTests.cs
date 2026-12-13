@@ -467,8 +467,8 @@ public sealed class ProductBoundaryTests(GhaylWebApplicationFactory factory, ITe
         await Send(reviewer, "return", "Missing date", correction);
         var filter = $"{Route}?unitId={unitId}&risk=R1&mine=true&overdue=true";
         var csv = await owner.GetStringAsync(filter + "&export=true");
-        csv.ShouldContain(FormattableString.Invariant($"\"Rotate keys\",\"{plan:yyyy-MM-dd}\""));
-        csv.ShouldContain(FormattableString.Invariant($"\"5\",\"{correction:yyyy-MM-dd}\",\"Missing date\""));
+        csv.ShouldContain(string.Create(System.Globalization.CultureInfo.InvariantCulture, $"\"Rotate keys\",\"{plan:yyyy-MM-dd}\""));
+        csv.ShouldContain(string.Create(System.Globalization.CultureInfo.InvariantCulture, $"\"5\",\"{correction:yyyy-MM-dd}\",\"Missing date\""));
         csv.ShouldNotContain("EV-007");
         if (verifyPlanFirst) await Send(reviewer, "verify", "Checked");
         await Send(owner, "submit", "EV-008");
