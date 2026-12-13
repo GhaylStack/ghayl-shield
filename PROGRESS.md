@@ -50,3 +50,7 @@ On 542ef27, the reviewer sees the expired request date while decline is still av
 ## Theme lifetime review · 746d435
 
 Shield.Tests 15 · Architecture.Tests 64 · Integration.Tests 36. Verified both theme loaders after request disposal and checked tenant boundaries. See [test evidence](docs/TEST-EVIDENCE.md) for reproduction. Keep the remaining operational gates open.
+
+## Primary button accessibility · 4f1d830
+
+Rebuilt both clients after the contrast correction. The focused 40-state Chromium check passed. [Evidence](docs/TEST-EVIDENCE.md)

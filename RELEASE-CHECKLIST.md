@@ -30,3 +30,5 @@ Product CI now covers pushes to `codex/shield-release` and reviews targeting `bu
 - [ ] Verify independent-host recovery and the exact reviewed commit in CI.
 
 - [x] Theme lifetime review · 746d435. Release compiled with zero warnings. Passed the scoped product, tenant, permissions and cache-lifetime tests. [Evidence](docs/TEST-EVIDENCE.md)
+
+- [x] Both client builds and lint exited 0 at 4f1d830. All 40 primary button color and focus states passed. [Details](docs/TEST-EVIDENCE.md)
