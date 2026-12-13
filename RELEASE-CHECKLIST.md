@@ -8,16 +8,17 @@
 - [x] Run scoped HTTP checks with PostgreSQL and exercise the owner and reviewer with live browser sessions. تحققنا من النطاق والمراجعة بجلستين مستقلتين.
 - [x] Apply twice, list pending migrations and restore a synthetic database into a separate target. اختبرنا تكرار التطبيق والاستعادة في قاعدة منفصلة.
 - [ ] Repeat full clean startup on Linux and Windows. Recheck readiness and restart with persistent storage. أعِد فحص البداية النظيفة وإعادة التشغيل والتخزين الدائم على النظامين.
-- [ ] Complete all S01–S10 walkthroughs across roles and organizations, including timed session expiry and keyboard and screen reader checks. استكمل مصفوفة الأدوار والمؤسسات وانتهاء الجلسة بالوقت ولوحة المفاتيح وقارئ الشاشة.
+- [x] Four live roles, expiry, revocation, 12 keyboard layouts and cross-tenant and cross-unit HTTP checks. تحققنا من الأدوار وانتهاء الجلسة وسحبها وعزل الوحدات والمستأجرين.
+- [ ] Repeat the complete walkthrough in each layout with screen readers and field devices. استكمل كل المسارات مع قارئ الشاشة وعلى الأجهزة الميدانية.
 - [ ] Verify sustained load, backup policy and recovery on the target infrastructure. تحقّق من الأداء تحت حمل مستمر وسياسة النسخ والتعافي في البيئة المستهدفة.
 - [ ] Coordinator to verify required Actions on the exact release candidate and record the run IDs. يتولى المنسق التحقق من بوابات النسخة المرشحة وتسجيل معرّفات التشغيل.
 - [ ] Obtain review and release decision. تظل المراجعة وقرار الإصدار لدى المنسق.
 
-The current Product CI triggers exclude a draft targeting `build/initial-foundation`. The base runs for [preparation](https://github.com/GhaylStack/ghayl-shield/actions/runs/49101459828) and [CI](https://github.com/GhaylStack/ghayl-shield/actions/runs/49101459803) failed. The coordinator reported a billing block. Local evidence cannot fulfill these gates.
+Product CI now covers pushes to `codex/shield-release` and reviews targeting `build/initial-foundation`. The base runs for [preparation](https://github.com/GhaylStack/ghayl-shield/actions/runs/49101459828) and [CI](https://github.com/GhaylStack/ghayl-shield/actions/runs/49101459803) failed. The coordinator reported a billing block. Local evidence cannot fulfill these gates.
 
-لا تُشغّل القواعد الحالية فحص المنتج تلقائيًا لهذه المسودة. تعثّر تشغيلا الفرع الأساس وأفاد المنسق بوجود عائق فوترة. تظل بوابات الإصدار مطلوبة.
+تشمل القواعد الحالية دفع التغييرات إلى فرع التنفيذ ومراجعات فرع التأسيس. تعثّر تشغيلا الفرع الأساس وأفاد المنسق بوجود عائق فوترة. تظل بوابات الإصدار مطلوبة.
 
-- [ ] Run Shield.Tests, ProductBoundaryTests and tests/shield/records.spec.ts. Confirm both deadline orders, the overdue queue and filtered CSV on PostgreSQL. حافظنا على موعد إعادة الدليل وموعد الخطة المستقلة. يلزم تأكيد العرض والتصدير وحفظ القرارات على قاعدة حية.
+- [x] Verified both deadline orders, overdue queue and CSV on PostgreSQL at 4a4c001. See [S01–S10](docs/ACCEPTANCE.md). تحققنا من استقلال الموعدين ومن قائمة المتأخرات والتصدير.
 
 
 ## Windows review · 0ca4b5b

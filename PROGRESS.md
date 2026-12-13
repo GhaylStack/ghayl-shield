@@ -32,3 +32,11 @@ Run Shield.Tests, ProductBoundaryTests and tests/shield/records.spec.ts. Confirm
 ## Windows checkpoint · 0ca4b5b
 
 Release build, 14/14 unit, 64/64 architecture, 6/6 product HTTP and 106/106 additional HTTP tests passed. Chromium mocked suite, 14 passed. Connected login passed in both languages. See [test evidence](docs/TEST-EVIDENCE.md). Resume with clean Windows startup, data-preserving recovery, paired off-host recovery and remaining scope scenarios. Keep the draft open.
+
+## Windows acceptance · 4a4c001
+
+[Ten functional criteria](docs/ACCEPTANCE.md) verified locally. [Test evidence](docs/TEST-EVIDENCE.md#results) includes the shared permission-cache regression, the owner queue after risk expiry, decision-to-submission links, both plan and return deadlines, CSV and timed session expiry. The Release build passed, followed by 15 unit, 64 architecture and 21 HTTP passes. The unchanged dashboard passed its build, 15 mocked Chromium tests and a separate live four-user journey with 12 layouts and 19 events.
+
+Keep the draft open. Resume with [release gates](RELEASE-CHECKLIST.md) for clean installations, full screen-reader and field-device coverage, sustained load, off-host recovery and hosted CI. Existing pre-change events have no automatic evidence revision backfill. Old overwritten deadlines remain unrecoverable without historical records.
+
+تحققنا محليًا من البنود العشرة. تبقى المسودة مفتوحة إلى حين استكمال بوابات الإصدار.

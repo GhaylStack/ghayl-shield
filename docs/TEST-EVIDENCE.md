@@ -114,3 +114,56 @@ Existing Windows 11 Pro, SDK 11.0.101, Docker Linux 29.10.1, PostgreSQL 18.7, Ru
 - A separate seeded run reached /health/ready HTTP 200. Chromium signed in with two independent Acme tenant administrator sessions at 360 px Arabic RTL and 1440 px English LTR, read the authenticated profile and opened /shield without horizontal overflow. On a separate empty PostgreSQL fixture, EF generated the reverse SQL and psql executed it with ON_ERROR_STOP. DbMigrator then restored the original schema, table, column name, type and nullability inventory. Result: reversed 20261213112710_InitialShield to 0 reapplied 666 columns. No operational data was downgraded. The product live script passed with endpoints mapped to the isolated stack. On a disposable Acme tenant the owner and a separately authorized reviewer exercised the 12 live layouts, a denied decision after session revocation and a successful new-session decision. The script verified 16 persisted events and two approvals.
 
 Reproduce from the solution root using the project and filters in product.json. Use dotnet build src/GhaylShield.slnx -c Release -warnaserror -m:2, dotnet test for each project with -c Release --no-build and the indicated filters, npm run build per client and the Chromium product spec with --workers=1. The live probe ran the Release API and Vite directly with test-only PostgreSQL, Valkey, RustFS and Mailpit. No stock Aspire startup, clean OS install, production data rollback, off-host object recovery or final CI pass is inferred.
+
+## Windows acceptance · 2026-12-13 · 4a4c001
+
+[Acceptance register](ACCEPTANCE.md) · [Application source](https://github.com/GhaylStack/ghayl-shield/commit/4a4c0013e97dac1b0c5b294a43a2b15efae66496)
+
+Run from the private Windows checkout with DOTNET_PROCESSOR_COUNT=2. The first Release build rejected FormattableString in two new CSV assertions (S6618). Commit 4a4c001 uses invariant string creation. No analyzer settings changed.
+
+```powershell
+python scripts/validate-repository.py
+python .github/scripts/check-product.py
+dotnet build src/GhaylShield.slnx -c Release -warnaserror -m:2
+dotnet test src/Tests/Shield.Tests/Shield.Tests.csproj -c Release --no-build -m:2
+dotnet test src/Tests/Architecture.Tests/Architecture.Tests.csproj -c Release --no-build -m:2
+dotnet test src/Tests/Integration.Tests/Integration.Tests.csproj -c Release --no-build -m:2 --filter 'FullyQualifiedName~ProductBoundaryTests|FullyQualifiedName~TenantHeaderOverrideTests|FullyQualifiedName~PermissionCacheInvalidationTests'
+npm run build --prefix clients/dashboard
+npm run test:e2e --prefix clients/dashboard -- --project=chromium --workers=1 tests/shield/records.spec.ts
+node --use-system-ca scripts/verify-shield-live.mjs
+```
+
+Both Python repository checks passed. The dashboard build and 15/15 mocked Chromium checks passed in a single-worker run (55.4 seconds). Client source was unchanged from 630f784. A temporary copy of the Playwright config set Vite and the base URL to localhost port 16725 with strict port binding. A mixed-scope manager may view two units and choose just one for creation. The checks exercised keyboard conflict alerts at 375, 768 and 1280 px, Arabic RTL and English LTR in both themes. Mocked SignalR negotiation warnings are outside the assertions.
+
+### Local fixture
+
+For the separate live run, use synthetic accounts only. Start the Release API on loopback port 16724 and the dashboard on 16725. Use a fresh PostgreSQL 18.7 Alpine database named qa with Valkey, RustFS and Mailpit. Run DbMigrator apply --seed and seed-demo. Provide the loopback origins and variables in [testing](en/testing.md). Give a different manager both View and Manage, and a reader View only, in the same active unit and their roles. Set SHIELD_MANAGER_EMAIL, SHIELD_MANAGER_PASSWORD, SHIELD_READER_EMAIL and SHIELD_READER_PASSWORD in the test process only.
+
+To exercise timed expiry, set SHIELD_DISPOSABLE_POSTGRES to the full container ID of the disposable QA database named gh-qa-shield- followed by ten lowercase hexadecimal characters. The script limits this check to the Acme tenant. It shortens one fresh review session to six seconds in the fixture, confirms a protected read before expiry, waits 7.1 seconds on the real clock and attempts a decision. The separate revocation scenario uses the sessions endpoint. No application lifetime settings, server clock or token validation rules change. This rehearsal does not wait the default seven days.
+
+### Results
+
+The Release rebuild with --no-restore passed (65 solution projects, zero warnings and errors). TRX recorded 15/15 Shield unit checks and 64/64 architecture checks. The new unit check traces approval back to submission 2 even when 22 intervening progress notes have pushed that submission off the latest page. Older records retain their original activity. No historical evidence links or previously overwritten deadlines were invented.
+
+Live run on 4a4c001, 18:19–18:21 Muscat. Both seed steps passed. Readiness returned 200, and the login smoke succeeded in Arabic and English. Four user identities ran in separate browser contexts. An unassigned manager (422) and a reader (403) could view the record but could neither see nor execute approval. An English owner submitted EV-007, an Arabic reviewer returned it with a reason, then approved EV-008. A filtered, audited CSV escaped a formula-like Arabic reason and quotes and omitted the reference. The owner and reviewer restored applicability, completed and verified a plan, requested and accepted an exception, and renewed the review. At 14 events the browser expanded history by keyboard, checked direction, LTR code isolation, order, theme and horizontal fit in all 12 culture, width and theme combinations.
+
+The revoked session failed to approve EV-009 (401). A fresh session approved it once. The next review reached submission 18 (EV-010). After the shortened lifetime elapsed, both approval and refresh returned 401. The record remained pending. A fresh sign-in produced one approval for revision 18 and a total of 19 events. All disposable live containers were stopped. These checks cover Chromium and a local seeded stack. Screen readers, physical devices, clean host installation, sustained target load, production recovery and hosted CI remain separate release gates.
+
+### PostgreSQL HTTP evidence
+
+TRX identifiers on the local Windows runner
+
+- Shield.Tests · a54a653c-36f1-454d-99f3-f22960b8370b · 15/15.
+- Architecture.Tests · 5300cb3e-c063-4d9f-8982-146ed62c731e · 64/64.
+- Integration.Tests · 2f1cd7e5-c223-4b6a-bc99-26edb9c5c602 · 21/21 in 117 seconds, comprising eight Shield cases, eight tenant-header cases and five permission-cache cases. Zero skips in all three suites. The shared change in 7cdfcc7 was included.
+
+| Test | Observed assertions |
+|---|---|
+| AnonymousCannotReadOrWrite, ViewOnlyAndImpersonatedManagersCannotMutate | Anonymous 401, reader write 403, impersonated write and export 403. |
+| TenantAndRoleBoundariesPersistAcrossRequests | Root denied. Same code isolated across tenants. Competing approval and return yielded one 200 and one 409. One decision persisted. |
+| ReassignmentAndLinkedRiskStayWithinUnit | View-only and writable unit flags differed for one manager. Cross-unit write denied. Two controls shared one risk inside the unit. Reassignment reopened review. Unrelated manager, old owner and invalid reference rejected. |
+| ScopedQueueHistoryAndRevocation | One overdue record on page two of 21, none due today counted. Approval cleared it. Activity 501 retained the first page. Revocation removed access to CSV data, history and writes. |
+| ReturnReplayExpiryAndReportAudit | One return after retry. Reasons survived restored applicability. PostgreSQL contained one download audit for the actor, filter and row count. A synthetic risk projection dated to today appeared once for its owner after approval, including CSV. A fresh acceptance cleared the queue. The fixture advanced this risk date directly, independently of the timed identity session test. |
+| ReturnAndPlanKeepSeparateDeadlinesThroughBothCompletionOrders | Both cases passed. The report carried plan and return dates and the reason. Verification before approval retained the pending correction. Approval first preserved the independent plan until verification. Decision events linked the original and revised submissions correctly. |
+
+نجحت حالات المنتج الثماني وفحوص عزل المستأجرين وصلاحيات الأدوار. بعد انتهاء الجلسة رُفض القرار وتجديد الرمز ثم سُجّل اعتماد واحد بجلسة جديدة. تبقى اختبارات الأجهزة وقارئات الشاشة وبيئة النشر منفصلة.
