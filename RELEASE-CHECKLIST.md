@@ -18,3 +18,9 @@ The current Product CI triggers exclude a draft targeting `build/initial-foundat
 لا تُشغّل القواعد الحالية فحص المنتج تلقائيًا لهذه المسودة. تعثّر تشغيلا الفرع الأساس وأفاد المنسق بوجود عائق فوترة. تظل بوابات الإصدار مطلوبة.
 
 - [ ] Run Shield.Tests, ProductBoundaryTests and tests/shield/records.spec.ts. Confirm both deadline orders, the overdue queue and filtered CSV on PostgreSQL. حافظنا على موعد إعادة الدليل وموعد الخطة المستقلة. يلزم تأكيد العرض والتصدير وحفظ القرارات على قاعدة حية.
+
+
+## Windows review · 0ca4b5b
+
+- [x] Release build, both clients, scoped tests, authenticated bilingual smoke and isolated database inventory restore. [Evidence](docs/TEST-EVIDENCE.md)
+- [ ] Confirm clean-host startup, full P0/P1 journeys, production recovery, off-host recovery, accessibility, performance and CI at the final candidate.
