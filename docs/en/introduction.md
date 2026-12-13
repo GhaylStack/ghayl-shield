@@ -4,13 +4,13 @@ A control owner can submit an evidence reference for independent review and foll
 
 ## A first decision
 
-Submit EV-007 as the owner of AC-1. Deny self-review and have a second manager return the evidence with a reason.
+Submit EV-007 as the owner of AC-1. Deny self-review and have the assigned reviewer return the evidence with a reason.
 
 Follow the [user guide](product.md) with synthetic data. Read the [current limits](known-limitations.md) before entering sensitive records.
 
 ## Who can use it
 
-The workspace is shared across the tenant. Grant these permissions only to people who may see all its records. Use a non-root tenant without impersonation. Use two separate managers for submission and review.
+Use a non-root tenant. Grant View and Manage to the owner and the independent reviewer, then grant both permissions for their active organization unit. AccessAll covers every active unit in that tenant. Impersonation blocks changes and downloads.
 
 `Permissions.Shield.Records.View` · `Permissions.Shield.Records.Manage`
 

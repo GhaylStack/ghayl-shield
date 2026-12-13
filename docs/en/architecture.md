@@ -14,10 +14,10 @@ List pages contain up to 20 records.
 
 `Permissions.Shield.Records.View` · `Permissions.Shield.Records.Manage`
 
-The workspace is shared across the tenant. Grant these permissions only to people who may see all its records. Use a non-root tenant without impersonation. Use two separate managers for submission and review.
+Use a non-root tenant. Grant View and Manage to the owner and the independent reviewer, then grant both permissions for their active organization unit. AccessAll covers every active unit in that tenant. Impersonation blocks changes and downloads.
 
-PostgreSQL enforces uniqueness of the normalized code within a tenant. New records use version 0. After HTTP 409 fetch the latest version and review the intended operation before retrying.
+PostgreSQL enforces uniqueness of the normalized code within a tenant and unit. New records use version 0. After HTTP 409 fetch the latest version and review the intended operation before retrying.
 
 The API and DbMigrator share module registration. Apply migrations through DbMigrator. Use Contracts for cross-module references.
 
-[GitHub](https://github.com/GhaylStack/ghayl-shield/tree/main/src/Modules/Shield) · [Development](development.md)
+[GitHub](https://github.com/GhaylStack/ghayl-shield/tree/codex/shield-release/src/Modules/Shield) · [Development](development.md)

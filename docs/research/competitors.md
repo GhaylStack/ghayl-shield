@@ -36,3 +36,13 @@ A control owner submits a dated reference for a quarterly access review. A secon
 Use Arabic and English labels and preserve the original evidence language. Render معرف الضابط and Control ID with C1 isolated in LTR direction. In an RTL view verify dates and evidence version order remain unambiguous. Keep records and event storage on the operator’s host. No cloud scoring dependency.
 
 A reviewer decision concerns one evidence version. It does not establish legal compliance, regulatory approval or certification. Shield is a governance product. Endpoint protection, independent assurance and tamper-proof archival are outside this slice.
+
+## First-party recheck · 2026-12-13
+
+Reviewed the upstream README files through GitHub. The values below identify the README blobs. This was a documentation review only.
+
+- [CISO Assistant](https://github.com/intuitem/ciso-assistant-community#readme) · `d2f4ecc3bf23f7a76bb9831d28b55b87e1c96af9` · Remediation tracking and risk acceptance are distinct workflows. Shield separates the request and the reviewer decision from evidence approval.
+- [Probo](https://github.com/getprobo/probo#readme) · `ae142c18ff50d7f1489b72b370e0c45c77871f24` · Measures can carry files, URLs and tasks. Shield uses opaque references to avoid pulling private evidence into a report.
+- [Unicis CE](https://github.com/UnicisTech/unicis-platform-ce#readme) · `61ccf898b0d1a4f05edcc8d9be1190abb409069a` · Domain health cards and tasks linked to controls informed the overdue queue and return follow-up.
+
+No competitor content or source code was incorporated. Acceptance status belongs in the verification record.

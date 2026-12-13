@@ -4,9 +4,9 @@ Only the current workflow is in scope for this development build. Later steps ar
 
 ## P0 · Current acceptance check
 
-Submit EV-007 as the owner of AC-1. Deny self-review and have a second manager return the evidence with a reason.
+Submit EV-007 as the owner of AC-1. Deny self-review and have the assigned reviewer return the evidence with a reason.
 
-## P1 · Next experiment
+## P1 · Release verification
 
 Test evidence renewal and expiring risk acceptance against overdue controls.
 

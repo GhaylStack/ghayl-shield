@@ -21,7 +21,7 @@ The final two commands run inside the dashboard directory. The Playwright suite 
 
 ## Manual acceptance
 
-1. Submit EV-007 as the owner of AC-1. Deny self-review and have a second manager return the evidence with a reason.
+1. Submit EV-007 as the owner of AC-1. Deny self-review and have the assigned reviewer return the evidence with a reason.
 2. Sign in as another tenant. Confirm the first record cannot be read. Repeat the write without the required grant and check for denial.
 3. Reload after server restart. Check Arabic RTL and English, light and dark themes, narrow screens and keyboard focus.
 

@@ -7,7 +7,7 @@
 .NET SDK 11.0.101 · Node.js 26.14.0 · Docker (Linux) · Git
 
 ```sh
-git clone https://github.com/GhaylStack/ghayl-shield.git
+git clone --branch codex/shield-release https://github.com/GhaylStack/ghayl-shield.git
 cd ghayl-shield
 dotnet --version
 node --version
@@ -32,7 +32,7 @@ docker info
 
 ## التحقق من الوصول
 
-تشترك المؤسسة المستأجرة في مساحة عمل واحدة. امنح الصلاحيات لمن يحق له الاطلاع على كامل سجلاتها فقط. استخدم مستأجرًا غير الجذر دون انتحال حساب آخر. استخدم مديرين مختلفين للتقديم والمراجعة.
+استخدم مستأجرًا غير الجذر. امنح المسؤول والمراجع المستقل صلاحيتَي العرض والإدارة في الدور وفي نطاق الوحدة التنظيمية النشطة. تشمل صلاحية AccessAll كل الوحدات النشطة في المستأجر. يُمنع التعديل والتنزيل عند انتحال الحسابات.
 
 `Permissions.Shield.Records.View` · `Permissions.Shield.Records.Manage`
 

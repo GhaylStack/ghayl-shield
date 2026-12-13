@@ -7,7 +7,7 @@ Run the local stack and open the organization dashboard with a test tenant.
 .NET SDK 11.0.101 · Node.js 26.14.0 · Docker (Linux) · Git
 
 ```sh
-git clone https://github.com/GhaylStack/ghayl-shield.git
+git clone --branch codex/shield-release https://github.com/GhaylStack/ghayl-shield.git
 cd ghayl-shield
 dotnet --version
 node --version
@@ -32,7 +32,7 @@ Open the Aspire dashboard URL printed in the terminal. Wait for DbMigrator to co
 
 ## Check access
 
-The workspace is shared across the tenant. Grant these permissions only to people who may see all its records. Use a non-root tenant without impersonation. Use two separate managers for submission and review.
+Use a non-root tenant. Grant View and Manage to the owner and the independent reviewer, then grant both permissions for their active organization unit. AccessAll covers every active unit in that tenant. Impersonation blocks changes and downloads.
 
 `Permissions.Shield.Records.View` · `Permissions.Shield.Records.Manage`
 

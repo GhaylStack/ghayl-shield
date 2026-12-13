@@ -1,28 +1,29 @@
 # Ghayl Shield
 
-A compliance owner records one risk and one control together. The creator becomes the owner. A different manager must review the evidence.
+Open `/shield` in the organization dashboard. A control review answers which evidence the assigned reviewer examined. Approval never certifies compliance or accepts risk.
 
-1. Add control AC-1, a risk description, the control description and its due date.
-2. As owner, submit a reference such as EV-007. Keep the evidence itself in an approved repository.
-3. As another manager, inspect the referenced evidence and approve it or return it with a reason.
-4. After a return, submit a revised reference. Expand Activity to check the sequence, dates and actors. Pending evidence remains overdue after its due date.
+## Set up access
 
-Approval ends the evidence review. It does not close the risk or establish certification. This version supports up to 500 events per control, with no file upload, delegated review, independent risk register or immutable archive.
+Use a non-root tenant. In Organizations, create an active unit. Give both participants `Permissions.Shield.Records.View` and `Permissions.Shield.Records.Manage` on their roles and grant each permission for the unit. View alone permits reading and CSV export. Verify whether a parent grant includes descendants. Users with Organizations.AccessAll see every active unit for which they have the native permission. Impersonation blocks writes and export.
 
-## Access and persistence
+## Review and follow up
 
-Open `/shield` in the tenant dashboard. Grant `Permissions.Shield.Records.View` for listing, and also grant `Permissions.Shield.Records.Manage` to operators. GET and POST at `/api/v1/shield/records` enforce View and Manage respectively. Records are tenant-wide. Do not use this release for department-restricted data. Root access and writes while impersonating are rejected.
+1. Choose Add control, select the unit and enter a different active reviewer's account UUID. Enter risk R1, its description, control AC-1, its description and a due date. You become the owner. Reuse R1 with exactly the same description for AC-2 in that unit. The first control holds risk decisions.
+2. Submit EV-007. Use an opaque reference to an approved repository. Never paste a URL, credential or private file into a note. The server records the actor, time and revision. Checks use the Asia/Muscat calendar.
+3. The assigned reviewer checks that revision. Returning it requires a reason and creates a corrective action for the owner. Select its deadline. The owner records progress or submits completion for verification. Replacing evidence with EV-008 keeps the earlier events. Approving the revised evidence resolves the return. A separate planned task needs confirmation.
+4. Reassignment requires a reason and valid owner and reviewer UUIDs. It reopens review. Renewal after approval requires a future date and fresh evidence. The reviewer records applicability or exclusion with a reason. Exclusions stay visible.
+5. On the primary control the owner may request acceptance through a future expiry date within one year. The reviewer records a separate reason to accept or decline. Acceptance expires at the beginning of that date. Expired risks reappear in the overdue queue alongside late reviews and tasks.
 
-Use 1–64 ASCII letters, digits, hyphens or underscores for codes. The service trims and uppercases codes. PostgreSQL enforces uniqueness per tenant. The dashboard lists 20 records per page. New records begin with request version 0. A duplicate or stale save returns 409. Refresh and review the current state before resubmitting. Dates follow Asia/Muscat.
+## API and reporting
 
-## Deployment and checks
+GET `/api/v1/shield/records` returns authorized active units, total controls, overdue count, today and up to 20 rows. Apply filters before downloading. Use `unitId`, `risk`, `code`, `owner`, `status`, `overdue=true` and one-based `page`. With `code` and `unitId`, pass `before=21` for the preceding 20 events. Use `export=true` for an audited UTF-8 CSV of the applied filters across pages. Narrow results above 2,000 rows. Protect downloaded reports as confidential. Evidence references are omitted.
 
-Verify that the generated migration and snapshot for `ShieldDbContext` are present in the PostgreSQL project. Review SQL for the new `shield` schema, Records table and tenant/code index. No backfill or starter rows are required. Back up each affected tenant database, rehearse restoration, then run DbMigrator with schema privileges on an isolated copy. Repeat the upgrade and confirm no pending changes. To roll back, stop writes, restore the backup with its matching application version and verify row counts before reopening.
+POST to the same path with JSON. Replace the placeholders with actual unit and user UUIDs.
 
-Run the Shield.Tests project, architecture tests and the dashboard tests under `tests/shield`. Browser permission tests mock API responses. Separately test two tenants with identical codes, simultaneous requests at one version and Arabic RTL at mobile width in both themes. This guide describes expected behavior. Live database, browser and migration acceptance are pending.
-
-Run the HTTP suite against the isolated Testcontainers fixture. It creates two tenants, checks anonymous and unprivileged access, repeats the same code across tenants and reloads the persisted result.
-
-```sh
-dotnet test src/Tests/Integration.Tests/Integration.Tests.csproj -c Release --filter "FullyQualifiedName~ProductBoundaryTests"
+```json
+{"action":"create","unitId":"<unit>","reviewer":"<reviewer>","code":"AC-1","riskCode":"R1","text":"Access risk","control":"Review access","due":"2027-01-31","version":0}
 ```
+
+Use 1–64 ASCII letters, digits, underscores or hyphens for IDs. Codes normalize to uppercase. Notes are limited to 160 characters. Send the current version, unit and code with every change. Actions include submit, approve, return, assign, renew, plan, progress, complete, verify, applicable, exclude, request, accept and decline. For 403 check grants, for 409 refresh and inspect history before retrying, and for 422 review the actor, dates and allowed transition. Database records and events commit together. They are not a tamper-proof archive.
+
+[Deployment](deployment.md) · [Verification](testing.md)

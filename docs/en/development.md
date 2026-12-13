@@ -19,9 +19,9 @@ npm run lint --prefix clients/dashboard
 ## Make a change
 
 1. Start with a failing example in `src/Tests/Shield.Tests`.
-2. Keep tenant access and validation in the server module `Modules.Shield`. PostgreSQL enforces uniqueness of the normalized code within a tenant. New records use version 0. After HTTP 409 fetch the latest version and review the intended operation before retrying.
+2. Keep tenant access and validation in the server module `Modules.Shield`. PostgreSQL enforces uniqueness of the normalized code within a tenant and unit. New records use version 0. After HTTP 409 fetch the latest version and review the intended operation before retrying.
 3. Update the page, en-US and ar-OM strings together. Check keyboard navigation at phone width. `clients/dashboard/src/pages/shield.tsx`
-4. Submit EV-007 as the owner of AC-1. Deny self-review and have a second manager return the evidence with a reason.
+4. Submit EV-007 as the owner of AC-1. Deny self-review and have the assigned reviewer return the evidence with a reason.
 
 ## Build this handbook
 
