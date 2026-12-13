@@ -42,6 +42,30 @@ test("management is limited to units with both grants", async ({ page }) => {
   await expect(page.locator("article form")).toHaveCount(0);
 });
 
+for (const culture of ["ar-OM", "en-US"]) {
+  test("expired acceptance request stays visible for decline " + culture, async ({ page }) => {
+    await seedAuthedSession(page, TEST_USER);
+    await installShellMocks(page);
+    await mockJsonResponse(page, "**/api/v1/identity/permissions**",
+      ["Permissions.Shield.Records.View", "Permissions.Shield.Records.Manage"]);
+    await mockJsonResponse(page, "**/api/v1/shield/records**", {
+      units: [{ id: "u", name: "Audit", canManage: true }],
+      total: 1, assignedCount: 1, overdueCount: 0, more: false, today: "2026-06-10",
+      items: [{ code: "AC-1", primaryCode: "AC-1", unitId: "u", version: 3, data: {
+        riskCode: "R1", risk: "Access", control: "Review", owner: "owner", reviewer: TEST_USER.sub,
+        status: "approved", due: "2026-07-01", requestedUntil: "2026-06-10", history: [],
+      } }],
+    });
+    await page.goto("/shield?culture=" + culture);
+    const ar = culture === "ar-OM";
+    const notice = ar ? "انتهت مهلة طلب قبول الخطر في" : "Risk acceptance request expired on";
+    await expect(page.locator("article p").filter({ hasText: notice })).toContainText("2026-06-10");
+    const options = page.locator("article summary");
+    await expect(options.filter({ hasText: ar ? "رفض قبول الخطر" : "Decline risk acceptance" })).toBeVisible();
+    await expect(options.filter({ hasText: ar ? "قبول الخطر مؤقتًا" : "Accept risk temporarily" })).toHaveCount(0);
+  });
+}
+
 for (const culture of ["ar-OM", "en-US"]) for (const theme of ["dark", "light"]) {
   for (const width of [375, 768, 1280]) {
     test(`reviewer keyboard decision ${culture} ${theme} ${width}`, async ({ page }) => {

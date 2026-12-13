@@ -188,7 +188,7 @@ export function ShieldPage() {
             {!data.independentPlan && data.returnRevision && <> · {t("product.revision")} {data.returnRevision}</>}
             {data.awaitingVerification && <> · {t("product.pendingTask")}</>}</p>}
           {row.primaryCode !== code && <p>{t("product.primary")} <bdi dir="ltr">{row.primaryCode}</bdi></p>}
-          {data.requestedUntil && data.requestedUntil > today && <p>{t("product.requested")} <bdi dir="ltr">{data.requestedUntil}</bdi></p>}
+          {data.requestedUntil && <p>{t(data.requestedUntil <= today ? "product.requestExpired" : "product.requested")} <bdi dir="ltr">{data.requestedUntil}</bdi></p>}
           {data.acceptedUntil && <p>{t(data.acceptedUntil <= today ? "product.expired" : "product.accepted")} <bdi dir="ltr">{data.acceptedUntil}</bdi></p>}
           <History row={row} />
           {!!actions.length && <div className="grid gap-2 border-t pt-3">

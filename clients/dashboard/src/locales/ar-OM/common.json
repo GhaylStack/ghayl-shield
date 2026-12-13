@@ -271,6 +271,7 @@
   "product.task": "الإجراء التصحيحي",
   "product.expired": "انتهت مدة قبول الخطر",
   "product.accepted": "الخطر مقبول حتى",
+  "product.requestExpired": "انتهت مهلة طلب قبول الخطر في",
   "product.requested": "طلب قبول حتى",
   "product.actions": "المتابعة والقرارات",
   "product.pendingTask": "الإنجاز بانتظار المراجعة",

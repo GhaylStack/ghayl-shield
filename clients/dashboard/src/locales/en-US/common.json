@@ -219,6 +219,7 @@
   "product.task": "Corrective action",
   "product.expired": "Acceptance expired",
   "product.accepted": "Risk accepted until",
+  "product.requestExpired": "Risk acceptance request expired on",
   "product.requested": "Acceptance requested until",
   "product.actions": "Follow-up and decisions",
   "product.pendingTask": "Completion awaits review",
