@@ -46,3 +46,7 @@ Keep the draft open. Resume with [release gates](RELEASE-CHECKLIST.md) for clean
 On 542ef27, the reviewer sees the expired request date while decline is still available. Temporary acceptance remains unavailable at the cutoff. Dashboard build and lint passed (0 errors, 12 Fast Refresh warnings). The one-worker Chromium run passed 17/17 mocked cases including both languages at the Muscat date boundary. The earlier live run and API results apply to 4a4c001.
 
 75 tables and 1 private objects matched on the same host. See [rollback impact](docs/TEST-EVIDENCE.md). Next verify independent-host recovery and hosted checks at the final commit.
+
+## Theme lifetime review · 746d435
+
+Shield.Tests 15 · Architecture.Tests 64 · Integration.Tests 36. Verified both theme loaders after request disposal and checked tenant boundaries. See [test evidence](docs/TEST-EVIDENCE.md) for reproduction. Keep the remaining operational gates open.

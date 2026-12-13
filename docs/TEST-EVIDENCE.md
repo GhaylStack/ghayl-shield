@@ -177,3 +177,15 @@ Used isolated Windows Release binaries, PostgreSQL 18.7, Valkey and RustFS with 
 Used pg_restore --exit-on-error with a fresh empty target and a separate object store. Compared deterministic row SHA-256 values for all 75 application and infrastructure tables, 1475 rows including 627 audit entries. Manifest SHA-256 was 2038d3f557451dbc01c4ae6aa816807193a9ec4661b0f2557210a7d00bc37bf3. All 1 object digests matched. Reapplied migrations and restarted with fresh Valkey. Owner read and digest passed again, both cross-tenant access attempts were denied. Stopping the restored database yielded 503 on readiness and 200 on liveness. The source snapshot was unchanged.
 
 For rollback, suspend writes and jobs. Preserve the failed state and reconcile subsequent writes before reopening. Restore the matching binaries, databases and object versions to a fresh environment and compare row digests, audit history and permission checks. Do not run destructive reverse SQL on operational data. An independent recovery host is still required.
+
+## Theme lifetime review · 746d435
+
+Rapid navigation in the related Flow application exposed two tenant-theme HTTP 500 responses while a pooled connection was still opening. Inspection found that the shared theme loader held a request-scoped context. A cache fill can continue after the initiating request disconnects. Tenant and default theme lookups now resolve an independent context per fill. Tenant-store queries without cancellation support finish before their scope is disposed. Cancellation is observed on both sides of that await.
+
+At 746d435cfdf584d327c4e73d9be4aca611163a7e, dotnet build -c Release --no-restore -warnaserror -m:2 produced zero warnings and errors. The API binary contained the tested revision. Release test counts were Shield.Tests 15 · Architecture.Tests 64 · Integration.Tests 36. Parsed the TRX files and required all selected tests to pass. HTTP and integration selection by class was TenantThemeTests 12, PermissionCacheInvalidationTests 5, ProductBoundaryTests 8, SessionTenantIsolationTests 2, TenantThemeCacheTests 1, TenantHeaderOverrideTests 8. SharedThemeFillCompletesAfterRequestScopeDisposal delays both factories until the request has been disposed, then checks that both complete. Existing invalidation and tenant-header checks ran in the same selection.
+
+Reproduction filter for Integration.Tests with dotnet test -c Release --no-build
+
+    --filter "FullyQualifiedName~ProductBoundaryTests|FullyQualifiedName~TenantThemeCacheTests|FullyQualifiedName~TenantThemeTests|FullyQualifiedName~TenantHeaderOverrideTests|FullyQualifiedName~PermissionCacheInvalidationTests|FullyQualifiedName~SessionTenantIsolationTests"
+
+These results supersede prior checks for this cache path only. They do not replace clean-system installation, independent-host recovery, assistive technology or required hosted checks.

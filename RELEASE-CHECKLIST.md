@@ -28,3 +28,5 @@ Product CI now covers pushes to `codex/shield-release` and reviews targeting `bu
 
 - [x] Populated rollback impact and same-host database and object-store restore with tenant denials at acfeecf. [Evidence](docs/TEST-EVIDENCE.md)
 - [ ] Verify independent-host recovery and the exact reviewed commit in CI.
+
+- [x] Theme lifetime review · 746d435. Release compiled with zero warnings. Passed the scoped product, tenant, permissions and cache-lifetime tests. [Evidence](docs/TEST-EVIDENCE.md)
