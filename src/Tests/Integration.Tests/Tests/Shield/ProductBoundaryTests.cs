@@ -206,6 +206,7 @@ public sealed class ProductBoundaryTests(GhaylWebApplicationFactory factory, ITe
         using var revoked = await admin.PostAsync($"/api/v1/organizations/units/{unitId}/grants/{grant}/revoke", null);
         revoked.EnsureSuccessStatusCode();
         (await reviewer.GetStringAsync($"{Route}?export=true")).ShouldNotContain("C00");
+        (await reviewer.GetStringAsync($"{Route}?remediation=active&export=true")).ShouldNotContain("C00");
         (await reviewer.GetStringAsync($"{Route}?unitId={unitId}&code=C00&before=21")).ShouldBe("[]");
         using var write = await reviewer.PostAsJsonAsync(Route, new { unitId, code = "C00", version = 501, action = "exclude", text = "Denied" });
         write.StatusCode.ShouldBe(HttpStatusCode.Forbidden);
@@ -361,6 +362,8 @@ public sealed class ProductBoundaryTests(GhaylWebApplicationFactory factory, ITe
         await Send(reviewer, 2, "return", "Missing date");
         await Send(reviewer, 2, "return", "Missing date", expected: HttpStatusCode.Conflict);
         (await Page("overdue=true&mine=true")).GetProperty("items").GetArrayLength().ShouldBe(1);
+        (await Page("remediation=late&mine=true")).GetProperty("total").GetInt32().ShouldBe(1);
+        (await Page("remediation=week")).GetProperty("total").GetInt32().ShouldBe(0);
         await Send(owner, 3, "submit", "EV-008");
         var pending = (await Page()).GetProperty("items")[0].GetProperty("data");
         pending.GetProperty("returnRevision").GetInt32().ShouldBe(3);
@@ -466,7 +469,14 @@ public sealed class ProductBoundaryTests(GhaylWebApplicationFactory factory, ITe
         await Send(owner, "submit", "EV-007");
         await Send(reviewer, "return", "Missing date", correction);
         var filter = $"{Route}?unitId={unitId}&risk=R1&mine=true&overdue=true";
+        using var invalidFilter = await owner.GetAsync(filter + "&remediation=other");
+        invalidFilter.StatusCode.ShouldBe(HttpStatusCode.BadRequest);
+        // A late review and an upcoming action can coexist on the same control.
+        using var week = JsonDocument.Parse(await owner.GetStringAsync(filter + "&remediation=week"));
+        week.RootElement.GetProperty("total").GetInt32().ShouldBe(1);
+        (await owner.GetStringAsync(filter + "&remediation=late&export=true")).ShouldNotContain("Rotate keys");
         var csv = await owner.GetStringAsync(filter + "&export=true");
+        (await owner.GetStringAsync(filter + "&remediation=week&export=true")).ShouldBe(csv);
         csv.ShouldContain(string.Create(System.Globalization.CultureInfo.InvariantCulture, $"\"Rotate keys\",\"{plan:yyyy-MM-dd}\""));
         csv.ShouldContain(string.Create(System.Globalization.CultureInfo.InvariantCulture, $"\"5\",\"{correction:yyyy-MM-dd}\",\"Missing date\""));
         csv.ShouldNotContain("EV-007");
@@ -489,6 +499,8 @@ public sealed class ProductBoundaryTests(GhaylWebApplicationFactory factory, ITe
         }
         using var cleared = JsonDocument.Parse(await owner.GetStringAsync($"{Route}?mine=true"));
         cleared.RootElement.GetProperty("total").GetInt32().ShouldBe(0);
+        using var resolved = JsonDocument.Parse(await owner.GetStringAsync($"{Route}?remediation=active"));
+        resolved.RootElement.GetProperty("total").GetInt32().ShouldBe(0);
         using var history = JsonDocument.Parse(await reviewer.GetStringAsync($"{Route}?unitId={unitId}&code=C1&before=9"));
         history.RootElement.GetArrayLength().ShouldBe(8);
         history.RootElement[4].GetProperty("evidenceRevision").GetInt32().ShouldBe(4);

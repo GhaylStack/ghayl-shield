@@ -24,10 +24,30 @@ internal static class Records
         JsonSerializer.Deserialize<Document>(entry.Payload, JsonSerializerOptions.Web)
         ?? throw new InvalidDataException();
 
+    // TaskDue projects the earliest unresolved plan or return deadline, independently of review and acceptance.
+    internal static IQueryable<Entry>? FilterRemediation(IQueryable<Entry> scoped, string? mode, DateOnly today)
+    {
+        var end = today.AddDays(7);
+        return mode switch
+        {
+            null => scoped,
+            "active" => scoped.Where(x => x.TaskDue != null),
+            "late" => scoped.Where(x => x.TaskDue < today),
+            "week" => scoped.Where(x => x.TaskDue >= today && x.TaskDue < end),
+            _ => null
+        };
+    }
+
+    internal static IOrderedQueryable<Entry> OrderRecords(IQueryable<Entry> scoped, bool byDeadline) =>
+        byDeadline
+            ? scoped.OrderBy(x => x.TaskDue).ThenBy(x => x.Code).ThenBy(x => x.UnitId)
+            : scoped.OrderBy(x => x.Code).ThenBy(x => x.UnitId);
+
     internal static async Task<IResult> ListAsync(ShieldDbContext db, ICurrentUser user,
         IMultiTenantContextAccessor<AppTenantInfo> accessor, IOrganizationParticipants participants,
         IUserPermissionService permissions, bool impersonated, CancellationToken ct, int page = 1, bool overdue = false, Guid? unitId = null, string? risk = null,
-        Guid? owner = null, string? status = null, string? code = null, bool export = false, int? before = null, bool mine = false)
+        Guid? owner = null, string? status = null, string? code = null, bool export = false, int? before = null, bool mine = false,
+        string? remediation = null)
     {
         var tenant = accessor.MultiTenantContext.TenantInfo?.Id;
         if (!Allowed(tenant, user.GetTenant(), user.GetUserId())) return Results.Forbid();
@@ -63,6 +83,8 @@ internal static class Records
             if (Rules.Normalize(code) is not { } control) return Results.BadRequest();
             query = query.Where(x => x.Code == control);
         }
+        if (FilterRemediation(query, remediation, today) is not { } filtered) return Results.BadRequest();
+        query = filtered;
         if (before.HasValue)
         {
             if (!unitId.HasValue || code is null || before <= 0 || export) return Results.BadRequest();
@@ -75,24 +97,23 @@ internal static class Records
         query = query.Include(x => x.Risk);
         var late = query.Where(x => x.ReviewDue < today || x.TaskDue < today ||
             (x.Code == x.Risk.PrimaryCode && x.Risk.AcceptedUntil <= today));
+        var ordered = OrderRecords(overdue ? late : query, remediation is not null);
         if (export)
         {
             if (impersonated) return Results.Forbid();
-            var records = await (overdue ? late : query).OrderBy(x => x.Code).ThenBy(x => x.UnitId)
-                .Take(2001).ToListAsync(ct).ConfigureAwait(false);
+            var records = await ordered.Take(2001).ToListAsync(ct).ConfigureAwait(false);
             if (records.Count > 2000) return Results.UnprocessableEntity();
             db.Downloads.Add(new Download
             {
                 TenantId = tenant!, Actor = user.GetUserId(), At = TimeProvider.System.GetUtcNow(), Rows = records.Count,
-                Filters = JsonSerializer.Serialize(new { overdue, mine, unitId, risk, owner, status, code })
+                Filters = JsonSerializer.Serialize(new { overdue, mine, unitId, risk, owner, status, code, remediation })
             });
             await db.SaveChangesAsync(ct).ConfigureAwait(false);
             return Results.File(Report.Render(records), "text/csv; charset=utf-8", "shield.csv");
         }
         var overdueCount = await late.CountAsync(ct).ConfigureAwait(false);
         var total = await query.CountAsync(ct).ConfigureAwait(false);
-        var rows = await (overdue ? late : query).OrderBy(x => x.Code).ThenBy(x => x.UnitId)
-            .Skip((page - 1) * 20).Take(21).ToListAsync(ct).ConfigureAwait(false);
+        var rows = await ordered.Skip((page - 1) * 20).Take(21).ToListAsync(ct).ConfigureAwait(false);
         var writable = new HashSet<Guid>();
         if (!impersonated && await permissions.HasPermissionAsync(actor.ToString(), ShieldPermissions.Manage, ct).ConfigureAwait(false))
         {

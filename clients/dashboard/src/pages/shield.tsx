@@ -129,9 +129,18 @@ export function ShieldPage() {
           <label>{t("product.status")}<select name="status" className={select}><option value="">{t("product.all")}</option>
             {(["open","pending","returned","approved"] as const).map(s => <option key={s} value={s}>{t(`product.${s}`)}</option>)}
           </select></label>
+          <label className="min-w-0">{t("product.remediation")}
+            <select name="remediation" className={select} aria-describedby="remediation-help">
+              <option value="">{t("product.all")}</option>
+              <option value="active">{t("product.activeActions")}</option>
+              <option value="late">{t("product.lateActions")}</option>
+              <option value="week">{t("product.weekActions")}</option>
+            </select>
+          </label>
           <label className="self-center"><input type="checkbox" name="overdue" value="true" /> {t("product.late")}</label>
           <label className="self-center"><input type="checkbox" name="mine" value="true" /> {t("product.attention")} <output>{result?.assignedCount}</output></label>
         </div>
+        <p id="remediation-help" className={subtle}>{t("product.remediationHelp")}</p>
         <div className="flex flex-wrap items-center gap-3">
           <Button type="submit" disabled={busy}>{t("product.filter")}</Button>
           {!impersonation && <Button type="button" variant="outline" disabled={!result || busy || report.isPending}

@@ -21,6 +21,54 @@ for (const manage of [false, true]) {
   });
 }
 
+for (const ar of [false, true]) {
+  test("remediation filters carry through paging and CSV " + (ar ? "ar" : "en"), async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 900 });
+    await seedAuthedSession(page, TEST_USER);
+    await installShellMocks(page);
+    await mockJsonResponse(page, "**/api/v1/identity/permissions**", ["Permissions.Shield.Records.View"]);
+    await page.route("**/api/v1/shield/records**", route => {
+      const query = new URL(route.request().url()).searchParams;
+      if (query.has("export")) return route.fulfill({ contentType: "text/csv", body: "Control ID\r\nC21" });
+      return route.fulfill({ json: {
+        items: [], units: [], total: 21, overdueCount: 0, assignedCount: 0, today: "2026-06-10",
+        more: query.get("remediation") === "week" && query.get("page") === "1",
+      } });
+    });
+    await page.goto("/shield?culture=" + (ar ? "ar-OM" : "en-US"));
+    const filter = page.getByLabel(ar ? "موعد الإجراء التصحيحي" : "Corrective action deadline");
+    await expect(filter).toBeVisible();
+    const apply = page.locator("section > form button[type=submit]");
+    const request = () => page.waitForRequest(req => req.url().includes("/shield/records?"));
+    await page.locator("section > form input[name=risk]").fill("R1");
+    await filter.selectOption("week");
+    const first = request();
+    await apply.press("Enter");
+    expect(new URL((await first).url()).searchParams.get("remediation")).toBe("week");
+    const second = request();
+    await page.locator("section > div button").last().click();
+    const params = new URL((await second).url()).searchParams;
+    expect(params.get("page")).toBe("2");
+    expect(params.get("remediation")).toBe("week");
+    const exported = request();
+    await page.getByRole("button", { name: /CSV/ }).click();
+    const report = new URL((await exported).url()).searchParams;
+    expect(report.get("export")).toBe("true");
+    expect(report.get("remediation")).toBe("week");
+    expect(report.get("risk")).toBe("R1");
+    expect(report.has("page")).toBe(false);
+    for (const mode of ["late", "active", ""]) {
+      await filter.selectOption(mode);
+      const refreshed = request();
+      await apply.press("Enter");
+      const query = new URL((await refreshed).url()).searchParams;
+      expect(query.get("page")).toBe("1");
+      expect(query.get("remediation")).toBe(mode || null);
+    }
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  });
+}
+
 test("management is limited to units with both grants", async ({ page }) => {
   await seedAuthedSession(page, TEST_USER);
   await installShellMocks(page);

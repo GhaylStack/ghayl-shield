@@ -1,4 +1,5 @@
 using GhaylShield.Modules.Shield.Contracts.v1;
+using GhaylShield.Modules.Shield.Data;
 using GhaylShield.Modules.Shield.Features.v1;
 using Xunit;
 
@@ -9,6 +10,32 @@ public sealed class RulesTests
     private static readonly Guid Actor = Guid.NewGuid();
     private static readonly DateTimeOffset Now = new(2026, 6, 9, 20, 0, 0, TimeSpan.Zero);
     private static readonly DateOnly Today = new(2026, 6, 10);
+
+    [Fact]
+    public void RemediationUsesOnlyScopedActionDatesAndOrdersBeforePaging()
+    {
+        var unit = Guid.NewGuid();
+        Entry Item(string code, int? days, string tenant = "acme") => new()
+        {
+            UnitId = unit, TenantId = tenant, Code = code, RiskCode = "R1", Status = "approved",
+            Payload = "{}", TaskDue = days is int offset ? Today.AddDays(offset) : null
+        };
+        var reviewOnly = Item("REVIEW", null);
+        reviewOnly.ReviewDue = Today.AddDays(-1);
+        var foreign = Item("PRIVATE", -2, "other");
+        var rows = Enumerable.Range(0, 20).Select(i => Item($"C{i:D2}", 6))
+            .Concat([reviewOnly, foreign, Item("PAST", -1), Item("A", 7), Item("Z", 0)]).AsQueryable()
+            .Where(x => x.TenantId == "acme" && x.UnitId == unit);
+        Assert.Same(rows, Records.FilterRemediation(rows, null, Today));
+        Assert.Null(Records.FilterRemediation(rows, "unknown", Today));
+        Assert.Equal(23, Records.FilterRemediation(rows, "active", Today)!.Count());
+        Assert.Equal("PAST", Records.FilterRemediation(rows, "late", Today)!.Single().Code);
+        var week = Records.OrderRecords(Records.FilterRemediation(rows, "week", Today)!, true);
+        Assert.Equal(21, week.Count());
+        Assert.Equal("Z", week.First().Code);
+        Assert.Equal("C19", week.Skip(20).Single().Code);
+        Assert.Equal("A", Records.OrderRecords(rows, false).First().Code);
+    }
 
     [Fact]
     public void ScopeAndDate()
