@@ -4,9 +4,12 @@ using System.IdentityModel.Tokens.Jwt;
 using System.Net.Http.Json;
 using System.Security.Claims;
 using System.Text.Json;
-using GhaylShield.Framework.Caching;
+using Finbuckle.MultiTenant;
+using Finbuckle.MultiTenant.Abstractions;
+using GhaylShield.Framework.Core.Exceptions;
+using GhaylShield.Framework.Shared.Multitenancy;
+using GhaylShield.Modules.Identity.Contracts.Services;
 using Integration.Tests.Infrastructure;
-using Microsoft.Extensions.Caching.Hybrid;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace Integration.Tests.Tests.Multitenancy;
@@ -92,16 +95,47 @@ public sealed class TenantHeaderOverrideTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task WarmPermissionSetCannotAuthorizeAnIdMissingInAnotherTenant()
+    {
+        var token = await GetTokenWithRetryAsync(_tenantAAdminEmail, TestConstants.DefaultPassword, _tenantA);
+        var userId = new JwtSecurityTokenHandler().ReadJwtToken(token.AccessToken).Subject;
+        var home = await WithPermissionsAsync(_tenantA, service => service.GetPermissionsAsync(userId, CancellationToken.None));
+        home.ShouldNotBeNull().ShouldNotBeEmpty();
+        await Should.ThrowAsync<UnauthorizedException>(() =>
+            WithPermissionsAsync(_tenantB, service => service.GetPermissionsAsync(userId, CancellationToken.None)));
+    }
+
+    private async Task<T> WithPermissionsAsync<T>(string tenantId, Func<IUserPermissionService, Task<T>> action)
+    {
+        await using var scope = _factory.Services.CreateAsyncScope();
+        var services = scope.ServiceProvider;
+        var tenant = await services.GetRequiredService<IMultiTenantStore<AppTenantInfo>>().GetAsync(tenantId);
+        var setter = services.GetRequiredService<IMultiTenantContextSetter>();
+        var previous = services.GetRequiredService<IMultiTenantContextAccessor<AppTenantInfo>>().MultiTenantContext;
+        try
+        {
+            setter.MultiTenantContext = new MultiTenantContext<AppTenantInfo>(tenant);
+            return await action(services.GetRequiredService<IUserPermissionService>());
+        }
+        finally
+        {
+            setter.MultiTenantContext = previous;
+        }
+    }
+
+    [Fact]
     public async Task RootOperator_Should_TargetOtherTenant_When_PermissionCacheIsCold()
     {
         // Arrange — evict the root admin's cached permission set, as its 2-minute local expiry (or any
-        // role/group invalidation) does, so the next permission check has to load it again. The cache key
-        // carries no tenant, and this request resolves to tenant A.
+        // role/group invalidation) does. The next request resolves to tenant A but checks the root caller.
         var rootToken = await _auth.GetRootAdminTokenAsync();
         var rootUserId = new JwtSecurityTokenHandler().ReadJwtToken(rootToken.AccessToken)
             .Claims.First(c => c.Type is ClaimTypes.NameIdentifier or "nameid").Value;
-        await _factory.Services.GetRequiredService<HybridCache>()
-            .RemoveAsync(CacheKeys.UserPermissions(rootUserId));
+        await WithPermissionsAsync(TestConstants.RootTenantId, async permissions =>
+        {
+            await permissions.InvalidatePermissionCacheAsync(rootUserId, CancellationToken.None);
+            return true;
+        });
 
         using var client = _factory.CreateClient();
         client.DefaultRequestHeaders.Authorization = new("Bearer", rootToken.AccessToken);

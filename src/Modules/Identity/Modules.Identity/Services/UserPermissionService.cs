@@ -18,9 +18,6 @@ using Microsoft.Extensions.DependencyInjection;
 namespace GhaylShield.Modules.Identity.Services;
 
 internal sealed class UserPermissionService(
-    UserManager<GhaylUser> userManager,
-    RoleManager<GhaylRole> roleManager,
-    IdentityDbContext db,
     HybridCache cache,
     IMultiTenantContextAccessor<AppTenantInfo> tenantAccessor,
     IHttpContextAccessor httpContextAccessor,
@@ -54,64 +51,57 @@ internal sealed class UserPermissionService(
         return set.Contains(permission);
     }
 
+    private string ResolvedTenantId => tenantAccessor.MultiTenantContext.TenantInfo?.Id
+        ?? throw new UnauthorizedException();
+
+    private static string Key(string tenantId, string userId) =>
+        CacheKeys.UserPermissions($"{tenantId.Length}:{tenantId}:{userId}");
+
+    // Mutations target the resolved tenant even when the operator belongs to root.
     public Task InvalidatePermissionCacheAsync(string userId, CancellationToken cancellationToken)
-        => cache.RemoveAsync(CacheKeys.UserPermissions(userId), cancellationToken).AsTask();
+        => cache.RemoveAsync(Key(ResolvedTenantId, userId), cancellationToken).AsTask();
 
     private ValueTask<PermissionSet> GetOrLoadAsync(string userId, CancellationToken cancellationToken)
     {
-        // Stateless factory overload — the factory is a static method group, so the runtime
-        // reuses a cached delegate and no closure is allocated per call (including L1 hits).
-        var state = new FactoryState(userManager, roleManager, db, CallerTenantOtherThanResolved(userId), scopeFactory, userId);
-
+        // A root operator may target another tenant by header. Authorize the caller under
+        // their claim tenant, but keep lookups for other users in the resolved tenant.
+        var caller = httpContextAccessor.HttpContext?.User;
+        var tenantId = caller?.Identity?.IsAuthenticated == true &&
+            string.Equals(caller.GetUserId(), userId, StringComparison.Ordinal) &&
+            caller.GetTenant() is { Length: > 0 } claimTenant ? claimTenant : ResolvedTenantId;
         return cache.GetOrCreateAsync(
-            CacheKeys.UserPermissions(userId),
-            state,
+            Key(tenantId, userId),
+            new FactoryState(tenantId, scopeFactory, userId),
             LoadPermissionsAsync,
             options: EntryOptions,
             tags: Tags,
             cancellationToken: cancellationToken);
     }
 
-    // The cache key carries no tenant, and a root operator's request can resolve to another tenant through
-    // the tenant-header override. Loading under the request's tenant would not find the user there, so a cold
-    // entry turned a valid cross-tenant request into a 401. When the checked user is the caller and the caller's
-    // tenant claim differs from the resolved tenant, the set is loaded under the claim's tenant instead.
-    private string? CallerTenantOtherThanResolved(string userId)
-    {
-        var caller = httpContextAccessor.HttpContext?.User;
-        if (caller?.Identity?.IsAuthenticated != true
-            || !string.Equals(caller.GetUserId(), userId, StringComparison.Ordinal)
-            || caller.GetTenant() is not { Length: > 0 } claimTenant)
-        {
-            return null;
-        }
-
-        return string.Equals(claimTenant, tenantAccessor.MultiTenantContext.TenantInfo?.Id, StringComparison.Ordinal)
-            ? null
-            : claimTenant;
-    }
-
     private static async ValueTask<PermissionSet> LoadPermissionsAsync(FactoryState s, CancellationToken ct)
     {
-        if (s.HomeTenantId is not { } homeTenantId)
-        {
-            return await LoadInCurrentTenantAsync(s.UserManager, s.RoleManager, s.Db, s.UserId, ct).ConfigureAwait(false);
-        }
-
+        // HybridCache may complete a shared fill after the initiating request is disposed.
         await using var scope = s.ScopeFactory.CreateAsyncScope();
         var services = scope.ServiceProvider;
         var homeTenant = await services.GetRequiredService<IMultiTenantStore<AppTenantInfo>>()
-            .GetAsync(homeTenantId).ConfigureAwait(false)
+            .GetAsync(s.HomeTenantId).ConfigureAwait(false)
             ?? throw new UnauthorizedException();
-        services.GetRequiredService<IMultiTenantContextSetter>()
-            .MultiTenantContext = new MultiTenantContext<AppTenantInfo>(homeTenant);
-
-        return await LoadInCurrentTenantAsync(
-            services.GetRequiredService<UserManager<GhaylUser>>(),
-            services.GetRequiredService<RoleManager<GhaylRole>>(),
-            services.GetRequiredService<IdentityDbContext>(),
-            s.UserId,
-            ct).ConfigureAwait(false);
+        var setter = services.GetRequiredService<IMultiTenantContextSetter>();
+        var previous = services.GetRequiredService<IMultiTenantContextAccessor<AppTenantInfo>>().MultiTenantContext;
+        try
+        {
+            setter.MultiTenantContext = new MultiTenantContext<AppTenantInfo>(homeTenant);
+            return await LoadInCurrentTenantAsync(
+                services.GetRequiredService<UserManager<GhaylUser>>(),
+                services.GetRequiredService<RoleManager<GhaylRole>>(),
+                services.GetRequiredService<IdentityDbContext>(),
+                s.UserId,
+                ct).ConfigureAwait(false);
+        }
+        finally
+        {
+            setter.MultiTenantContext = previous;
+        }
     }
 
     private static async Task<PermissionSet> LoadInCurrentTenantAsync(
@@ -164,10 +154,7 @@ internal sealed class UserPermissionService(
 
     // Struct state flows through HybridCache's TState parameter — avoids closure allocation.
     private readonly record struct FactoryState(
-        UserManager<GhaylUser> UserManager,
-        RoleManager<GhaylRole> RoleManager,
-        IdentityDbContext Db,
-        string? HomeTenantId,
+        string HomeTenantId,
         IServiceScopeFactory ScopeFactory,
         string UserId);
 }
