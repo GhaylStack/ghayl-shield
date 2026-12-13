@@ -35,6 +35,8 @@ for (const culture of ["ar-OM", "en-US"]) for (const theme of ["dark", "light"])
       const row = { code: "AC-1", primaryCode: "AC-1", unitId, version: 2, data: {
         riskCode: "R1", risk: "صلاحيات زائدة", control: "Access review", owner: actor, reviewer: TEST_USER.sub,
         due: "2026-06-09", evidence: "EV-007", status: "pending",
+        task: "Rotate keys", taskDue: "2026-06-25", independentPlan: true,
+        returnReason: "Missing date", returnRevision: 3, returnDue: "2026-06-12",
         history: ["create", "submit"].map(action => ({ action, actor, note: "EV-007", at: "2026-06-08T09:00:00Z" })),
       } };
       await page.route("**/api/v1/shield/records**", route => route.request().method() === "POST"
@@ -45,6 +47,8 @@ for (const culture of ["ar-OM", "en-US"]) for (const theme of ["dark", "light"])
       const ar = culture === "ar-OM";
       await expect(page.locator("html")).toHaveAttribute("dir", ar ? "rtl" : "ltr");
       await expect(page.locator("article").getByText("EV-007", { exact: true }).first()).toBeVisible();
+      await expect(page.locator("article p").filter({ hasText: "Rotate keys" })).toContainText("2026-06-25");
+      await expect(page.locator("article p").filter({ hasText: "Missing date" })).toContainText("2026-06-12");
       expect(await page.locator("html").evaluate(el => el.classList.contains("dark"))).toBe(theme === "dark");
       const approval = ar ? "اعتماد الدليل" : "Approve evidence";
       const summary = page.locator("article summary").filter({ hasText: approval });

@@ -158,7 +158,8 @@ export function ShieldPage() {
       {result?.items.map(row => {
         const { code, version, data, unitId } = row;
         const actions = canEdit && user ? available(row, user.id, today) : [];
-        const late = (data.status !== "approved" && data.due < today) || (data.taskDue && data.taskDue < today);
+        const late = (data.status !== "approved" && data.due < today) || (data.taskDue && data.taskDue < today)
+          || (data.returnDue && data.returnDue < today);
         return <article className={panel + " wrap-anywhere"} key={[user?.tenant,user?.id,unitId,code,version].join(":")}>
           <header className="flex flex-wrap items-center justify-between gap-2">
             <h2 className="text-lg font-semibold"><bdi>{unitName(unitId)}</bdi> · <bdi dir="ltr">{data.riskCode} / {code}</bdi></h2>
@@ -175,9 +176,13 @@ export function ShieldPage() {
           </p>
           {data.evidence && <p>{t("product.evidence")} · <bdi dir="ltr">{data.evidence}</bdi></p>}
           {data.applicabilityReason && <p>{t(data.applicable ? "product.applicable" : "product.exclude")} · <bdi>{data.applicabilityReason}</bdi></p>}
-          {data.returnReason && data.returnReason !== data.task && <p>{t("product.reason")} · <bdi>{data.returnReason}</bdi></p>}
-          {data.task && <p role="status">{t("product.task")} · <bdi>{data.task}</bdi> · <bdi dir="ltr">{data.taskDue}</bdi>
+          {data.returnReason && (data.independentPlan || data.returnReason !== data.task) && <p>
+            {t("product.reason")} · <bdi>{data.returnReason}</bdi>
+            {data.returnDue && <> · {t("product.due")} <bdi dir="ltr">{data.returnDue}</bdi></>}
             {data.returnRevision && <> · {t("product.revision")} {data.returnRevision}</>}
+          </p>}
+          {data.task && <p role="status">{t("product.task")} · <bdi>{data.task}</bdi> · <bdi dir="ltr">{data.taskDue}</bdi>
+            {!data.independentPlan && data.returnRevision && <> · {t("product.revision")} {data.returnRevision}</>}
             {data.awaitingVerification && <> · {t("product.pendingTask")}</>}</p>}
           {row.primaryCode !== code && <p>{t("product.primary")} <bdi dir="ltr">{row.primaryCode}</bdi></p>}
           {data.requestedUntil && data.requestedUntil > today && <p>{t("product.requested")} <bdi dir="ltr">{data.requestedUntil}</bdi></p>}

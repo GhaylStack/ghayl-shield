@@ -45,16 +45,18 @@ internal static class Rules
                 => current with { Owner = change.Owner, Reviewer = change.Reviewer, Status = "open",
                     Evidence = null, Submitter = null, AwaitingVerification = false },
             "submit" when owner && current.Status is "open" or "returned" && Normalize(note) is not null
-                => current with { Status = "pending", Submitter = actor, Evidence = note, AwaitingVerification = (!current.IndependentPlan && current.ReturnRevision.HasValue) || current.AwaitingVerification },
+                => current with { Status = "pending", Submitter = actor, Evidence = note,
+                    AwaitingVerification = current.TaskDue.HasValue &&
+                        ((!current.IndependentPlan && current.ReturnRevision.HasValue) || current.AwaitingVerification) },
             "approve" when reviewer && current.Status == "pending" => current with { Status = "approved", TaskDue = current.IndependentPlan ? current.TaskDue : null,
                     Task = current.IndependentPlan ? current.Task : null, ReturnRevision = null, ReturnReason = null,
-                    AwaitingVerification = current.IndependentPlan && current.AwaitingVerification },
+                    ReturnDue = null, AwaitingVerification = current.IndependentPlan && current.AwaitingVerification },
             "return" when reviewer && current.Status == "pending" && Valid(note) &&
                 (change.Due is null || change.Due >= today) => current with { Status = "returned",
-                    TaskDue = current.TaskDue is { } existing && (change.Due is null || existing < change.Due)
-                        ? existing : change.Due ?? current.Due,
+                    TaskDue = current.IndependentPlan ? current.TaskDue : ReturnDeadline(current, change.Due),
+                    ReturnDue = ReturnDeadline(current, change.Due),
                     Task = current.IndependentPlan ? current.Task : note, ReturnReason = note,
-                    ReturnRevision = current.Revision + 1, AwaitingVerification = false },
+                    ReturnRevision = current.Revision + 1, AwaitingVerification = current.IndependentPlan && current.AwaitingVerification },
             "renew" when owner && current.Status == "approved" && future
                 => current with { Status = "open", Due = change.Due!.Value, Evidence = null, Submitter = null },
             "applicable" or "exclude" when reviewer && Valid(note) => current with { Applicable = change.Action == "applicable", ApplicabilityReason = note },
@@ -63,8 +65,11 @@ internal static class Rules
             "progress" when owner && current.TaskDue.HasValue && Valid(note) => current with { AwaitingVerification = false },
             "complete" when owner && current.TaskDue.HasValue && Valid(note) && !current.AwaitingVerification
                 => current with { AwaitingVerification = true },
-            "verify" when reviewer && current.AwaitingVerification && Valid(note)
-                => current with { TaskDue = null, Task = null, IndependentPlan = false, AwaitingVerification = false },
+            "verify" when reviewer && current.TaskDue.HasValue && current.AwaitingVerification && Valid(note)
+                => current with { TaskDue = current.IndependentPlan ? current.ReturnDue : null,
+                    Task = current.IndependentPlan && current.ReturnDue.HasValue ? current.ReturnReason : null,
+                    ReturnDue = current.IndependentPlan ? current.ReturnDue : null,
+                    IndependentPlan = false, AwaitingVerification = false },
             "request" when owner && Valid(note) && future && change.Due <= today.AddYears(1) &&
                 !(current.RequestedUntil > today) && !(current.AcceptedUntil > today)
                 => current with { RequestedUntil = change.Due, Requester = actor },
@@ -78,7 +83,7 @@ internal static class Rules
         var date = change.Action switch
         {
             "renew" or "plan" or "request" => change.Due,
-            "return" => next.TaskDue,
+            "return" => next.ReturnDue,
             "accept" => current.RequestedUntil,
             _ => null
         };
@@ -91,5 +96,11 @@ internal static class Rules
         var decision = new Decision(change.Action, description,
             actor, now, date, change.Action is "plan" or "return" or "assign" ? next.Owner : null);
         return next with { Revision = current.Revision + 1, History = [.. current.History.TakeLast(19), decision] };
+    }
+
+    private static DateOnly ReturnDeadline(Document current, DateOnly? requested)
+    {
+        var previous = current.ReturnDue ?? (current.IndependentPlan ? null : current.TaskDue);
+        return previous is { } due && (requested is null || due < requested) ? due : requested ?? current.Due;
     }
 }

@@ -5,7 +5,7 @@ from pathlib import Path
 from xml.etree import ElementTree
 
 root = Path.cwd()
-product = json.loads((root / 'product.json').read_text())
+product = json.loads((root / 'product.json').read_text(encoding='utf-8'))
 required = {'introduction', 'quickstart', 'architecture', 'development', 'deployment', 'testing', 'roadmap', 'known-limitations', 'product'}
 for language in ('ar', 'en'):
     actual = {p.stem for p in (root / 'docs' / language).glob('*.md')}
@@ -13,7 +13,7 @@ for language in ('ar', 'en'):
     if missing:
         raise SystemExit(f'Missing {language} pages: {sorted(missing)}')
     for page in (root / 'docs' / language).glob('*.md'):
-        if len(page.read_text().strip()) < 120:
+        if len(page.read_text(encoding='utf-8').strip()) < 120:
             raise SystemExit(f'Incomplete documentation: {page}')
 if not (root / 'docs/research/competitors.md').is_file():
     raise SystemExit('Competitor evidence is required before implementation.')

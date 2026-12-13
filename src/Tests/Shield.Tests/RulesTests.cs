@@ -127,6 +127,38 @@ public sealed class RulesTests
     public void ExportEscapesText(string input, string expected) => Assert.Equal(expected, Report.Cell(input));
 
     [Fact]
+    public void PlanVerificationAndReturnKeepTheirOwnDeadlines()
+    {
+        var reviewer = Guid.NewGuid();
+        var planDue = Today.AddDays(8);
+        var state = Rules.Apply(null, new Change("C1", 0, "create", "Risk", "Control", Today, RiskCode: "R1", Reviewer: reviewer), Actor, Now);
+        state = Rules.Apply(state, new Change("C1", 1, "plan", "Rotate keys", Due: planDue), Actor, Now);
+        state = Rules.Apply(state, new Change("C1", 2, "complete", "Rotated"), Actor, Now);
+        state = Rules.Apply(state, new Change("C1", 3, "submit", "E1"), Actor, Now);
+        var returned = Rules.Apply(state, new Change("C1", 4, "return", "Missing date", Due: Today), reviewer, Now)!;
+        Assert.True(returned.AwaitingVerification);
+        Assert.Equal(planDue, returned.TaskDue);
+        Assert.Equal(Today, returned.History[^1].Due);
+
+        var revised = Rules.Apply(returned, new Change("C1", 5, "submit", "E2"), Actor, Now);
+        var approved = Rules.Apply(revised, new Change("C1", 6, "approve"), reviewer, Now)!;
+        Assert.True(approved.AwaitingVerification);
+        Assert.Equal(planDue, approved.TaskDue);
+        Assert.Null(approved.ReturnDue);
+
+        var verified = Rules.Apply(returned, new Change("C1", 5, "verify", "Checked keys"), reviewer, Now)!;
+        Assert.Equal("Missing date", verified.Task);
+        Assert.Equal(Today, verified.TaskDue);
+        Assert.False(verified.AwaitingVerification);
+        var completed = Rules.Apply(verified, new Change("C1", 6, "complete", "Updated"), Actor, Now);
+        var checkedReturn = Rules.Apply(completed, new Change("C1", 7, "verify", "Checked date"), reviewer, Now)!;
+        Assert.Null(checkedReturn.TaskDue);
+        Assert.Null(checkedReturn.ReturnDue);
+        var resubmitted = Rules.Apply(checkedReturn, new Change("C1", 8, "submit", "E2"), Actor, Now)!;
+        Assert.False(resubmitted.AwaitingVerification);
+    }
+
+    [Fact]
     public void EvidenceApprovalDoesNotCompleteAnIndependentPlan()
     {
         var reviewer = Guid.NewGuid();

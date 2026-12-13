@@ -30,7 +30,7 @@ def passed_tests(project):
     return tests
 
 
-product = json.loads(required("product.json").read_text())
+product = json.loads(required("product.json").read_text(encoding='utf-8'))
 key = product["slug"].removeprefix("ghayl-")
 name = key.capitalize()
 project = product["project"]
@@ -61,11 +61,11 @@ required(f"clients/dashboard/src/pages/{key}/page.tsx" if workflow or workspace
          else f"clients/dashboard/src/pages/{key}.tsx")
 test_dir = Path("src/Tests/Integration.Tests/Tests") / module
 required(test_dir / (name + "RecordTests.cs" if workflow else match + ".cs"))
-marker = json.loads(required(".ghayl-foundation.json").read_text())
+marker = json.loads(required(".ghayl-foundation.json").read_text(encoding='utf-8'))
 require(marker["project"] == project and marker["source_commit"] == product["foundation"]["commit"]
         == "8de49efb83121816f5842628946ce6a6096fc94b", "Foundation provenance mismatch")
 required(f"src/Tests/{unit}/{unit}.csproj")
-require(f'Tests/{unit}/{unit}.csproj' in required(f"src/{project}.slnx").read_text(), "Missing unit project")
+require(f'Tests/{unit}/{unit}.csproj' in required(f"src/{project}.slnx").read_text(encoding='utf-8'), "Missing unit project")
 migration_dir = Path("src/Host") / f"{project}.Migrations.PostgreSQL" / module
 migration = "Product" + name + "Records" if workflow else "Initial" + module
 require(any(migration_dir.glob("*_" + migration + ".cs")), f"Missing {migration}")

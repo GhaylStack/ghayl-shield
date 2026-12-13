@@ -148,7 +148,7 @@ internal static class Records
         row.Payload = payload;
         row.Version++;
         row.ReviewDue = next.Status == "approved" ? null : next.Due;
-        row.TaskDue = next.TaskDue;
+        row.TaskDue = next.ReturnDue < next.TaskDue ? next.ReturnDue : next.TaskDue;
 
         try
         {
