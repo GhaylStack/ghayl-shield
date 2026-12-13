@@ -225,5 +225,6 @@
   "product.noUnit": "Ask an administrator for access to an active unit.",
   "product.primary": "Risk decisions on control",
   "product.attention": "Assigned to you",
-  "product.revision": "Revision"
+  "product.revision": "Revision",
+  "product.assignee": "Assigned to"
 }

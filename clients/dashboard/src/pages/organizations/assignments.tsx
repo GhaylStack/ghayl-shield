@@ -16,6 +16,8 @@ const scopeChoices = [
   ["Permissions.Workflows.ManageDefinitions", "scopeManageDefinitions"],
   ["Permissions.Workflows.Request", "scopeRequest"],
   ["Permissions.Workflows.Approve", "scopeApprove"],
+  ["Permissions.Shield.Records.View", "scopeShieldView"],
+  ["Permissions.Shield.Records.Manage", "scopeShieldManage"],
   ["Permissions.Tickets.View", "scopeTicketView"],
   ["Permissions.Tickets.Respond", "scopeTicketRespond"],
   ["Permissions.Workflows.Delegate", "scopeDelegate"],

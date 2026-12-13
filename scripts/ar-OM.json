@@ -60,6 +60,7 @@
   "product.pendingTask": "الإنجاز بانتظار المراجعة",
   "product.noUnit": "اطلب من المدير منحك صلاحية لوحدة نشطة.",
   "product.primary": "قرارات الخطر على الضابط",
+  "product.assignee": "المكلّف",
   "product.attention": "مسند إليك",
   "product.revision": "الإصدار"
 }

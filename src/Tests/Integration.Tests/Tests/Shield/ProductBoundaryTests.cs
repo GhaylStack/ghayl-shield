@@ -10,7 +10,7 @@ using System.Text.Json;
 namespace Integration.Tests.Tests.Shield;
 
 [Collection(GhaylCollectionDefinition.Name)]
-public sealed class ProductBoundaryTests(GhaylWebApplicationFactory factory)
+public sealed class ProductBoundaryTests(GhaylWebApplicationFactory factory, ITestOutputHelper output)
 {
     private const string Route = "/api/v1/shield/records";
     private readonly AuthHelper _auth = new(factory);
@@ -112,13 +112,92 @@ public sealed class ProductBoundaryTests(GhaylWebApplicationFactory factory)
         (await reviewer.GetStringAsync($"{Route}?unitId={hidden}&export=true")).ShouldNotContain("Muscat");
     }
 
-    private static async Task GrantAsync(HttpClient admin, Guid id, Guid userId)
+    [Fact]
+    public async Task ScopedQueueHistoryAndRevocation()
     {
-        foreach (var action in new[] { "View", "Manage" })
+        using var root = await _auth.CreateRootAdminClientAsync();
+        string tenant = $"scope-{Guid.NewGuid():N}"[..14];
+        using var admin = await ProvisionAsync(root, tenant);
+        var type = await TypeAsync(admin);
+        var unitId = await UnitAsync(admin, type);
+        var otherUnit = await UnitAsync(admin, type);
+        var (client, reviewerId) = await MemberAsync(admin, tenant, grant: true);
+        using var reviewer = client;
+        var grant = await GrantAsync(admin, unitId, reviewerId);
+        var (otherClient, otherId) = await MemberAsync(admin, tenant, grant: true);
+        using var other = otherClient;
+        await GrantAsync(admin, otherUnit, otherId);
+        using var hidden = await admin.PostAsJsonAsync(Route, NewRecord("Private", otherUnit, otherId));
+        hidden.StatusCode.ShouldBe(HttpStatusCode.OK);
+        using var inactive = await admin.PostAsJsonAsync(Route, NewRecord("Forbidden", unitId, otherId));
+        inactive.StatusCode.ShouldBe(HttpStatusCode.UnprocessableEntity);
+        var today = DateOnly.FromDateTime(DateTimeOffset.UtcNow.ToOffset(TimeSpan.FromHours(4)).DateTime);
+        for (int i = 0; i <= 20; i++)
+        {
+            using var created = await admin.PostAsJsonAsync(Route, new
+            {
+                unitId, code = $"C{i:D2}", riskCode = "R1", reviewer = reviewerId, version = 0,
+                action = "create", text = "Access", control = "Quarterly audit", due = i == 20 ? today.AddDays(-1) : today
+            });
+            created.StatusCode.ShouldBe(HttpStatusCode.OK);
+        }
+        using var queue = JsonDocument.Parse(await reviewer.GetStringAsync($"{Route}?overdue=true"));
+        queue.RootElement.GetProperty("total").GetInt32().ShouldBe(21);
+        queue.RootElement.GetProperty("overdueCount").GetInt32().ShouldBe(1);
+        queue.RootElement.GetProperty("items")[0].GetProperty("code").GetString().ShouldBe("C20");
+        var report = await reviewer.GetStringAsync($"{Route}?export=true");
+        report.ShouldNotContain("Private");
+        report.Split("\r\n", StringSplitOptions.RemoveEmptyEntries).Length.ShouldBe(22);
+
+        async Task ChangeAsync(HttpClient user, int version, string action, string text, DateOnly? due = null)
+        {
+            using var response = await user.PostAsJsonAsync(Route, new { unitId, version, action, text, code = "C00", due });
+            response.StatusCode.ShouldBe(HttpStatusCode.OK);
+        }
+        await ChangeAsync(admin, 1, "request", "Temporary exception", today.AddDays(30));
+        await ChangeAsync(reviewer, 2, "accept", "Compensating control");
+        await ChangeAsync(admin, 3, "plan", "Remove access", today);
+        await ChangeAsync(admin, 4, "progress", "In progress");
+        await ChangeAsync(admin, 5, "complete", "Removed");
+        await ChangeAsync(reviewer, 6, "verify", "Checked");
+        await ChangeAsync(admin, 7, "submit", "E1");
+        (await reviewer.GetStringAsync($"{Route}?mine=true")).ShouldContain("C00");
+        await ChangeAsync(reviewer, 8, "approve", "");
+        await ChangeAsync(admin, 9, "renew", "", today.AddDays(10));
+        for (int version = 10; version <= 500; version++)
+            await ChangeAsync(reviewer, version, version % 2 == 0 ? "exclude" : "applicable", $"Reason {version}");
+        var older = await reviewer.GetStringAsync($"{Route}?unitId={unitId}&code=C00&before=21");
+        older.ShouldContain("E1");
+        older.ShouldContain("Reason 19");
+        var durations = new List<double>();
+        for (int i = 0; i < 20; i++)
+        {
+            var timer = System.Diagnostics.Stopwatch.StartNew();
+            var page = await reviewer.GetStringAsync($"{Route}?risk=R1");
+            durations.Add(timer.Elapsed.TotalMilliseconds);
+            page.ShouldContain("Reason 500");
+            page.ShouldNotContain("Private");
+        }
+        durations.Sort();
+        output.WriteLine($"20 sequential authorized reads, 21 controls, 501 events on C00. p50 {durations[9]:F1} ms, p95 {durations[18]:F1} ms.");
+        using var revoked = await admin.PostAsync($"/api/v1/organizations/units/{unitId}/grants/{grant}/revoke", null);
+        revoked.EnsureSuccessStatusCode();
+        (await reviewer.GetStringAsync($"{Route}?export=true")).ShouldNotContain("C00");
+        (await reviewer.GetStringAsync($"{Route}?unitId={unitId}&code=C00&before=21")).ShouldBe("[]");
+        using var write = await reviewer.PostAsJsonAsync(Route, new { unitId, code = "C00", version = 501, action = "exclude", text = "Denied" });
+        write.StatusCode.ShouldBe(HttpStatusCode.Forbidden);
+    }
+
+    private static async Task<Guid> GrantAsync(HttpClient admin, Guid id, Guid userId)
+    {
+        async Task<Guid> Grant(string action) =>
             await PostIdAsync(admin, $"units/{id}/grants", new
             {
                 id, userId, permission = $"Permissions.Shield.Records.{action}", validFromUtc = DateTimeOffset.UtcNow.AddMinutes(-1)
             });
+        var view = await Grant("View");
+        await Grant("Manage");
+        return view;
     }
 
     private static object NewRecord(string label, Guid unitId = default, Guid reviewer = default) => new

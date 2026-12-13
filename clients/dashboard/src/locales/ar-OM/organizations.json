@@ -70,6 +70,8 @@
   "period": "فترة السريان",
   "unit": "الوحدة",
   "modified": "التغيير",
+  "scopeShieldView": "عرض سجلات غيل شيلد",
+  "scopeShieldManage": "إدارة سجلات غيل شيلد",
   "scopeTicketView": "عرض التذاكر ضمن النطاق",
   "scopeTicketRespond": "الاستجابة للتذاكر ضمن النطاق"
 }

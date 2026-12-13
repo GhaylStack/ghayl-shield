@@ -31,7 +31,7 @@ function History({ row }: { row: Row }) {
       {events.map((event, index) => <li key={offset + index} className={subtle}>
         <bdi dir="ltr">#{offset + index + 1}</bdi> · {t(`product.${event.action}` as const)} · <bdi>{event.note}</bdi>
         {event.due && <> · <bdi dir="ltr">{event.due}</bdi></>}
-        {event.assignedTo && <> · {t("product.attention")} <bdi dir="ltr">{event.assignedTo}</bdi></>}
+        {event.assignedTo && <> · {t("product.assignee")} <bdi dir="ltr">{event.assignedTo}</bdi></>}
         {" · "}<bdi>{date.format(new Date(event.at))}</bdi> · <bdi dir="ltr">{event.actor}</bdi>
       </li>)}
     </ol>
@@ -127,6 +127,7 @@ export function ShieldPage() {
             {(["open","pending","returned","approved"] as const).map(s => <option key={s} value={s}>{t(`product.${s}`)}</option>)}
           </select></label>
           <label className="self-center"><input type="checkbox" name="overdue" value="true" /> {t("product.late")}</label>
+          <label className="self-center"><input type="checkbox" name="mine" value="true" /> {t("product.attention")} <output>{result?.assignedCount}</output></label>
         </div>
         <div className="flex flex-wrap items-center gap-3">
           <Button type="submit" disabled={busy}>{t("product.filter")}</Button>

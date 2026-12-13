@@ -277,5 +277,6 @@
   "product.noUnit": "اطلب من المدير منحك صلاحية لوحدة نشطة.",
   "product.primary": "قرارات الخطر على الضابط",
   "product.attention": "مسند إليك",
-  "product.revision": "الإصدار"
+  "product.revision": "الإصدار",
+  "product.assignee": "المكلّف"
 }

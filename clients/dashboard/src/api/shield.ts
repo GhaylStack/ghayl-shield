@@ -12,7 +12,7 @@ export type Details = {
 export type Change = { unitId: string; code: string; version: number; action: Action; text?: string; due?: string;
   control?: string; owner?: string; reviewer?: string; riskCode?: string };
 export type Row = { unitId: string; primaryCode: string; code: string; version: number; data: Details };
-type Page = { items: Row[]; more: boolean; today: string; total: number; overdueCount: number;
+type Page = { items: Row[]; more: boolean; today: string; total: number; overdueCount: number; assignedCount: number;
   units: { id: string; name: string; arabicName?: string }[] };
 
 const path = "/api/v1/shield/records";

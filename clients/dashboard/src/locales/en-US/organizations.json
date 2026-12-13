@@ -70,6 +70,8 @@
   "period": "Effective period",
   "unit": "Unit",
   "modified": "Change",
+  "scopeShieldView": "View Shield records",
+  "scopeShieldManage": "Manage Shield records",
   "scopeTicketView": "View scoped tickets",
   "scopeTicketRespond": "Respond to scoped tickets"
 }

@@ -4,7 +4,6 @@ using GhaylShield.Modules.Shield.Contracts.Authorization;
 using System.Text.Json;
 using Finbuckle.MultiTenant.Abstractions;
 using GhaylShield.Framework.Core.Context;
-using GhaylShield.Framework.Shared.Constants;
 using GhaylShield.Framework.Shared.Multitenancy;
 using GhaylShield.Modules.Shield.Contracts.v1;
 using GhaylShield.Modules.Shield.Data;
@@ -27,17 +26,22 @@ internal static class Records
 
     internal static async Task<IResult> ListAsync(ShieldDbContext db, ICurrentUser user,
         IMultiTenantContextAccessor<AppTenantInfo> accessor, IOrganizationParticipants participants,
-        HttpContext http, CancellationToken ct, int page = 1, bool overdue = false, Guid? unitId = null, string? risk = null,
-        Guid? owner = null, string? status = null, string? code = null, bool export = false, int? before = null)
+        bool impersonated, CancellationToken ct, int page = 1, bool overdue = false, Guid? unitId = null, string? risk = null,
+        Guid? owner = null, string? status = null, string? code = null, bool export = false, int? before = null, bool mine = false)
     {
         var tenant = accessor.MultiTenantContext.TenantInfo?.Id;
         if (!Allowed(tenant, user.GetTenant(), user.GetUserId())) return Results.Forbid();
         if (page is < 1 or > 100000) return Results.BadRequest();
-        http.Response.Headers.CacheControl = "no-store";
         var units = await participants.ListActiveUnitsAsync(ShieldPermissions.View, ct).ConfigureAwait(false);
         var ids = units.Select(u => u.Id).ToArray();
         var today = Rules.Today(TimeProvider.System.GetUtcNow());
         var query = db.Entries.AsNoTracking().Where(x => x.TenantId == tenant && ids.Contains(x.UnitId));
+        var actor = user.GetUserId();
+        var reviewer = JsonSerializer.Serialize(new { reviewer = actor });
+        var assigned = query.Where(x => (x.Owner == actor && (x.TaskDue != null || x.Status == "open" || x.Status == "returned")) ||
+            (x.Status == "pending" && EF.Functions.JsonContains(x.Payload, reviewer)));
+        var assignedCount = await assigned.CountAsync(ct).ConfigureAwait(false);
+        if (mine) query = assigned;
         if (unitId.HasValue) query = query.Where(x => x.UnitId == unitId.Value);
         if (risk is not null)
         {
@@ -69,14 +73,14 @@ internal static class Records
             (x.Code == x.Risk.PrimaryCode && x.Risk.AcceptedUntil <= today));
         if (export)
         {
-            if (http.User.HasClaim(c => c.Type == ClaimConstants.ActorSubject)) return Results.Forbid();
+            if (impersonated) return Results.Forbid();
             var records = await (overdue ? late : query).OrderBy(x => x.Code).ThenBy(x => x.UnitId)
                 .Take(2001).ToListAsync(ct).ConfigureAwait(false);
             if (records.Count > 2000) return Results.UnprocessableEntity();
             db.Downloads.Add(new Download
             {
                 TenantId = tenant!, Actor = user.GetUserId(), At = TimeProvider.System.GetUtcNow(), Rows = records.Count,
-                Filters = JsonSerializer.Serialize(new { overdue, unitId, risk, owner, status, code })
+                Filters = JsonSerializer.Serialize(new { overdue, mine, unitId, risk, owner, status, code })
             });
             await db.SaveChangesAsync(ct).ConfigureAwait(false);
             return Results.File(Report.Render(records), "text/csv; charset=utf-8", "shield.csv");
@@ -87,7 +91,7 @@ internal static class Records
             .Skip((page - 1) * 20).Take(21).ToListAsync(ct).ConfigureAwait(false);
         return Results.Ok(new
         {
-            units, total, overdueCount,
+            units, total, overdueCount, assignedCount,
             more = rows.Count > 20,
             today,
             items = rows.Take(20).Select(x => new { x.UnitId, x.Code, x.Version, primaryCode = x.Risk.PrimaryCode, data = Read(x) with { AcceptedUntil = x.Risk.AcceptedUntil } }).ToArray()
@@ -95,11 +99,11 @@ internal static class Records
     }
 
     internal static async Task<IResult> SaveAsync(Change request, ShieldDbContext db, ICurrentUser user,
-        IMultiTenantContextAccessor<AppTenantInfo> accessor, IOrganizationParticipants participants, IUserProfileService profiles, HttpContext http, CancellationToken ct)
+        IMultiTenantContextAccessor<AppTenantInfo> accessor, IOrganizationParticipants participants, IUserProfileService profiles, bool impersonated, CancellationToken ct)
     {
         var tenant = accessor.MultiTenantContext.TenantInfo?.Id;
         var actor = user.GetUserId();
-        if (!Allowed(tenant, user.GetTenant(), actor) || http.User.HasClaim(c => c.Type == ClaimConstants.ActorSubject))
+        if (!Allowed(tenant, user.GetTenant(), actor) || impersonated)
             return Results.Forbid();
         var code = Rules.Normalize(request.Code);
         if (code is null || request.Version < 0) return Results.BadRequest();

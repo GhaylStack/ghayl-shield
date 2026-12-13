@@ -60,6 +60,7 @@
   "product.pendingTask": "Completion awaits review",
   "product.noUnit": "Ask an administrator for access to an active unit.",
   "product.primary": "Risk decisions on control",
+  "product.assignee": "Assigned to",
   "product.attention": "Assigned to you",
   "product.revision": "Revision"
 }
