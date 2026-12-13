@@ -11,6 +11,10 @@ internal static class Report
     internal static string Cell(string? value)
     {
         var text = value ?? string.Empty;
+        // Do not move a pasted repository URL or its query parameters into a portable report.
+        if (text.Contains("www.", StringComparison.OrdinalIgnoreCase) ||
+            text.Contains("//", StringComparison.Ordinal) || text.Contains(@"\\", StringComparison.Ordinal))
+            return "\"[redacted]\"";
         if (text.TrimStart() is [('=' or '+' or '-' or '@'), ..]) text = "'" + text;
         return "\"" + text.Replace("\"", "\"\"", StringComparison.Ordinal) + "\"";
     }

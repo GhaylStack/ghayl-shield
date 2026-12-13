@@ -121,6 +121,9 @@ public sealed class RulesTests
     [InlineData("=1+1", "\"'=1+1\"")]
     [InlineData("  @x", "\"'  @x\"")]
     [InlineData("غيل,\"أ\"", "\"غيل,\"\"أ\"\"\"")]
+    [InlineData("see HTTPS://example.invalid/a?token=sample", "\"[redacted]\"")]
+    [InlineData("رابط www.example.invalid", "\"[redacted]\"")]
+    [InlineData(@"\\server\private", "\"[redacted]\"")]
     public void ExportEscapesText(string input, string expected) => Assert.Equal(expected, Report.Cell(input));
 
     [Fact]

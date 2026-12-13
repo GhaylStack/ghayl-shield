@@ -141,6 +141,9 @@ public sealed class ProductBoundaryTests(GhaylWebApplicationFactory factory, ITe
             });
             created.StatusCode.ShouldBe(HttpStatusCode.OK);
         }
+        using var pendingReview = await admin.PostAsJsonAsync(Route,
+            new { unitId, code = "C20", action = "submit", text = "PAGE-TWO", version = 1 });
+        pendingReview.StatusCode.ShouldBe(HttpStatusCode.OK);
         using var pageTwo = JsonDocument.Parse(await reviewer.GetStringAsync($"{Route}?page=2"));
         pageTwo.RootElement.GetProperty("items")[0].GetProperty("code").GetString().ShouldBe("C20");
         using var queue = JsonDocument.Parse(await reviewer.GetStringAsync($"{Route}?overdue=true"));
@@ -187,6 +190,10 @@ public sealed class ProductBoundaryTests(GhaylWebApplicationFactory factory, ITe
         output.WriteLine($"20 sequential authorized reads, 21 controls, 501 events on C00. p50 {durations[9]:F1} ms, p95 {durations[18]:F1} ms.");
         if (Environment.GetEnvironmentVariable("SHIELD_SCOPED_LOAD") == "1")
             await MeasureScopedReadsAsync(reviewer, other, unitId, otherUnit);
+        using var cleared = await reviewer.PostAsJsonAsync(Route, new { unitId, code = "C20", action = "approve", version = 2 });
+        cleared.StatusCode.ShouldBe(HttpStatusCode.OK);
+        using var afterApproval = JsonDocument.Parse(await reviewer.GetStringAsync($"{Route}?overdue=true"));
+        afterApproval.RootElement.GetProperty("overdueCount").GetInt32().ShouldBe(0);
         using var revoked = await admin.PostAsync($"/api/v1/organizations/units/{unitId}/grants/{grant}/revoke", null);
         revoked.EnsureSuccessStatusCode();
         (await reviewer.GetStringAsync($"{Route}?export=true")).ShouldNotContain("C00");
