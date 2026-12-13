@@ -16,3 +16,5 @@
 The current Product CI triggers exclude a draft targeting `build/initial-foundation`. The base runs for [preparation](https://github.com/GhaylStack/ghayl-shield/actions/runs/49101459828) and [CI](https://github.com/GhaylStack/ghayl-shield/actions/runs/49101459803) failed. The coordinator reported a billing block. Local evidence cannot fulfill these gates.
 
 لا تُشغّل القواعد الحالية فحص المنتج تلقائيًا لهذه المسودة. تعثّر تشغيلا الفرع الأساس وأفاد المنسق بوجود عائق فوترة. تظل بوابات الإصدار مطلوبة.
+
+- [ ] Run Shield.Tests, ProductBoundaryTests and tests/shield/records.spec.ts. Confirm both deadline orders, the overdue queue and filtered CSV on PostgreSQL. حافظنا على موعد إعادة الدليل وموعد الخطة المستقلة. يلزم تأكيد العرض والتصدير وحفظ القرارات على قاعدة حية.

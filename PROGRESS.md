@@ -17,3 +17,13 @@ Reviewed [three upstream projects](docs/research/competitors.md) and read [the c
 Keep the draft open. On a clean Linux host with trusted Alpine package access from Docker, run `bash run-local.sh`. On native Windows use `run-local.cmd`. Follow the [remaining gates](RELEASE-CHECKLIST.md) on the reviewed head. The coordinator controls CI, merge and release.
 
 أعد تجربة البداية النظيفة بعد استعادة اتصال Docker الموثوق بفهرس Alpine، ثم نفّذ فحص Windows واختبارات القبول المتبقية على نفس النسخة. تظل المسودة للمراجعة ويتولى المنسق بوابات الإصدار والدمج والنشر.
+
+## Follow-up · 2026-12-13
+
+e92cb900f7b49f7122746195f3a5aecb45a64501
+
+A return now retains its own due date and revision while an independent plan awaits verification. The queue uses the earlier deadline. CSV adds Return revision and Return due at the end. Existing JSON without ReturnDue remains readable. Historical overwritten deadlines cannot be reconstructed automatically.
+
+Run Shield.Tests, ProductBoundaryTests and tests/shield/records.spec.ts. Confirm both deadline orders, the overdue queue and filtered CSV on PostgreSQL.
+
+حافظنا على موعد إعادة الدليل وموعد الخطة المستقلة. يلزم تأكيد العرض والتصدير وحفظ القرارات على قاعدة حية.

@@ -91,3 +91,13 @@ Node 26.14. Both builds passed. Lint found 0 errors and 8 admin plus 12 dashboar
 At f923654 a fresh Linux clone passed repository checks. `LocalResources__Lifetime=Session timeout -k 20s 360s bash run-local.sh` installed both clients and started Aspire. Mailpit became healthy. `aspire describe --format json` showed blocked resources. PostgreSQL, Valkey and RustFS image builds could not fetch Alpine 3.24 APKINDEX over TLS inside Docker. The host reached the indexes. A temporary CA mount did not resolve the failure. Aspire also reported partial development certificate trust. The timed run ended without a healthy full stack. Certificate validation stayed enabled. No native Windows runner was available.
 
 توقفت البداية النظيفة عند تنزيل فهارس Alpine عبر TLS داخل Docker. ظل التحقق من الشهادات مفعّلًا. نجح مسار الخادم المنفصل وقاعدة البيانات، وبقي التشغيل الكامل على Linux وWindows وفحوص المنسق معلّقة. راجع [نقطة الاستئناف](../PROGRESS.md).
+
+## Release follow-up · 2026-12-13
+
+Application revision [e92cb90](https://github.com/GhaylStack/ghayl-shield/commit/e92cb900f7b49f7122746195f3a5aecb45a64501) on Windows. Both Python checks now read metadata and documentation explicitly as UTF-8. Ran python scripts/validate-repository.py and python .github/scripts/check-product.py without an encoding override. Both passed. git diff --check passed.
+
+A temporary .NET 11 console harness compiled Change.cs and Rules.cs directly and passed both decision orders, including resubmission after a verified return. This did not exercise persistence, CSV or the dashboard.
+
+Run Shield.Tests, ProductBoundaryTests and tests/shield/records.spec.ts. Confirm both deadline orders, the overdue queue and filtered CSV on PostgreSQL.
+
+حافظنا على موعد إعادة الدليل وموعد الخطة المستقلة. يلزم تأكيد العرض والتصدير وحفظ القرارات على قاعدة حية.
