@@ -141,6 +141,8 @@ public sealed class ProductBoundaryTests(GhaylWebApplicationFactory factory, ITe
             });
             created.StatusCode.ShouldBe(HttpStatusCode.OK);
         }
+        using var pageTwo = JsonDocument.Parse(await reviewer.GetStringAsync($"{Route}?page=2"));
+        pageTwo.RootElement.GetProperty("items")[0].GetProperty("code").GetString().ShouldBe("C20");
         using var queue = JsonDocument.Parse(await reviewer.GetStringAsync($"{Route}?overdue=true"));
         queue.RootElement.GetProperty("total").GetInt32().ShouldBe(21);
         queue.RootElement.GetProperty("overdueCount").GetInt32().ShouldBe(1);
@@ -183,6 +185,8 @@ public sealed class ProductBoundaryTests(GhaylWebApplicationFactory factory, ITe
         }
         durations.Sort();
         output.WriteLine($"20 sequential authorized reads, 21 controls, 501 events on C00. p50 {durations[9]:F1} ms, p95 {durations[18]:F1} ms.");
+        if (Environment.GetEnvironmentVariable("SHIELD_SCOPED_LOAD") == "1")
+            await MeasureScopedReadsAsync(reviewer, other, unitId, otherUnit);
         using var revoked = await admin.PostAsync($"/api/v1/organizations/units/{unitId}/grants/{grant}/revoke", null);
         revoked.EnsureSuccessStatusCode();
         (await reviewer.GetStringAsync($"{Route}?export=true")).ShouldNotContain("C00");
@@ -226,6 +230,190 @@ public sealed class ProductBoundaryTests(GhaylWebApplicationFactory factory, ITe
         change.StatusCode.ShouldBe(HttpStatusCode.Forbidden);
         using var download = await client.GetAsync($"{Route}?export=true");
         download.StatusCode.ShouldBe(HttpStatusCode.Forbidden);
+    }
+
+    [Fact]
+    public async Task ReassignmentAndLinkedRiskStayWithinUnit()
+    {
+        using var root = await _auth.CreateRootAdminClientAsync();
+        string tenant = $"roles-{Guid.NewGuid():N}"[..14];
+        using var admin = await ProvisionAsync(root, tenant);
+        var type = await TypeAsync(admin);
+        var unitId = await UnitAsync(admin, type);
+        var hidden = await UnitAsync(admin, type);
+        var (first, ownerId) = await MemberAsync(admin, tenant, true);
+        var (second, reviewerId) = await MemberAsync(admin, tenant, true);
+        var (third, managerId) = await MemberAsync(admin, tenant, true);
+        var (fourth, otherId) = await MemberAsync(admin, tenant, true);
+        using var owner = first;
+        using var reviewer = second;
+        using var manager = third;
+        using var other = fourth;
+        foreach (var id in new[] { ownerId, reviewerId, managerId })
+            await GrantAsync(admin, unitId, id);
+        await GrantAsync(admin, hidden, otherId);
+
+        static async Task PostAsync(HttpClient user, object data, HttpStatusCode expected = HttpStatusCode.OK)
+        {
+            using var response = await user.PostAsJsonAsync(Route, data);
+            response.StatusCode.ShouldBe(expected);
+        }
+        const HttpStatusCode invalid = HttpStatusCode.UnprocessableEntity;
+        await PostAsync(owner, NewRecord("Restricted", unitId, ownerId), invalid);
+        var duplicate = await Task.WhenAll(owner.PostAsJsonAsync(Route, NewRecord("Access", unitId, reviewerId)),
+            owner.PostAsJsonAsync(Route, NewRecord("Access", unitId, reviewerId)));
+        duplicate.Count(x => x.StatusCode == HttpStatusCode.OK).ShouldBe(1);
+        duplicate.Count(x => x.StatusCode == HttpStatusCode.Conflict).ShouldBe(1);
+        foreach (var response in duplicate) response.Dispose();
+        await PostAsync(admin, NewRecord("Private", hidden, otherId));
+        await PostAsync(owner, new { unitId, code = "P2", riskCode = "R1", action = "create", version = 0,
+            reviewer = reviewerId, text = "Access", control = "Review", due = "2026-06-09" });
+        using var linked = JsonDocument.Parse(await owner.GetStringAsync($"{Route}?risk=R1"));
+        linked.RootElement.GetProperty("total").GetInt32().ShouldBe(2);
+        foreach (var row in linked.RootElement.GetProperty("items").EnumerateArray())
+        {
+            row.GetProperty("primaryCode").GetString().ShouldBe("P1");
+            row.GetProperty("unitId").GetGuid().ShouldBe(unitId);
+        }
+        (await other.GetStringAsync($"{Route}?unitId={unitId}&code=P1&before=2")).ShouldBe("[]");
+        await PostAsync(other, new { unitId, code = "P1", action = "submit", version = 1, text = "E1" }, HttpStatusCode.Forbidden);
+        object Submit(string text, int version = 1) => new { unitId, code = "P1", action = "submit", version, text };
+        await PostAsync(manager, Submit("E1"), invalid);
+        await PostAsync(owner, Submit("https://example.invalid/private"), invalid);
+        await PostAsync(owner, Submit("E1"));
+        var decision = new { unitId, code = "P1", version = 2, action = "approve" };
+        await PostAsync(manager, decision, invalid);
+        await PostAsync(owner, decision, invalid);
+        object Assign(Guid owner, Guid reviewer) => new { unitId, code = "P1", version = 2, action = "assign", owner, reviewer, text = "Transfer" };
+        await PostAsync(owner, Assign(otherId, reviewerId), invalid);
+        await PostAsync(owner, Assign(managerId, ownerId), invalid);
+        await PostAsync(owner, Assign(managerId, reviewerId));
+        await PostAsync(reviewer, decision, HttpStatusCode.Conflict);
+        await PostAsync(owner, Submit("E2", 3), invalid);
+        using var opened = JsonDocument.Parse(await manager.GetStringAsync($"{Route}?status=open&owner={managerId}"));
+        opened.RootElement.GetProperty("total").GetInt32().ShouldBe(1);
+        await PostAsync(manager, Submit("E2", 3));
+        await PostAsync(owner, new { unitId, code = "P1", version = 4, action = "approve" }, invalid);
+        await PostAsync(reviewer, new { unitId, code = "P1", version = 4, action = "approve" });
+        using var visible = JsonDocument.Parse(await other.GetStringAsync($"{Route}?risk=R1"));
+        visible.RootElement.GetProperty("total").GetInt32().ShouldBe(1);
+        visible.RootElement.GetProperty("items")[0].GetProperty("version").GetInt32().ShouldBe(1);
+    }
+
+    [Fact]
+    public async Task ReturnReplayExpiryAndReportAudit()
+    {
+        using var root = await _auth.CreateRootAdminClientAsync();
+        string tenant = $"cycle-{Guid.NewGuid():N}"[..14];
+        using var owner = await ProvisionAsync(root, tenant);
+        var unitId = await UnitAsync(owner, await TypeAsync(owner));
+        var (client, reviewerId) = await MemberAsync(owner, tenant, true);
+        using var reviewer = client;
+        await GrantAsync(owner, unitId, reviewerId);
+        using var created = await owner.PostAsJsonAsync(Route, NewRecord("Access https://example.invalid/private", unitId, reviewerId));
+        created.EnsureSuccessStatusCode();
+        var today = DateOnly.FromDateTime(DateTimeOffset.UtcNow.ToOffset(TimeSpan.FromHours(4)).DateTime);
+        var future = today.AddDays(14);
+        async Task Send(HttpClient user, int version, string action, string text = "", DateOnly? due = null,
+            HttpStatusCode expected = HttpStatusCode.OK)
+        {
+            using var response = await user.PostAsJsonAsync(Route, new { unitId, code = "P1", version, action, text, due });
+            response.StatusCode.ShouldBe(expected);
+        }
+        async Task<JsonElement> Page(string filter = "")
+        {
+            using var json = JsonDocument.Parse(await owner.GetStringAsync($"{Route}?unitId={unitId}&{filter}"));
+            return json.RootElement.Clone();
+        }
+
+        const HttpStatusCode invalid = HttpStatusCode.UnprocessableEntity;
+        await Send(owner, 1, "submit", "EV-007");
+        await Send(reviewer, 2, "return", "  ", expected: invalid);
+        await Send(reviewer, 2, "return", "Missing date");
+        await Send(reviewer, 2, "return", "Missing date", expected: HttpStatusCode.Conflict);
+        (await Page("overdue=true&mine=true")).GetProperty("items").GetArrayLength().ShouldBe(1);
+        await Send(owner, 3, "submit", "EV-008");
+        var pending = (await Page()).GetProperty("items")[0].GetProperty("data");
+        pending.GetProperty("returnRevision").GetInt32().ShouldBe(3);
+        pending.GetProperty("awaitingVerification").GetBoolean().ShouldBeTrue();
+        await Send(reviewer, 4, "approve");
+        (await Page()).GetProperty("overdueCount").GetInt32().ShouldBe(0);
+        await Send(reviewer, 5, "exclude", "", expected: invalid);
+        const string reason = "قرار \"مؤقت\"";
+        await Send(reviewer, 5, "exclude", reason);
+        var csv = await reviewer.GetStringAsync($"{Route}?unitId={unitId}&status=approved&export=true");
+        csv.ShouldContain("قرار \"\"مؤقت\"\"");
+        csv.ShouldNotContain("EV-007");
+        csv.ShouldNotContain("example.invalid");
+        await Send(reviewer, 6, "applicable", "Restored");
+        await Send(owner, 7, "request", "Limited", future);
+        await Send(owner, 8, "accept", "Self", expected: invalid);
+        await Send(reviewer, 8, "accept", "Approved", null);
+        await Send(owner, 9, "renew", due: future);
+        await Send(reviewer, 10, "approve", expected: invalid);
+        (await Page()).GetProperty("overdueCount").GetInt32().ShouldBe(0);
+        var history = (await Page()).GetProperty("items")[0].GetProperty("data").GetProperty("history");
+        history.GetArrayLength().ShouldBe(10);
+        history[5].GetProperty("note").GetString().ShouldBe(reason);
+        history.EnumerateArray().Count(x => x.GetProperty("action").GetString() == "return").ShouldBe(1);
+
+        // Age only the synthetic risk projection on the disposable test database.
+        var connectionString = factory.Services.GetRequiredService<Microsoft.Extensions.Options.IOptions<
+            GhaylShield.Framework.Shared.Persistence.DatabaseOptions>>().Value.ConnectionString;
+        await using var connection = new Npgsql.NpgsqlConnection(connectionString);
+        await connection.OpenAsync();
+        await using var audit = new Npgsql.NpgsqlCommand("""
+            SELECT count(*) FROM shield."Downloads"
+            WHERE "TenantId" = $1 AND "Actor" = $2 AND "Rows" = 1
+              AND "Filters"::jsonb->>'status' = 'approved'
+            """, connection);
+        audit.Parameters.AddWithValue(tenant);
+        audit.Parameters.AddWithValue(reviewerId);
+        (await audit.ExecuteScalarAsync()).ShouldBe(1L);
+        await using var expire = new Npgsql.NpgsqlCommand("""
+            UPDATE shield."Risks" SET "AcceptedUntil" = $1
+            WHERE "TenantId" = $2 AND "UnitId" = $3 AND "RiskCode" = 'R1' AND "AcceptedUntil" = $4
+            """, connection);
+        expire.Parameters.AddWithValue(today);
+        expire.Parameters.AddWithValue(tenant);
+        expire.Parameters.AddWithValue(unitId);
+        expire.Parameters.AddWithValue(future);
+        (await expire.ExecuteNonQueryAsync()).ShouldBe(1);
+        (await Page("overdue=true")).GetProperty("items").GetArrayLength().ShouldBe(1);
+    }
+
+    private async Task MeasureScopedReadsAsync(HttpClient reviewer, HttpClient other, Guid unit, Guid otherUnit)
+    {
+        var wall = System.Diagnostics.Stopwatch.StartNew();
+        async Task<List<double>> ReadAsync(HttpClient client, Guid expected, string filter, int total, int size)
+        {
+            var samples = new List<double>();
+            do
+            {
+                var start = System.Diagnostics.Stopwatch.GetTimestamp();
+                var body = await client.GetStringAsync($"{Route}?{filter}");
+                samples.Add(System.Diagnostics.Stopwatch.GetElapsedTime(start).TotalMilliseconds);
+                using var response = JsonDocument.Parse(body);
+                var page = response.RootElement;
+                page.GetProperty("total").GetInt32().ShouldBe(total);
+                var rows = page.GetProperty("items");
+                rows.GetArrayLength().ShouldBe(size);
+                foreach (var row in rows.EnumerateArray())
+                    row.GetProperty("unitId").GetGuid().ShouldBe(expected);
+            } while (wall.Elapsed < TimeSpan.FromSeconds(60));
+            return samples;
+        }
+
+        var streams = await Task.WhenAll(
+            ReadAsync(reviewer, unit, "risk=R1", 21, 20),
+            ReadAsync(reviewer, unit, "page=2", 21, 1),
+            ReadAsync(reviewer, unit, "overdue=true", 21, 1),
+            ReadAsync(other, otherUnit, "risk=R1", 1, 1));
+        wall.Stop();
+        var elapsed = wall.Elapsed.TotalSeconds;
+        var times = streams.SelectMany(stream => stream).Order().ToArray();
+        double Percentile(double fraction) => times[(int)Math.Ceiling(times.Length * fraction) - 1];
+        output.WriteLine($"Scoped load {elapsed:F2}s counts {string.Join(",", streams.Select(x => x.Count))} total {times.Length} rps {times.Length / elapsed:F2} p50 {Percentile(.5):F1} p95 {Percentile(.95):F1} p99 {Percentile(.99):F1} max {times[^1]:F1} ms");
     }
 
     private static async Task<Guid> GrantAsync(HttpClient admin, Guid id, Guid userId)

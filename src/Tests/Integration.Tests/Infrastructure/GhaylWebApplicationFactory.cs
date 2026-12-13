@@ -67,8 +67,10 @@ public sealed class GhaylWebApplicationFactory : WebApplicationFactory<Program>,
         await Task.WhenAll(_postgres.StartAsync(), _s3.StartAsync());
         await CreateS3BucketAsync();
 
-        // Force host creation via the Server property (no leaked HttpClient)
-        _ = Server;
+        // Allow focused HTTP checks over a real loopback socket with an ephemeral port.
+        if (Environment.GetEnvironmentVariable("GN_TEST_KESTREL") == "1")
+            UseKestrel(0);
+        _ = Services;
         PrimaryJobStorage = Services.GetRequiredService<JobStorage>();
         PrimaryAuditingConfigurator = Services.GetServices<IHostedService>().OfType<AuditingConfigurator>().Single();
 
