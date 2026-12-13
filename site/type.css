@@ -1,0 +1,16 @@
+@font-face{font-family:Tajawal;font-style:normal;font-weight:400;font-display:swap;src:url(a/tajawal-latin-400.woff2) format("woff2");}
+@font-face{font-family:Tajawal;font-style:normal;font-weight:400;font-display:swap;src:url(a/tajawal-arabic-400.woff2) format("woff2");unicode-range:U+0600-06FF,U+0750-077F,U+08A0-08FF,U+FB50-FDFF,U+FE70-FEFF;}
+@font-face{font-family:Tajawal;font-style:normal;font-weight:500;font-display:swap;src:url(a/tajawal-latin-500.woff2) format("woff2");}
+@font-face{font-family:Tajawal;font-style:normal;font-weight:500;font-display:swap;src:url(a/tajawal-arabic-500.woff2) format("woff2");unicode-range:U+0600-06FF,U+0750-077F,U+08A0-08FF,U+FB50-FDFF,U+FE70-FEFF;}
+@font-face{font-family:Tajawal;font-style:normal;font-weight:700;font-display:swap;src:url(a/tajawal-latin-700.woff2) format("woff2");}
+@font-face{font-family:Tajawal;font-style:normal;font-weight:700;font-display:swap;src:url(a/tajawal-arabic-700.woff2) format("woff2");unicode-range:U+0600-06FF,U+0750-077F,U+08A0-08FF,U+FB50-FDFF,U+FE70-FEFF;}
+
+html body,html body :is(h1,h2,h3,h4,h5,h6,p,a,button,input,select,textarea,label,small,strong,b,em,span,li,summary,td,th,div,article,section,nav,aside,footer,header,dialog,bdi){font-family:Tajawal,Arial,sans-serif!important}
+html[dir=rtl] body :is(h1,h2,h3,h4,p,a,button,small,span,li,label){letter-spacing:normal!important}
+html body :is(pre,code,kbd,samp,#projectName,pre *,code *){font-family:ui-monospace,Consolas,monospace!important}
+#main section[id]{scroll-margin-top:82px}
+@media(max-width:800px){#main section[id]{scroll-margin-top:116px}}
+#explain .branches .platformLink{padding:0}
+#explain .branches .platformLink a{display:block;padding:9px 15px;text-decoration:none;font-size:16px;font-weight:500;line-height:1.4}
+#explain .branches .platformLink a::after{content:none}
+#explain .branches .platformLink:hover{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 9%,transparent)}

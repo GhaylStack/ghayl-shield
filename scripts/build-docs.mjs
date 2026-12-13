@@ -38,7 +38,6 @@ for (const file of ["LICENSE", "NOTICE", "THIRD-PARTY-NOTICES.md"]) {
 }
 write(assets + "/mark.svg", icon("layers").replace("<svg ", '<svg xmlns="http://www.w3.org/2000/svg" ').replace("currentColor","#12b8c4"));
 const chooser = prefix => `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${attr(meta.name)}</title><link rel="stylesheet" href="${prefix}assets/docs.css"><main class="landing-header"><h1>${attr(meta.name)}</h1><nav class="landing-actions"><a class="primary" href="${prefix}en/index.html">English</a><a class="primary" dir="rtl" lang="ar" href="${prefix}ar/index.html">العربية</a></nav></main><script>try{const lang=new URLSearchParams(location.search).get("lang")||localStorage.getItem("ghayl-docs-language")||navigator.language.slice(0,2);location.replace("${prefix}"+(lang==="ar"?"ar":"en")+"/index.html"+location.search)}catch{}</script></html>`;
-write("site/index.html", chooser("docs/"));
 write(out + "/index.html", chooser(""));
 
 for (const lang of ["en", "ar"]) {
@@ -108,3 +107,9 @@ for (const lang of ["en", "ar"]) {
 }
 console.log(`Built ${meta.name} handbook with ${slugs.length * 2} articles and bilingual search.`);
 
+
+// Keep the product tour at the site root and the language chooser at docs/.
+for (const lang of ["ar", "en"]) {
+  const catalog = JSON.stringify(JSON.parse(read("site/docs/search-" + lang + ".json"))).replaceAll("<", "\\u003c");
+  write(lang === "ar" ? "site/index.html" : "site/index.en.html", read(lang === "ar" ? "docs/showcase/index.ar.html" : "docs/showcase/index.en.html").replace("<!--HANDBOOK_SEARCH-->", () => catalog));
+}

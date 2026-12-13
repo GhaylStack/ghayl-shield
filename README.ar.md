@@ -1,35 +1,124 @@
-# غيل شيلد
+<p align="center">
+  <a href="http://localhost:21453/?lang=ar"><img src="branding/showcase/cover-ar.svg" width="100%" alt="غيل شيلد — الحوكمة والمخاطر والضوابط"></a>
+</p>
 
-[English](README.md) · [GitHub](https://github.com/GhaylStack/ghayl-shield) · [Actions](https://github.com/GhaylStack/ghayl-shield/actions)
+<p align="center" dir="rtl"><strong>أحِل أدلة الضوابط إلى مراجعة مستقلة.</strong><br>
+يرفع مالك الضابط مرجع الدليل لمراجعة مستقلة ويتابع أسباب إعادته.</p>
 
-يرفع مالك الضابط مرجع الدليل لمراجعة مستقلة ويتابع أسباب إعادته.
+<p align="center" dir="rtl">
+  <a href="http://localhost:21450/login?culture=ar-OM"><strong>افتح التجربة المحلية ←</strong></a> ·
+  <a href="docs/ar/quickstart.md"><strong>شغّل التطبيق محليًا ←</strong></a>
+</p>
 
-**نسخة تطوير خاصة** · الحوكمة والمخاطر والضوابط · `/shield`
+<p align="center" dir="rtl">
+  <a href="http://localhost:21453/?lang=ar">موقع التطبيق</a> ·
+  <a href="docs/ar/product.md">جولة في التطبيق</a> ·
+  <a href="http://localhost:21453/docs/ar/">الدليل المحلي</a> ·
+  <a href="DEVELOPMENT.md">دليل المطوّر</a>
+</p>
 
-## التشغيل المحلي
+<p align="center">
+  <a href="https://github.com/GhaylStack/ghayl-shield/actions/workflows/ci.yml"><img alt="Product CI" src="https://github.com/GhaylStack/ghayl-shield/actions/workflows/ci.yml/badge.svg?branch=codex%2Fshield-release"></a>
+</p>
+
+<p align="center"><strong>العربية</strong> · <a href="README.md">English</a> · <a href="RELEASE-CHECKLIST.md">نسخة تطوير خاصة</a></p>
+
+<div dir="rtl" lang="ar">
+
+## استكشف غيل شيلد
+
+[![غيل شيلد · الحوكمة والمخاطر والضوابط](site/showcase/ar.webp)](site/showcase/ar.webp)
+
+<p align="center" dir="rtl">
+  <a href="site/showcase/en.webp">English</a> ·
+  <a href="site/showcase/ar.webp">العربية</a> ·
+  <a href="docs/ar/architecture.md">بنية النظام</a>
+</p>
+
+استخدم **لوحة الإدارة** لإعدادات المستأجر و**لوحة المؤسسة** للعمل اليومي. افتح [`/shield`](http://localhost:21450/shield) بعد تسجيل الدخول.
+
+### جرّب التطبيق في المتصفح
+
+تعمل روابط التجربة المحلية أثناء تشغيل خدماتها على هذا الجهاز. سجّل الدخول بحساب اختبار واستخدم بيانات تجريبية فقط.
+
+قدّم المرجع EV-007 بصفتك مالك الضابط AC-1 وتحقّق من منع المراجعة الذاتية واطلب من المراجع المعيّن إعادته بسبب واضح.
+
+## ما الذي يمكنك إنجازه؟
+
+| المجال | جرّب بنفسك |
+| --- | --- |
+| الضوابط | اربط عدة ضوابط بخطر واحد داخل الوحدة |
+| الأدلة | احتفظ بالمراجع السابقة عند استبدال الدليل |
+| المراجعة | افصل حساب المالك عن حساب المراجع |
+| التصحيح | تابع الموعد والتقدّم والتحقق من الإنجاز |
+| قبول الخطر | حدّد مدة القبول وسجّل قرار المراجع المستقل |
+
+[دليل الاستخدام](docs/ar/product.md) · [القيود الحالية](docs/ar/known-limitations.md) · [خطة التطوير](docs/ar/roadmap.md)
+
+### من مرجع الدليل إلى قرار المراجع
+
+تبقى الأدلة في مستودعها المعتمد. يُعرض السجل على دفعات من ٢٠ حدثًا. حدّد نطاق التصدير بما لا يتجاوز ٢٠٠٠ ضابط. لكل ضابط إجراء تصحيحي جارٍ واحد. يخص الاعتماد مراجعة الدليل وحدها ويظل الخطر قائمًا دون شهادة امتثال.
+
+![من مرجع الدليل إلى قرار المراجع · الضابط · المسؤول · الدليل · المراجع · القرار](branding/showcase/request-ar.svg)
+
+## بنية النظام
+
+![تتصل لوحة الإدارة ولوحة المؤسسة والهاتف الاختياري بواجهة الخادم](branding/showcase/architecture-ar.svg)
+
+تتصل واجهتا الويب بخادم ASP.NET Core 11 الذي يعزل المستأجرين ويتحقق من الصلاحيات. تُحفظ البيانات في PostgreSQL والملفات في RustFS ويُستخدم Valkey للتخزين المؤقت. ينسّق Aspire تشغيل الخدمات محليًا.
+
+[تعرّف على بنية التطبيق](docs/ar/architecture.md)
+
+## ابدأ العمل · غيل شيلد
+
+### 1. جهّز بيئة العمل
 
 استخدم نسخة المصدر المجهزة التي تتضمن الحل والترحيل. ثبّت حزمة تطوير ‎.NET بالإصدار 11.0.101 وNode.js بالإصدار 26.14.0 وشغّل Docker بحاويات لينكس.
+
+شغّل Docker أولًا. احتفظ بنسخة احتياطية من البيانات الدائمة والمفاتيح قبل الترقية.
+
+### 2. افحص نسخة المصدر وشغّلها
+
+من جذر المستودع في PowerShell، افحص المتطلبات ثم شغّل Aspire.
+
+~~~powershell
+.\run-local.cmd -CheckOnly
+if ($LASTEXITCODE) { throw "Preflight" }
+.\run-local.cmd
+~~~
 
 - Windows · `.\run-local.cmd`
 - Bash · `bash run-local.sh`
 - رابط لوحة المؤسسة الافتراضي · `http://localhost:5174/shield` · راجع المنفذ المخصص في Aspire.
 
+### 3. اضبط صلاحيات الوصول
+
 استخدم مستأجرًا غير الجذر. امنح المسؤول والمراجع المستقل صلاحيتَي العرض والإدارة في الدور وفي نطاق الوحدة التنظيمية النشطة. تشمل صلاحية AccessAll كل الوحدات النشطة في المستأجر. يُمنع التعديل والتنزيل عند انتحال الحسابات.
 
 `Permissions.Shield.Records.View` · `Permissions.Shield.Records.Manage`
 
-## أول تجربة
+## جودة الإصدار والتحقق
 
-قدّم المرجع EV-007 بصفتك مالك الضابط AC-1 وتحقّق من منع المراجعة الذاتية واطلب من المراجع المعيّن إعادته بسبب واضح.
+[GitHub Actions](https://github.com/GhaylStack/ghayl-shield/actions) · [معايير القبول](docs/ACCEPTANCE.md) · [أدلة الاختبار](docs/TEST-EVIDENCE.md) · [قائمة الإصدار](RELEASE-CHECKLIST.md)
 
-تبقى الأدلة في مستودعها المعتمد. يُعرض السجل على دفعات من ٢٠ حدثًا. حدّد نطاق التصدير بما لا يتجاوز ٢٠٠٠ ضابط. لكل ضابط إجراء تصحيحي جارٍ واحد. يخص الاعتماد مراجعة الدليل وحدها ويظل الخطر قائمًا دون شهادة امتثال.
+قبل النشر، راجع [القيود المعروفة](KNOWN-LIMITATIONS.md) و[دليل النشر الآمن](docs/DEPLOY-HTTPS.md). تحقّق من إعدادات الأسرار والنسخ الاحتياطي والاستعادة في بيئة التشغيل المستهدفة.
 
-## الدليل
+## الأدلة والمجتمع
 
-[مقدمة](docs/ar/introduction.md) · [التشغيل السريع](docs/ar/quickstart.md) · [دليل الاستخدام](docs/ar/product.md) · [المعمارية](docs/ar/architecture.md) · [التطوير](docs/ar/development.md) · [الاختبارات](docs/ar/testing.md) · [النشر](docs/ar/deployment.md) · [القيود المعروفة](docs/ar/known-limitations.md) · [خطة التطوير](docs/ar/roadmap.md)
+| المهمة | الدليل |
+| --- | --- |
+| البدء وحل المشكلات | [المقدمة](docs/ar/introduction.md) · [التشغيل السريع](docs/ar/quickstart.md) · [دليل ويندوز](docs/WINDOWS-LOCAL.md) |
+| استخدام التطبيق | [دليل الاستخدام](docs/ar/product.md) · [الدليل المحلي](http://localhost:21453/docs/ar/) |
+| التطوير والاختبار | [التطوير](docs/ar/development.md) · [الاختبارات](docs/ar/testing.md) |
+| النشر والاستعادة | [النشر](docs/ar/deployment.md) · [التقدّم](PROGRESS.md) |
+| الإبلاغ عن مشكلة | [المشكلات](https://github.com/GhaylStack/ghayl-shield/issues) · [الأمان](SECURITY.md) |
 
 لبناء الدليل المحلي استخدم `npm install --ignore-scripts` ثم `npm run docs:build`. افتح `site/index.html`.
 
 [دراسة المنافسين](docs/research/competitors.md) · [حالة التحقق](docs/TEST-EVIDENCE.md) · [GhaylStack 1.1.0](https://github.com/GhaylStack/ghaylstack/tree/8de49efb83121816f5842628946ce6a6096fc94b)
 
+[رخصة MIT](LICENSE) · [NOTICE](NOTICE) · [إشعارات الأطراف الأخرى](THIRD-PARTY-NOTICES.md)
+
 احتفظ بالرخصة الأصلية وملف الإشعارات وإشعارات الأطراف الأخرى وتراخيص الخطوط عند توزيع المصدر.
+
+</div>
