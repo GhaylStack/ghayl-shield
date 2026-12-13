@@ -40,3 +40,9 @@ Release build, 14/14 unit, 64/64 architecture, 6/6 product HTTP and 106/106 addi
 Keep the draft open. Resume with [release gates](RELEASE-CHECKLIST.md) for clean installations, full screen-reader and field-device coverage, sustained load, off-host recovery and hosted CI. Existing pre-change events have no automatic evidence revision backfill. Old overwritten deadlines remain unrecoverable without historical records.
 
 تحققنا محليًا من البنود العشرة. تبقى المسودة مفتوحة إلى حين استكمال بوابات الإصدار.
+
+## Paired recovery at acfeecf
+
+On 542ef27, the reviewer sees the expired request date while decline is still available. Temporary acceptance remains unavailable at the cutoff. Dashboard build and lint passed (0 errors, 12 Fast Refresh warnings). The one-worker Chromium run passed 17/17 mocked cases including both languages at the Muscat date boundary. The earlier live run and API results apply to 4a4c001.
+
+75 tables and 1 private objects matched on the same host. See [rollback impact](docs/TEST-EVIDENCE.md). Next verify independent-host recovery and hosted checks at the final commit.

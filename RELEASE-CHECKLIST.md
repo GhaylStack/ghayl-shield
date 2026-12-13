@@ -25,3 +25,6 @@ Product CI now covers pushes to `codex/shield-release` and reviews targeting `bu
 
 - [x] Release build, both clients, scoped tests, authenticated bilingual smoke and isolated database inventory restore. [Evidence](docs/TEST-EVIDENCE.md)
 - [ ] Confirm clean-host startup, full P0/P1 journeys, production recovery, off-host recovery, accessibility, performance and CI at the final candidate.
+
+- [x] Populated rollback impact and same-host database and object-store restore with tenant denials at acfeecf. [Evidence](docs/TEST-EVIDENCE.md)
+- [ ] Verify independent-host recovery and the exact reviewed commit in CI.

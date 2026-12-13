@@ -167,3 +167,13 @@ TRX identifiers on the local Windows runner
 | ReturnAndPlanKeepSeparateDeadlinesThroughBothCompletionOrders | Both cases passed. The report carried plan and return dates and the reason. Verification before approval retained the pending correction. Approval first preserved the independent plan until verification. Decision events linked the original and revised submissions correctly. |
 
 نجحت حالات المنتج الثماني وفحوص عزل المستأجرين وصلاحيات الأدوار. بعد انتهاء الجلسة رُفض القرار وتجديد الرمز ثم سُجّل اعتماد واحد بجلسة جديدة. تبقى اختبارات الأجهزة وقارئات الشاشة وبيئة النشر منفصلة.
+
+## Populated recovery rehearsal · acfeecf
+
+On 542ef27, the reviewer sees the expired request date while decline is still available. Temporary acceptance remains unavailable at the cutoff. Dashboard build and lint passed (0 errors, 12 Fast Refresh warnings). The one-worker Chromium run passed 17/17 mocked cases including both languages at the Muscat date boundary. The earlier live run and API results apply to 4a4c001.
+
+Used isolated Windows Release binaries, PostgreSQL 18.7, Valkey and RustFS with synthetic data. Signed in, finalized a private file, checked its downloaded SHA-256 and denied metadata and download to another tenant. Stopped the writer, captured the database with pg_dump -Fc and read the object inventory. Restored the dump to a populated rehearsal copy before executing reverse SQL only on that copy. The reverse migration from 20261213112710_InitialShield to 0 changed or removed shield.Activity, shield.Downloads, shield.Records, shield.Risks.
+
+Used pg_restore --exit-on-error with a fresh empty target and a separate object store. Compared deterministic row SHA-256 values for all 75 application and infrastructure tables, 1475 rows including 627 audit entries. Manifest SHA-256 was 2038d3f557451dbc01c4ae6aa816807193a9ec4661b0f2557210a7d00bc37bf3. All 1 object digests matched. Reapplied migrations and restarted with fresh Valkey. Owner read and digest passed again, both cross-tenant access attempts were denied. Stopping the restored database yielded 503 on readiness and 200 on liveness. The source snapshot was unchanged.
+
+For rollback, suspend writes and jobs. Preserve the failed state and reconcile subsequent writes before reopening. Restore the matching binaries, databases and object versions to a fresh environment and compare row digests, audit history and permission checks. Do not run destructive reverse SQL on operational data. An independent recovery host is still required.
