@@ -1,9 +1,9 @@
 name: Product CI
 on:
   push:
-    branches: [main, build/initial-foundation]
+    branches: [main, build/initial-foundation, codex/shield-release]
   pull_request:
-    branches: [main]
+    branches: [main, build/initial-foundation, codex/shield-release]
   workflow_dispatch:
 permissions:
   contents: read
