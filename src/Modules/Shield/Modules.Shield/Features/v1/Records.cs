@@ -39,7 +39,10 @@ internal static class Records
         var actor = user.GetUserId();
         var reviewer = JsonSerializer.Serialize(new { reviewer = actor });
         var assigned = query.Where(x => (x.Owner == actor && (x.TaskDue != null || x.Status == "open" || x.Status == "returned")) ||
-            (x.Status == "pending" && EF.Functions.JsonContains(x.Payload, reviewer)));
+            (EF.Functions.JsonContains(x.Payload, reviewer) &&
+                (x.Status == "pending" || EF.Functions.JsonContains(x.Payload, """{"awaitingVerification":true}""") ||
+                    (EF.Functions.JsonExists(x.Payload, "requestedUntil") &&
+                        !EF.Functions.JsonContains(x.Payload, """{"requestedUntil":null}""")))));
         var assignedCount = await assigned.CountAsync(ct).ConfigureAwait(false);
         if (mine) query = assigned;
         if (unitId.HasValue) query = query.Where(x => x.UnitId == unitId.Value);

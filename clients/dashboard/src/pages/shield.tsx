@@ -53,7 +53,8 @@ function available({ code, primaryCode, data }: Row, id: string, today: string):
   } else if (id === data.reviewer) {
     if (data.status === "pending") actions.push("approve", "return");
     if (data.awaitingVerification) actions.push("verify");
-    if ((data.requestedUntil ?? "") > today) actions.push("accept", "decline");
+    if ((data.requestedUntil ?? "") > today) actions.push("accept");
+    if (data.requestedUntil) actions.push("decline");
     actions.push("applicable", "exclude");
   }
   return actions;

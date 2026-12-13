@@ -155,11 +155,14 @@ public sealed class ProductBoundaryTests(GhaylWebApplicationFactory factory, ITe
             response.StatusCode.ShouldBe(HttpStatusCode.OK);
         }
         await ChangeAsync(admin, 1, "request", "Temporary exception", today.AddDays(30));
+        (await reviewer.GetStringAsync($"{Route}?mine=true")).ShouldContain("C00");
         await ChangeAsync(reviewer, 2, "accept", "Compensating control");
         await ChangeAsync(admin, 3, "plan", "Remove access", today);
         await ChangeAsync(admin, 4, "progress", "In progress");
         await ChangeAsync(admin, 5, "complete", "Removed");
+        (await reviewer.GetStringAsync($"{Route}?mine=true")).ShouldContain("C00");
         await ChangeAsync(reviewer, 6, "verify", "Checked");
+        (await reviewer.GetStringAsync($"{Route}?mine=true")).ShouldNotContain("C00");
         await ChangeAsync(admin, 7, "submit", "E1");
         (await reviewer.GetStringAsync($"{Route}?mine=true")).ShouldContain("C00");
         await ChangeAsync(reviewer, 8, "approve", "");
