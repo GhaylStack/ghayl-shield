@@ -44,10 +44,8 @@ public sealed class ShieldModule : IModule
             .WithApiVersionSet(versions)
             .RequireAuthorization();
 
-        group.MapGet("/records", RecordsEndpoint.ListAsync).WithName("ListShieldRecords")
-            .RequirePermission(ShieldPermissions.View);
-        group.MapPost("/records", RecordsEndpoint.SaveAsync).WithName("SaveShieldRecord")
-            .RequirePermission(ShieldPermissions.Manage);
+        group.MapListRecordsEndpoint();
+        group.MapUpsertRecordEndpoint();
     }
 }
 
