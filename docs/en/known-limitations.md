@@ -10,6 +10,6 @@ A normalized record code is unique inside one tenant and unit. The API returns p
 
 ## Deployment decision
 
-The browser tests use simulated HTTP responses. Verify real persistence, access denial, backups and recovery in your environment before handling operational records.
+The layout tests simulate HTTP. A separate local two-session check uses real HTTP. Verify real persistence, access denial, backups and recovery in your environment before handling operational records.
 
 [Testing](testing.md) · [Roadmap](roadmap.md)

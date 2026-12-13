@@ -19,6 +19,8 @@ npm run test:e2e -- --project=chromium tests/shield/records.spec.ts
 
 The final two commands run inside the dashboard directory. The Playwright suite intercepts HTTP calls. To test real persistence, run the integration suite and repeat the workflow in [the local application](quickstart.md).
 
+From the repository root, run `node scripts/verify-shield-live.mjs` only on disposable local data. It creates a risk and control, signs in two different managers, returns EV-007 and verifies approval of EV-008 after reload. Set SHIELD_API and SHIELD_DASHBOARD to loopback origins, SHIELD_TENANT to the tenant key and SHIELD_UNIT to an active unit UUID. Set SHIELD_OWNER_EMAIL, SHIELD_OWNER_PASSWORD, SHIELD_REVIEWER_EMAIL and SHIELD_REVIEWER_PASSWORD through your local secret store. Both accounts need [unit access](product.md).
+
 ## Manual acceptance
 
 1. Submit EV-007 as the owner of AC-1. Deny self-review and have the assigned reviewer return the evidence with a reason.

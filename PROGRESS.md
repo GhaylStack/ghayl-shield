@@ -1,0 +1,19 @@
+# Ghayl Shield · 2026-12-13
+
+[Draft #2](https://github.com/GhaylStack/ghayl-shield/pull/2) · [Evidence / نتائج الفحص](docs/TEST-EVIDENCE.md) · [Gates / شروط الإصدار](RELEASE-CHECKLIST.md)
+
+## Execution
+
+Work on `codex/shield-release` started at `build/initial-foundation` commit `838ba38`. The detached application comes from `8de49efb83121816f5842628946ce6a6096fc94b` with attribution intact. Clean EF preparation restores the solution before tool discovery. The API and migrator register Shield. The new InitialShield migration creates Risks, Records, Activity and Downloads.
+
+Reviewed [three upstream projects](docs/research/competitors.md) and read [the coordinator's matrix](https://github.com/GhaylStack/ghayl-shield/blob/83ec0b9e8a5e6cac333ec362b6daad0e7a9e7ff8/FEATURE-MATRIX.md). S01–S06 cover scoped access, risk links, responsibility, evidence revision, independent decisions, concurrency, history and overdue filtering. S07–S10 add applicability, a corrective action per control, the assigned queue, renewal, separate risk acceptance and CSV. S11 remains deferred.
+
+## التنفيذ والاستئناف
+
+بدأ الفرع من النسخة المحددة أعلاه. ولّدنا المصدر المستقل وحفظنا التراخيص وأصلحنا ترتيب الاستعادة قبل أدوات الترحيل. تشمل الواجهة العربية والإنجليزية عزل الوحدات وربط المخاطر بالضوابط وإسناد المسؤوليات ومراجعة الإصدارات وفصل المعتمد عن مقدم الطلب. يشمل النطاق أيضًا تتبع المعالجة والانطباق والتجديد وقبول الخطر مؤقتًا وتصدير التقارير. يقتصر التنبيه على قائمة أعمال داخل التطبيق. تبقى الأدلة في مستودعها المعتمد. لم نعدّل مصفوفة المنسق.
+
+## Resume / نقطة الاستئناف
+
+Keep the draft open. On a clean Linux host with trusted Alpine package access from Docker, run `bash run-local.sh`. On native Windows use `run-local.cmd`. Follow the [remaining gates](RELEASE-CHECKLIST.md) on the reviewed head. The coordinator controls CI, merge and release.
+
+أعد تجربة البداية النظيفة بعد استعادة اتصال Docker الموثوق بفهرس Alpine، ثم نفّذ فحص Windows واختبارات القبول المتبقية على نفس النسخة. تظل المسودة للمراجعة ويتولى المنسق بوابات الإصدار والدمج والنشر.

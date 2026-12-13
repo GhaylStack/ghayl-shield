@@ -16,6 +16,8 @@ Use a non-root tenant. In Organizations, create an active unit. Give both partic
 
 ## API and reporting
 
+Use `mine=true` for the signed-in user’s action queue. Its count is an in-app reminder. The queue sends no email or push messages.
+
 GET `/api/v1/shield/records` returns authorized active units, total controls, overdue count, today and up to 20 rows. Apply filters before downloading. Use `unitId`, `risk`, `code`, `owner`, `status`, `overdue=true` and one-based `page`. With `code` and `unitId`, pass `before=21` for the preceding 20 events. Use `export=true` for an audited UTF-8 CSV of the applied filters across pages. Narrow results above 2,000 rows. Protect downloaded reports as confidential. Evidence references are omitted.
 
 POST to the same path with JSON. Replace the placeholders with actual unit and user UUIDs.
