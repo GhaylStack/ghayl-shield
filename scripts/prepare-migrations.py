@@ -23,6 +23,9 @@ output = root / plan['project'] / plan['output']
 if any(output.glob('*_' + name + '.cs')):
     print(f'{name} already checked in; generation skipped.')
     raise SystemExit(0)
+product = json.loads((root / 'product.json').read_text())
+solution = root / 'src' / (product['project'] + '.slnx')
+subprocess.run(['dotnet', 'restore', str(solution)], check=True)
 subprocess.run(['dotnet', 'tool', 'restore'], check=True)
 subprocess.run(['dotnet', 'ef', 'migrations', 'add', name, '--project', plan['project'], '--startup-project', plan['host'], '--context', plan['context'], '--output-dir', plan['output'], '--configuration', 'Release'], check=True)
 if not any(output.glob('*_' + name + '.cs')):
