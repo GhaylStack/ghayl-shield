@@ -159,17 +159,26 @@ public sealed class ProductBoundaryTests(GhaylWebApplicationFactory factory, ITe
             using var response = await user.PostAsJsonAsync(Route, new { unitId, version, action, text, code = "C00", due });
             response.StatusCode.ShouldBe(HttpStatusCode.OK);
         }
+        async Task CheckAssignmentsAsync(bool includesPrimary)
+        {
+            using var mine = JsonDocument.Parse(await reviewer.GetStringAsync($"{Route}?mine=true"));
+            var codes = mine.RootElement.GetProperty("items").EnumerateArray()
+                .Select(row => row.GetProperty("code").GetString()).ToArray();
+            mine.RootElement.GetProperty("assignedCount").GetInt32().ShouldBe(includesPrimary ? 2 : 1);
+            string.Join(",", codes).ShouldBe(includesPrimary ? "C00,C20" : "C20");
+        }
+
         await ChangeAsync(admin, 1, "request", "Temporary exception", today.AddDays(30));
-        (await reviewer.GetStringAsync($"{Route}?mine=true")).ShouldContain("C00");
+        await CheckAssignmentsAsync(true);
         await ChangeAsync(reviewer, 2, "accept", "Compensating control");
         await ChangeAsync(admin, 3, "plan", "Remove access", today);
         await ChangeAsync(admin, 4, "progress", "In progress");
         await ChangeAsync(admin, 5, "complete", "Removed");
-        (await reviewer.GetStringAsync($"{Route}?mine=true")).ShouldContain("C00");
+        await CheckAssignmentsAsync(true);
         await ChangeAsync(reviewer, 6, "verify", "Checked");
-        (await reviewer.GetStringAsync($"{Route}?mine=true")).ShouldNotContain("C00");
+        await CheckAssignmentsAsync(false);
         await ChangeAsync(admin, 7, "submit", "E1");
-        (await reviewer.GetStringAsync($"{Route}?mine=true")).ShouldContain("C00");
+        await CheckAssignmentsAsync(true);
         await ChangeAsync(reviewer, 8, "approve", "");
         await ChangeAsync(admin, 9, "renew", "", today.AddDays(10));
         for (int version = 10; version <= 500; version++)
