@@ -26,7 +26,7 @@ internal static class Records
 
     internal static async Task<IResult> ListAsync(ShieldDbContext db, ICurrentUser user,
         IMultiTenantContextAccessor<AppTenantInfo> accessor, IOrganizationParticipants participants,
-        bool impersonated, CancellationToken ct, int page = 1, bool overdue = false, Guid? unitId = null, string? risk = null,
+        IUserPermissionService permissions, bool impersonated, CancellationToken ct, int page = 1, bool overdue = false, Guid? unitId = null, string? risk = null,
         Guid? owner = null, string? status = null, string? code = null, bool export = false, int? before = null, bool mine = false)
     {
         var tenant = accessor.MultiTenantContext.TenantInfo?.Id;
@@ -38,7 +38,8 @@ internal static class Records
         var query = db.Entries.AsNoTracking().Where(x => x.TenantId == tenant && ids.Contains(x.UnitId));
         var actor = user.GetUserId();
         var reviewer = JsonSerializer.Serialize(new { reviewer = actor });
-        var assigned = query.Where(x => (x.Owner == actor && (x.TaskDue != null || x.Status == "open" || x.Status == "returned")) ||
+        var assigned = query.Where(x => (x.Owner == actor && (x.TaskDue != null || x.Status == "open" || x.Status == "returned" ||
+            (x.Code == x.Risk.PrimaryCode && x.Risk.AcceptedUntil <= today))) ||
             (EF.Functions.JsonContains(x.Payload, reviewer) &&
                 (x.Status == "pending" || EF.Functions.JsonContains(x.Payload, """{"awaitingVerification":true}""") ||
                     (EF.Functions.JsonExists(x.Payload, "requestedUntil") &&
@@ -92,9 +93,16 @@ internal static class Records
         var total = await query.CountAsync(ct).ConfigureAwait(false);
         var rows = await (overdue ? late : query).OrderBy(x => x.Code).ThenBy(x => x.UnitId)
             .Skip((page - 1) * 20).Take(21).ToListAsync(ct).ConfigureAwait(false);
+        var writable = new HashSet<Guid>();
+        if (!impersonated && await permissions.HasPermissionAsync(actor.ToString(), ShieldPermissions.Manage, ct).ConfigureAwait(false))
+        {
+            var managed = await participants.ListActiveUnitsAsync(ShieldPermissions.Manage, ct).ConfigureAwait(false);
+            writable.UnionWith(managed.Select(u => u.Id));
+        }
         return Results.Ok(new
         {
-            units, total, overdueCount, assignedCount,
+            units = units.Select(u => new { u.Id, u.Name, u.ArabicName, canManage = writable.Contains(u.Id) }),
+            total, overdueCount, assignedCount,
             more = rows.Count > 20,
             today,
             items = rows.Take(20).Select(x => new { x.UnitId, x.Code, x.Version, primaryCode = x.Risk.PrimaryCode, data = Read(x) with { AcceptedUntil = x.Risk.AcceptedUntil } }).ToArray()
@@ -118,7 +126,9 @@ internal static class Records
         var row = await db.Entries.Include(x => x.Risk).SingleOrDefaultAsync(x => x.TenantId == tenant && x.UnitId == unit && x.Code == code, ct)
             .ConfigureAwait(false);
         if ((row?.Version ?? 0) != request.Version) return Results.Conflict();
-        var next = Rules.Apply(row is null ? null : Read(row), request, actor, TimeProvider.System.GetUtcNow());
+        // Acceptance belongs to the shared risk, including when a new request follows expiry.
+        var current = row is null ? null : Read(row) with { AcceptedUntil = row.Risk.AcceptedUntil };
+        var next = Rules.Apply(current, request, actor, TimeProvider.System.GetUtcNow());
         if (next is null) return Results.UnprocessableEntity();
         if (row is not null && request.Action is "request" or "accept" or "decline" && row.Risk.PrimaryCode != code)
             return Results.UnprocessableEntity();
@@ -148,7 +158,7 @@ internal static class Records
         row.Payload = payload;
         row.Version++;
         row.ReviewDue = next.Status == "approved" ? null : next.Due;
-        row.TaskDue = next.ReturnDue < next.TaskDue ? next.ReturnDue : next.TaskDue;
+        row.TaskDue = next.TaskDue is null || next.ReturnDue < next.TaskDue ? next.ReturnDue : next.TaskDue;
 
         try
         {

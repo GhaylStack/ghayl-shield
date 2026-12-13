@@ -8,7 +8,7 @@ public sealed record Change(string Code, int Version, string Action, string? Tex
     string? RiskCode = null, Guid Reviewer = default, Guid Owner = default);
 
 public sealed record Decision(string Action, string Note, Guid Actor, DateTimeOffset At,
-    DateOnly? Due = null, Guid? AssignedTo = null);
+    DateOnly? Due = null, Guid? AssignedTo = null, int? EvidenceRevision = null);
 
 public sealed record Document(string Risk, string Control, Guid Owner, DateOnly Due,
     string Status, IReadOnlyList<Decision> History, string RiskCode, Guid Reviewer,
@@ -16,4 +16,4 @@ public sealed record Document(string Risk, string Control, Guid Owner, DateOnly 
     DateOnly? AcceptedUntil = null, int Revision = 1, Guid? Submitter = null, string? Evidence = null,
     string? ApplicabilityReason = null, string? Task = null, bool AwaitingVerification = false,
     Guid? Requester = null, int? ReturnRevision = null, bool IndependentPlan = false, string? ReturnReason = null,
-    DateOnly? ReturnDue = null);
+    DateOnly? ReturnDue = null, int? EvidenceRevision = null);

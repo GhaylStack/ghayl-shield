@@ -2,7 +2,7 @@ import { apiFetch } from "@/lib/api-client";
 
 export type Action = "create" | "submit" | "approve" | "return" | "assign" | "renew" | "applicable" |
   "exclude" | "plan" | "progress" | "complete" | "verify" | "request" | "accept" | "decline";
-export type Event = { action: Action; note: string; at: string; actor: string; assignedTo?: string; due?: string };
+export type Event = { action: Action; note: string; at: string; actor: string; assignedTo?: string; evidenceRevision?: number; due?: string };
 export type Details = {
   owner: string; reviewer: string; riskCode: string; risk: string; control: string; due: string;
   status: "open" | "pending" | "returned" | "approved"; history: Event[]; evidence?: string;
@@ -14,7 +14,7 @@ export type Change = { unitId: string; code: string; version: number; action: Ac
   control?: string; owner?: string; reviewer?: string; riskCode?: string };
 export type Row = { unitId: string; primaryCode: string; code: string; version: number; data: Details };
 type Page = { items: Row[]; more: boolean; today: string; total: number; overdueCount: number; assignedCount: number;
-  units: { id: string; name: string; arabicName?: string }[] };
+  units: { id: string; name: string; arabicName?: string; canManage: boolean }[] };
 
 const path = "/api/v1/shield/records";
 export const getRecords = (page: number, filters: string) => apiFetch<Page>(path + "?page=" + page + "&" + filters);

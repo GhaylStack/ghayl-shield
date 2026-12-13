@@ -43,9 +43,9 @@ internal static class Rules
                 change.Owner != change.Reviewer && change.Reviewer != current.Submitter &&
                 change.Reviewer != current.Requester && Valid(note)
                 => current with { Owner = change.Owner, Reviewer = change.Reviewer, Status = "open",
-                    Evidence = null, Submitter = null, AwaitingVerification = false },
+                    Evidence = null, EvidenceRevision = null, Submitter = null, AwaitingVerification = false },
             "submit" when owner && current.Status is "open" or "returned" && Normalize(note) is not null
-                => current with { Status = "pending", Submitter = actor, Evidence = note,
+                => current with { Status = "pending", Submitter = actor, Evidence = note, EvidenceRevision = current.Revision + 1,
                     AwaitingVerification = current.TaskDue.HasValue &&
                         ((!current.IndependentPlan && current.ReturnRevision.HasValue) || current.AwaitingVerification) },
             "approve" when reviewer && current.Status == "pending" => current with { Status = "approved", TaskDue = current.IndependentPlan ? current.TaskDue : null,
@@ -58,7 +58,7 @@ internal static class Rules
                     Task = current.IndependentPlan ? current.Task : note, ReturnReason = note,
                     ReturnRevision = current.Revision + 1, AwaitingVerification = current.IndependentPlan && current.AwaitingVerification },
             "renew" when owner && current.Status == "approved" && future
-                => current with { Status = "open", Due = change.Due!.Value, Evidence = null, Submitter = null },
+                => current with { Status = "open", Due = change.Due!.Value, Evidence = null, EvidenceRevision = null, Submitter = null },
             "applicable" or "exclude" when reviewer && Valid(note) => current with { Applicable = change.Action == "applicable", ApplicabilityReason = note },
             "plan" when owner && Valid(note) && current.TaskDue is null && change.Due >= today
                 => current with { TaskDue = change.Due, Task = note, IndependentPlan = true },
@@ -94,7 +94,8 @@ internal static class Rules
             _ => note
         };
         var decision = new Decision(change.Action, description,
-            actor, now, date, change.Action is "plan" or "return" or "assign" ? next.Owner : null);
+            actor, now, date, change.Action is "plan" or "return" or "assign" ? next.Owner : null,
+            change.Action is "approve" or "return" ? current.EvidenceRevision : null);
         return next with { Revision = current.Revision + 1, History = [.. current.History.TakeLast(19), decision] };
     }
 

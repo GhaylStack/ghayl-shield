@@ -30,6 +30,7 @@ function History({ row }: { row: Row }) {
     <ol className="grid gap-2 pt-2">
       {events.map((event, index) => <li key={offset + index} className={subtle}>
         <bdi dir="ltr">#{offset + index + 1}</bdi> · {t(`product.${event.action}` as const)} · <bdi>{event.note}</bdi>
+        {event.evidenceRevision && <> · {t("product.evidence")} <bdi dir="ltr">#{event.evidenceRevision}</bdi></>}
         {event.due && <> · <bdi dir="ltr">{event.due}</bdi></>}
         {event.assignedTo && <> · {t("product.assignee")} <bdi dir="ltr">{event.assignedTo}</bdi></>}
         {" · "}<bdi>{date.format(new Date(event.at))}</bdi> · <bdi dir="ltr">{event.actor}</bdi>
@@ -101,6 +102,7 @@ export function ShieldPage() {
     return (i18n.dir() === "rtl" && unit?.arabicName) || unit?.name || id;
   };
   const options = units.map(unit => <option key={unit.id} value={unit.id}>{unitName(unit.id)}</option>);
+  const writable = units.filter(unit => unit.canManage);
   const today = result?.today ?? "";
   return (
     <section className="mx-auto grid min-w-0 max-w-5xl gap-5 text-[var(--color-foreground)]">
@@ -139,10 +141,10 @@ export function ShieldPage() {
       </form>
       {canEdit && result && <details className={panel}>
         <summary className="cursor-pointer font-semibold">{t("product.create")}</summary>
-        {!units.length ? <p>{t("product.noUnit")}</p> : <form className="grid gap-3 pt-3" onSubmit={e => submit(e, "create")}>
+        {!writable.length ? <p>{t("product.noUnit")}</p> : <form className="grid gap-3 pt-3" onSubmit={e => submit(e, "create")}>
           <p className={subtle}>{t("product.format")}</p>
           <div className="grid gap-3 sm:grid-cols-2">
-            <label>{t("product.unit")}<select name="unitId" className={select} required><option value="" />{options}</select></label>
+            <label>{t("product.unit")}<select name="unitId" className={select} required><option value="" />{writable.map(unit => <option key={unit.id} value={unit.id}>{unitName(unit.id)}</option>)}</select></label>
             <label>{t("product.reviewer")}<Input name="reviewer" required dir="ltr" /></label>
             <label>{t("product.riskCode")}<Input name="riskCode" required maxLength={64} dir="ltr" /></label>
             <label>{t("product.risk")}<Input dir="auto" name="text" required maxLength={160} /></label>
@@ -157,9 +159,10 @@ export function ShieldPage() {
       {result?.items.length === 0 && <p>{t("product.empty")}</p>}
       {result?.items.map(row => {
         const { code, version, data, unitId } = row;
-        const actions = canEdit && user ? available(row, user.id, today) : [];
+        const actions = canEdit && user && writable.some(unit => unit.id === unitId) ? available(row, user.id, today) : [];
         const late = (data.status !== "approved" && data.due < today) || (data.taskDue && data.taskDue < today)
-          || (data.returnDue && data.returnDue < today);
+          || (data.returnDue && data.returnDue < today)
+          || (row.primaryCode === code && data.acceptedUntil && data.acceptedUntil <= today);
         return <article className={panel + " wrap-anywhere"} key={[user?.tenant,user?.id,unitId,code,version].join(":")}>
           <header className="flex flex-wrap items-center justify-between gap-2">
             <h2 className="text-lg font-semibold"><bdi>{unitName(unitId)}</bdi> · <bdi dir="ltr">{data.riskCode} / {code}</bdi></h2>

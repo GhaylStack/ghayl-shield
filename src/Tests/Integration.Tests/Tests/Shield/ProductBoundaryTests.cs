@@ -276,6 +276,19 @@ public sealed class ProductBoundaryTests(GhaylWebApplicationFactory factory, ITe
         }
         const HttpStatusCode invalid = HttpStatusCode.UnprocessableEntity;
         await PostAsync(owner, NewRecord("Restricted", unitId, ownerId), invalid);
+        var viewOnlyGrant = await PostIdAsync(admin, $"units/{hidden}/grants", new
+        {
+            id = hidden, userId = managerId, permission = "Permissions.Shield.Records.View",
+            validFromUtc = DateTimeOffset.UtcNow.AddMinutes(-1)
+        });
+        using var scope = JsonDocument.Parse(await manager.GetStringAsync(Route));
+        var units = scope.RootElement.GetProperty("units").EnumerateArray()
+            .ToDictionary(x => x.GetProperty("id").GetGuid(), x => x.GetProperty("canManage").GetBoolean());
+        units[unitId].ShouldBeTrue();
+        units[hidden].ShouldBeFalse();
+        await PostAsync(manager, NewRecord("Restricted", hidden, otherId), HttpStatusCode.Forbidden);
+        using var revoked = await admin.PostAsync($"/api/v1/organizations/units/{hidden}/grants/{viewOnlyGrant}/revoke", null);
+        revoked.EnsureSuccessStatusCode();
         var duplicate = await Task.WhenAll(owner.PostAsJsonAsync(Route, NewRecord("Access", unitId, reviewerId)),
             owner.PostAsJsonAsync(Route, NewRecord("Access", unitId, reviewerId)));
         duplicate.Count(x => x.StatusCode == HttpStatusCode.OK).ShouldBe(1);
@@ -373,6 +386,18 @@ public sealed class ProductBoundaryTests(GhaylWebApplicationFactory factory, ITe
         history[5].GetProperty("note").GetString().ShouldBe(reason);
         history.EnumerateArray().Count(x => x.GetProperty("action").GetString() == "return").ShouldBe(1);
 
+        history[2].GetProperty("evidenceRevision").GetInt32().ShouldBe(2);
+        history[4].GetProperty("evidenceRevision").GetInt32().ShouldBe(4);
+        await Send(owner, 10, "submit", "EV-009");
+        await Send(reviewer, 11, "approve");
+        using var linked = await owner.PostAsJsonAsync(Route, new
+        {
+            unitId, reviewer = reviewerId, code = "P2", riskCode = "R1", version = 0,
+            action = "create", text = "Access https://example.invalid/private", control = "Linked", due = future
+        });
+        linked.EnsureSuccessStatusCode();
+        (await Page("mine=true&overdue=true")).GetProperty("items").GetArrayLength().ShouldBe(0);
+
         // Age only the synthetic risk projection on the disposable test database.
         var connectionString = factory.Services.GetRequiredService<Microsoft.Extensions.Options.IOptions<
             GhaylShield.Framework.Shared.Persistence.DatabaseOptions>>().Value.ConnectionString;
@@ -396,6 +421,79 @@ public sealed class ProductBoundaryTests(GhaylWebApplicationFactory factory, ITe
         expire.Parameters.AddWithValue(future);
         (await expire.ExecuteNonQueryAsync()).ShouldBe(1);
         (await Page("overdue=true")).GetProperty("items").GetArrayLength().ShouldBe(1);
+        var assigned = await Page("mine=true&overdue=true");
+        assigned.GetProperty("overdueCount").GetInt32().ShouldBe(1);
+        assigned.GetProperty("items")[0].GetProperty("code").GetString().ShouldBe("P1");
+        var expired = await owner.GetStringAsync($"{Route}?mine=true&overdue=true&export=true");
+        expired.ShouldContain("P1");
+        expired.ShouldNotContain("P2");
+        await Send(owner, 12, "request", "Extended controls", future);
+        await Send(reviewer, 13, "accept", "Reassessed");
+        (await Page("overdue=true")).GetProperty("overdueCount").GetInt32().ShouldBe(0);
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task ReturnAndPlanKeepSeparateDeadlinesThroughBothCompletionOrders(bool verifyPlanFirst)
+    {
+        using var root = await _auth.CreateRootAdminClientAsync();
+        string tenant = $"plans-{Guid.NewGuid():N}"[..14];
+        using var owner = await ProvisionAsync(root, tenant);
+        var unitId = await UnitAsync(owner, await TypeAsync(owner));
+        var (client, reviewerId) = await MemberAsync(owner, tenant, true);
+        using var reviewer = client;
+        await GrantAsync(owner, unitId, reviewerId);
+        var today = DateOnly.FromDateTime(DateTimeOffset.UtcNow.ToOffset(TimeSpan.FromHours(4)).DateTime);
+        var plan = verifyPlanFirst ? today : today.AddDays(5);
+        var correction = verifyPlanFirst ? today.AddDays(5) : today;
+        using var created = await owner.PostAsJsonAsync(Route, new
+        {
+            unitId, reviewer = reviewerId, code = "C1", riskCode = "R1", version = 0,
+            action = "create", text = "Access", control = "Review", due = today.AddDays(-1)
+        });
+        created.EnsureSuccessStatusCode();
+        int version = 1;
+        async Task Send(HttpClient actor, string action, string text, DateOnly? due = null)
+        {
+            using var result = await actor.PostAsJsonAsync(Route, new { unitId, code = "C1", version, action, text, due });
+            result.StatusCode.ShouldBe(HttpStatusCode.OK);
+            version++;
+        }
+
+        await Send(owner, "plan", "Rotate keys", plan);
+        await Send(owner, "complete", "Done");
+        await Send(owner, "submit", "EV-007");
+        await Send(reviewer, "return", "Missing date", correction);
+        var filter = $"{Route}?unitId={unitId}&risk=R1&mine=true&overdue=true";
+        var csv = await owner.GetStringAsync(filter + "&export=true");
+        csv.ShouldContain(FormattableString.Invariant($"\"Rotate keys\",\"{plan:yyyy-MM-dd}\""));
+        csv.ShouldContain(FormattableString.Invariant($"\"5\",\"{correction:yyyy-MM-dd}\",\"Missing date\""));
+        csv.ShouldNotContain("EV-007");
+        if (verifyPlanFirst) await Send(reviewer, "verify", "Checked");
+        await Send(owner, "submit", "EV-008");
+        using var pending = JsonDocument.Parse(await owner.GetStringAsync(filter));
+        var row = pending.RootElement.GetProperty("items")[0].GetProperty("data");
+        row.GetProperty("returnDue").GetString().ShouldBe(correction.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture));
+        row.GetProperty("task").GetString().ShouldBe(verifyPlanFirst ? "Missing date" : "Rotate keys");
+        await Send(reviewer, "approve", "");
+        using var approved = JsonDocument.Parse(await owner.GetStringAsync(Route));
+        approved.RootElement.GetProperty("overdueCount").GetInt32().ShouldBe(0);
+        approved.RootElement.GetProperty("assignedCount").GetInt32().ShouldBe(verifyPlanFirst ? 0 : 1);
+        if (!verifyPlanFirst)
+        {
+            var report = await owner.GetStringAsync($"{Route}?mine=true&export=true");
+            report.ShouldContain("Rotate keys");
+            report.ShouldNotContain("Missing date");
+            await Send(reviewer, "verify", "Confirmed");
+        }
+        using var cleared = JsonDocument.Parse(await owner.GetStringAsync($"{Route}?mine=true"));
+        cleared.RootElement.GetProperty("total").GetInt32().ShouldBe(0);
+        using var history = JsonDocument.Parse(await reviewer.GetStringAsync($"{Route}?unitId={unitId}&code=C1&before=9"));
+        history.RootElement.GetArrayLength().ShouldBe(8);
+        history.RootElement[4].GetProperty("evidenceRevision").GetInt32().ShouldBe(4);
+        history.RootElement.EnumerateArray().Single(x => x.GetProperty("action").GetString() == "approve")
+            .GetProperty("evidenceRevision").GetInt32().ShouldBe(verifyPlanFirst ? 7 : 6);
     }
 
     private async Task MeasureScopedReadsAsync(HttpClient reviewer, HttpClient other, Guid unit, Guid otherUnit)

@@ -107,6 +107,22 @@ public sealed class RulesTests
     }
 
     [Fact]
+    public void DecisionReferencesSubmissionAcrossLongRunningRemediation()
+    {
+        var reviewer = Guid.NewGuid();
+        var start = Rules.Apply(null, new Change("C1", 0, "create", "Risk", "Control", Today, RiskCode: "R1", Reviewer: reviewer), Actor, Now);
+        var pending = Rules.Apply(start, new Change("C1", 1, "submit", "E1"), Actor, Now);
+        var current = Rules.Apply(pending, new Change("C1", 2, "plan", "Repair", Due: Today), Actor, Now);
+        for (int version = 3; version < 25; version++)
+            current = Rules.Apply(current, new Change("C1", version, "progress", "Progress"), Actor, Now);
+        var approved = Rules.Apply(current, new Change("C1", 25, "approve"), reviewer, Now)!;
+        Assert.Equal(2, approved.History[^1].EvidenceRevision);
+        Assert.DoesNotContain(approved.History, x => x.Action == "submit");
+        var renewed = Rules.Apply(approved, new Change("C1", 26, "renew", Due: Today.AddDays(1)), Actor, Now)!;
+        Assert.Null(renewed.EvidenceRevision);
+    }
+
+    [Fact]
     public void RevisionContinuesBeyondFiveHundredWithBoundedLatestPage()
     {
         var reviewer = Guid.NewGuid();

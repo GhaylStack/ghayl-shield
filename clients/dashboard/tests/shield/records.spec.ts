@@ -12,7 +12,7 @@ for (const manage of [false, true]) {
     if (manage) grants.push("Permissions.Shield.Records.Manage");
     await mockJsonResponse(page, "**/api/v1/identity/permissions**", grants);
     await mockJsonResponse(page, "**/api/v1/shield/records**", {
-      items: [], units: [{ id: "u", name: "Audit" }], total: 0, overdueCount: 0, more: false, today: "2026-06-10",
+      items: [], units: [{ id: "u", name: "Audit", canManage: true }], total: 0, overdueCount: 0, more: false, today: "2026-06-10",
     });
     await page.goto("/shield");
     await expect(page.getByText("No records on this page.")).toBeVisible();
@@ -20,6 +20,27 @@ for (const manage of [false, true]) {
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   });
 }
+
+test("management is limited to units with both grants", async ({ page }) => {
+  await seedAuthedSession(page, TEST_USER);
+  await installShellMocks(page);
+  await mockJsonResponse(page, "**/api/v1/identity/permissions**",
+    ["Permissions.Shield.Records.View", "Permissions.Shield.Records.Manage"]);
+  await mockJsonResponse(page, "**/api/v1/shield/records**", {
+    units: [{ id: "u1", name: "Internal", canManage: true }, { id: "u2", name: "Partner", canManage: false }],
+    total: 1, overdueCount: 1, more: false, today: "2026-06-10",
+    items: [{ code: "AC-1", primaryCode: "AC-1", unitId: "u2", version: 1, data: {
+      riskCode: "R1", risk: "Access", control: "Audit", owner: TEST_USER.sub, reviewer: "other",
+      status: "approved", due: "2026-07-01", acceptedUntil: "2026-06-10", history: [],
+    } }],
+  });
+  await page.goto("/shield?culture=en-US");
+  await expect(page.locator("section > form select[name=unitId] option")).toHaveCount(3);
+  await expect(page.locator("details select[name=unitId] option")).toHaveCount(2);
+  await expect(page.locator("details select[name=unitId] option[value=u2]")).toHaveCount(0);
+  await expect(page.locator("article p strong")).toBeVisible();
+  await expect(page.locator("article form")).toHaveCount(0);
+});
 
 for (const culture of ["ar-OM", "en-US"]) for (const theme of ["dark", "light"]) {
   for (const width of [375, 768, 1280]) {
@@ -42,7 +63,7 @@ for (const culture of ["ar-OM", "en-US"]) for (const theme of ["dark", "light"])
       await page.route("**/api/v1/shield/records**", route => route.request().method() === "POST"
         ? route.fulfill({ status: 409, json: {} })
         : route.fulfill({ json: { items: [row], today: "2026-06-10", total: 1, overdueCount: 1,
-          units: [{ id: unitId, name: "Audit", arabicName: "التدقيق" }], more: false } }));
+          units: [{ id: unitId, name: "Audit", canManage: true, arabicName: "التدقيق" }], more: false } }));
       await page.goto("/shield?culture=" + culture);
       const ar = culture === "ar-OM";
       await expect(page.locator("html")).toHaveAttribute("dir", ar ? "rtl" : "ltr");
