@@ -101,7 +101,10 @@ public sealed class FinbuckleEventTenantScope : IEventTenantScope
         }
 
         var efStore = stores.OfType<EFCoreStore<TenantDbContext, AppTenantInfo>>().Single();
-        tenant = await efStore.GetAsync(tenantId).WaitAsync(ct).ConfigureAwait(false);
+        // The store takes no cancellation token. Keep its EF scope alive until the query settles.
+        ct.ThrowIfCancellationRequested();
+        tenant = await efStore.GetAsync(tenantId).ConfigureAwait(false);
+        ct.ThrowIfCancellationRequested();
         if (tenant is not null)
         {
             await cache.AddAsync(tenant).ConfigureAwait(false);

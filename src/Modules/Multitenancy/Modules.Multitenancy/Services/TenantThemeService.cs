@@ -14,6 +14,7 @@ using GhaylShield.Modules.Multitenancy.Localization;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Caching.Hybrid;
 using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace GhaylShield.Modules.Multitenancy.Services;
 
@@ -52,6 +53,7 @@ public sealed class TenantThemeService : ITenantThemeService, ITenantReportBrand
 
     private static readonly string[] DefaultThemeTags = [CacheKeys.Tags.Themes];
 
+    private readonly IServiceScopeFactory _scopeFactory;
     private readonly HybridCache _cache;
     private readonly TenantDbContext _dbContext;
     private readonly IMultiTenantContextAccessor<AppTenantInfo> _tenantAccessor;
@@ -60,6 +62,7 @@ public sealed class TenantThemeService : ITenantThemeService, ITenantReportBrand
     private readonly ICurrentUser _currentUser;
 
     public TenantThemeService(
+        IServiceScopeFactory scopeFactory,
         HybridCache cache,
         TenantDbContext dbContext,
         IMultiTenantContextAccessor<AppTenantInfo> tenantAccessor,
@@ -67,6 +70,7 @@ public sealed class TenantThemeService : ITenantThemeService, ITenantReportBrand
         ILogger<TenantThemeService> logger,
         ICurrentUser currentUser)
     {
+        _scopeFactory = scopeFactory;
         _cache = cache;
         _dbContext = dbContext;
         _tenantAccessor = tenantAccessor;
@@ -91,7 +95,7 @@ public sealed class TenantThemeService : ITenantThemeService, ITenantReportBrand
         var tags = new[] { CacheKeys.Tags.Themes, CacheKeys.Tags.Tenant(tenantId) };
 
         // Stateless factory via a static method group — no closure allocation even on L1 hits.
-        var state = new TenantFactoryState(_dbContext, tenantId);
+        var state = new TenantFactoryState(_scopeFactory, tenantId);
         return _cache.GetOrCreateAsync(
             CacheKeys.TenantTheme(tenantId),
             state,
@@ -105,7 +109,7 @@ public sealed class TenantThemeService : ITenantThemeService, ITenantReportBrand
     {
         return _cache.GetOrCreateAsync(
             CacheKeys.DefaultTheme,
-            _dbContext,
+            _scopeFactory,
             LoadDefaultThemeAsync,
             ThemeEntryOptions,
             DefaultThemeTags,
@@ -114,7 +118,9 @@ public sealed class TenantThemeService : ITenantThemeService, ITenantReportBrand
 
     private static async ValueTask<TenantThemeDto> LoadTenantThemeAsync(TenantFactoryState state, CancellationToken ct)
     {
-        var entity = await state.DbContext.TenantThemes
+        // HybridCache can finish a shared fill after the original request has disconnected.
+        await using var scope = state.ScopeFactory.CreateAsyncScope();
+        var entity = await scope.ServiceProvider.GetRequiredService<TenantDbContext>().TenantThemes
             .AsNoTracking()
             .FirstOrDefaultAsync(t => t.TenantId == state.TenantId, ct)
             .ConfigureAwait(false);
@@ -122,8 +128,10 @@ public sealed class TenantThemeService : ITenantThemeService, ITenantReportBrand
         return entity is null ? TenantThemeDto.Default : MapEntityToDto(entity);
     }
 
-    private static async ValueTask<TenantThemeDto> LoadDefaultThemeAsync(TenantDbContext dbContext, CancellationToken ct)
+    private static async ValueTask<TenantThemeDto> LoadDefaultThemeAsync(IServiceScopeFactory scopes, CancellationToken ct)
     {
+        await using var scope = scopes.CreateAsyncScope();
+        var dbContext = scope.ServiceProvider.GetRequiredService<TenantDbContext>();
         var entity = await dbContext.TenantThemes
             .AsNoTracking()
             .FirstOrDefaultAsync(t => t.IsDefault, ct)
@@ -132,7 +140,7 @@ public sealed class TenantThemeService : ITenantThemeService, ITenantReportBrand
         return entity is null ? TenantThemeDto.Default : MapEntityToDto(entity);
     }
 
-    private readonly record struct TenantFactoryState(TenantDbContext DbContext, string TenantId);
+    private readonly record struct TenantFactoryState(IServiceScopeFactory ScopeFactory, string TenantId);
 
     public async Task UpdateThemeAsync(string tenantId, TenantThemeDto theme, CancellationToken ct = default)
     {
