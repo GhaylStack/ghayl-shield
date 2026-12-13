@@ -7,7 +7,7 @@ export type Details = {
   owner: string; reviewer: string; riskCode: string; risk: string; control: string; due: string;
   status: "open" | "pending" | "returned" | "approved"; history: Event[]; evidence?: string;
   applicable?: boolean; applicabilityReason?: string; task?: string; taskDue?: string;
-  awaitingVerification: boolean; acceptedUntil?: string; requestedUntil?: string; returnRevision?: number;
+  awaitingVerification: boolean; acceptedUntil?: string; requestedUntil?: string; returnRevision?: number; returnReason?: string;
 };
 export type Change = { unitId: string; code: string; version: number; action: Action; text?: string; due?: string;
   control?: string; owner?: string; reviewer?: string; riskCode?: string };

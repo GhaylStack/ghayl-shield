@@ -122,4 +122,21 @@ public sealed class RulesTests
     [InlineData("  @x", "\"'  @x\"")]
     [InlineData("غيل,\"أ\"", "\"غيل,\"\"أ\"\"\"")]
     public void ExportEscapesText(string input, string expected) => Assert.Equal(expected, Report.Cell(input));
+
+    [Fact]
+    public void EvidenceApprovalDoesNotCompleteAnIndependentPlan()
+    {
+        var reviewer = Guid.NewGuid();
+        var state = Rules.Apply(null, new Change("C1", 0, "create", "Access", "Review", Today, RiskCode: "R1", Reviewer: reviewer), Actor, Now);
+        state = Rules.Apply(state, new Change("C1", 1, "plan", "Rotate keys", Due: Today), Actor, Now);
+        state = Rules.Apply(state, new Change("C1", 2, "submit", "E1"), Actor, Now);
+        state = Rules.Apply(state, new Change("C1", 3, "return", "Missing date", Due: Today.AddDays(3)), reviewer, Now);
+        Assert.Equal("Missing date", state!.ReturnReason);
+        state = Rules.Apply(state, new Change("C1", 4, "submit", "E2"), Actor, Now);
+        state = Rules.Apply(state, new Change("C1", 5, "approve"), reviewer, Now);
+        Assert.Equal("Rotate keys", state!.Task);
+        Assert.Equal(Today, state.TaskDue);
+        Assert.False(state.AwaitingVerification);
+        Assert.Null(state.ReturnReason);
+    }
 }

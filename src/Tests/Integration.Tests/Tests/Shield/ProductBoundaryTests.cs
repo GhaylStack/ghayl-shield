@@ -188,6 +188,43 @@ public sealed class ProductBoundaryTests(GhaylWebApplicationFactory factory, ITe
         write.StatusCode.ShouldBe(HttpStatusCode.Forbidden);
     }
 
+    [Fact]
+    public async Task ViewOnlyAndImpersonatedManagersCannotMutate()
+    {
+        using var root = await _auth.CreateRootAdminClientAsync();
+        var tenant = $"view-{Guid.NewGuid():N}"[..14];
+        using var admin = await ProvisionAsync(root, tenant);
+        var unitId = await UnitAsync(admin, await TypeAsync(admin));
+        var (readerClient, readerId) = await MemberAsync(admin, tenant, grant: true, viewOnly: true);
+        using var reader = readerClient;
+        await PostIdAsync(admin, $"units/{unitId}/grants", new
+        {
+            id = unitId, userId = readerId, permission = "Permissions.Shield.Records.View",
+            validFromUtc = DateTimeOffset.UtcNow.AddMinutes(-1)
+        });
+        using var view = await reader.GetAsync(Route);
+        view.StatusCode.ShouldBe(HttpStatusCode.OK);
+        using var denied = await reader.PostAsJsonAsync(Route, NewRecord("Read-only", unitId, readerId));
+        denied.StatusCode.ShouldBe(HttpStatusCode.Forbidden);
+
+        using var profile = JsonDocument.Parse(await admin.GetStringAsync($"{TestConstants.IdentityBasePath}/profile"));
+        using var start = await root.PostAsJsonAsync($"{TestConstants.IdentityBasePath}/impersonation/start", new
+        {
+            targetUserId = profile.RootElement.GetProperty("id").GetString(), targetTenantId = tenant,
+            reason = "Verify denied Shield mutations", durationMinutes = 15
+        });
+        start.EnsureSuccessStatusCode();
+        using var session = JsonDocument.Parse(await start.Content.ReadAsStringAsync());
+        using var client = factory.CreateClient();
+        client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer",
+            session.RootElement.GetProperty("accessToken").GetString());
+        client.DefaultRequestHeaders.Add("tenant", tenant);
+        using var change = await client.PostAsJsonAsync(Route, NewRecord("Impersonated", unitId, readerId));
+        change.StatusCode.ShouldBe(HttpStatusCode.Forbidden);
+        using var download = await client.GetAsync($"{Route}?export=true");
+        download.StatusCode.ShouldBe(HttpStatusCode.Forbidden);
+    }
+
     private static async Task<Guid> GrantAsync(HttpClient admin, Guid id, Guid userId)
     {
         async Task<Guid> Grant(string action) =>
@@ -213,7 +250,7 @@ public sealed class ProductBoundaryTests(GhaylWebApplicationFactory factory, ITe
         write.StatusCode.ShouldBe(status);
     }
 
-    private async Task<(HttpClient Client, Guid Id)> MemberAsync(HttpClient admin, string tenantId, bool grant)
+    private async Task<(HttpClient Client, Guid Id)> MemberAsync(HttpClient admin, string tenantId, bool grant, bool viewOnly = false)
     {
         string name = "member" + Guid.NewGuid().ToString("N")[..10];
         string email = $"{name}@example.com";
@@ -239,6 +276,7 @@ public sealed class ProductBoundaryTests(GhaylWebApplicationFactory factory, ITe
             (await roles.CreateAsync(role)).Succeeded.ShouldBeTrue();
             foreach (var action in new[] { "View", "Manage" })
             {
+                if (viewOnly && action == "Manage") continue;
                 var claim = new System.Security.Claims.Claim(
                     GhaylShield.Framework.Shared.Constants.ClaimConstants.Permission, $"Permissions.Shield.Records.{action}");
                 (await roles.AddClaimAsync(role, claim)).Succeeded.ShouldBeTrue();

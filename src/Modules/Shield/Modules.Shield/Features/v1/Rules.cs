@@ -45,22 +45,26 @@ internal static class Rules
                 => current with { Owner = change.Owner, Reviewer = change.Reviewer, Status = "open",
                     Evidence = null, Submitter = null, AwaitingVerification = false },
             "submit" when owner && current.Status is "open" or "returned" && Normalize(note) is not null
-                => current with { Status = "pending", Submitter = actor, Evidence = note, AwaitingVerification = current.TaskDue.HasValue },
-            "approve" when reviewer && current.Status == "pending" => current with { Status = "approved", TaskDue = current.ReturnRevision.HasValue ? null : current.TaskDue,
-                    Task = current.ReturnRevision.HasValue ? null : current.Task, ReturnRevision = null, AwaitingVerification = false },
-            "return" when reviewer && current.Status == "pending" && Valid(note) => current with { Status = "returned",
-                    TaskDue = change.Due ?? current.TaskDue ?? current.Due, Task = note,
+                => current with { Status = "pending", Submitter = actor, Evidence = note, AwaitingVerification = (!current.IndependentPlan && current.ReturnRevision.HasValue) || current.AwaitingVerification },
+            "approve" when reviewer && current.Status == "pending" => current with { Status = "approved", TaskDue = current.IndependentPlan ? current.TaskDue : null,
+                    Task = current.IndependentPlan ? current.Task : null, ReturnRevision = null, ReturnReason = null,
+                    AwaitingVerification = current.IndependentPlan && current.AwaitingVerification },
+            "return" when reviewer && current.Status == "pending" && Valid(note) &&
+                (change.Due is null || change.Due >= today) => current with { Status = "returned",
+                    TaskDue = current.TaskDue is { } existing && (change.Due is null || existing < change.Due)
+                        ? existing : change.Due ?? current.Due,
+                    Task = current.IndependentPlan ? current.Task : note, ReturnReason = note,
                     ReturnRevision = current.Revision + 1, AwaitingVerification = false },
             "renew" when owner && current.Status == "approved" && future
                 => current with { Status = "open", Due = change.Due!.Value, Evidence = null, Submitter = null },
             "applicable" or "exclude" when reviewer && Valid(note) => current with { Applicable = change.Action == "applicable", ApplicabilityReason = note },
             "plan" when owner && Valid(note) && current.TaskDue is null && change.Due >= today
-                => current with { TaskDue = change.Due, Task = note },
+                => current with { TaskDue = change.Due, Task = note, IndependentPlan = true },
             "progress" when owner && current.TaskDue.HasValue && Valid(note) => current with { AwaitingVerification = false },
             "complete" when owner && current.TaskDue.HasValue && Valid(note) && !current.AwaitingVerification
                 => current with { AwaitingVerification = true },
             "verify" when reviewer && current.AwaitingVerification && Valid(note)
-                => current with { TaskDue = null, Task = null, ReturnRevision = null, AwaitingVerification = false },
+                => current with { TaskDue = null, Task = null, IndependentPlan = false, AwaitingVerification = false },
             "request" when owner && Valid(note) && future && change.Due <= today.AddYears(1) &&
                 !(current.RequestedUntil > today) && !(current.AcceptedUntil > today)
                 => current with { RequestedUntil = change.Due, Requester = actor },

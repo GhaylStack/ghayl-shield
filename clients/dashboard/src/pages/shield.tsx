@@ -174,6 +174,7 @@ export function ShieldPage() {
           </p>
           {data.evidence && <p>{t("product.evidence")} · <bdi dir="ltr">{data.evidence}</bdi></p>}
           {data.applicabilityReason && <p>{t(data.applicable ? "product.applicable" : "product.exclude")} · <bdi>{data.applicabilityReason}</bdi></p>}
+          {data.returnReason && data.returnReason !== data.task && <p>{t("product.reason")} · <bdi>{data.returnReason}</bdi></p>}
           {data.task && <p role="status">{t("product.task")} · <bdi>{data.task}</bdi> · <bdi dir="ltr">{data.taskDue}</bdi>
             {data.returnRevision && <> · {t("product.revision")} {data.returnRevision}</>}
             {data.awaitingVerification && <> · {t("product.pendingTask")}</>}</p>}

@@ -15,4 +15,4 @@ public sealed record Document(string Risk, string Control, Guid Owner, DateOnly 
     bool? Applicable = null, DateOnly? TaskDue = null, DateOnly? RequestedUntil = null,
     DateOnly? AcceptedUntil = null, int Revision = 1, Guid? Submitter = null, string? Evidence = null,
     string? ApplicabilityReason = null, string? Task = null, bool AwaitingVerification = false,
-    Guid? Requester = null, int? ReturnRevision = null);
+    Guid? Requester = null, int? ReturnRevision = null, bool IndependentPlan = false, string? ReturnReason = null);
