@@ -6,7 +6,7 @@ using Microsoft.EntityFrameworkCore.Migrations;
 namespace GhaylShield.Migrations.PostgreSQL.Shield;
 
 /// <inheritdoc />
-public partial class _20261213112710_InitialShield : Migration
+public partial class InitialShield : Migration
 {
     /// <inheritdoc />
     protected override void Up(MigrationBuilder migrationBuilder)

@@ -13,7 +13,7 @@ namespace GhaylShield.Migrations.PostgreSQL.Shield;
 
 [DbContext(typeof(ShieldDbContext))]
 [Migration("20261213112710_InitialShield")]
-partial class _20261213112710_InitialShield
+partial class InitialShield
 {
     /// <inheritdoc />
     protected override void BuildTargetModel(ModelBuilder modelBuilder)

@@ -30,4 +30,10 @@ subprocess.run(['dotnet', 'tool', 'restore'], check=True)
 subprocess.run(['dotnet', 'ef', 'migrations', 'add', name, '--project', plan['project'], '--startup-project', plan['host'], '--context', plan['context'], '--output-dir', plan['output'], '--configuration', 'Release'], check=True)
 if not any(output.glob('*_' + name + '.cs')):
     raise SystemExit('EF did not generate the expected migration.')
+# EF 11 prefixes the CLR class with the numeric migration ID. Match the existing
+# PascalCase source convention without changing the migration attribute or SQL.
+migration = next(output.glob('*_' + name + '.cs'))
+for source in (migration, migration.with_suffix('.Designer.cs')):
+    text = source.read_text(encoding='utf-8')
+    source.write_text(text.replace('partial class _' + migration.stem, 'partial class ' + name), encoding='utf-8')
 print('Migration and snapshot generated. No database migration was applied.')
