@@ -28,11 +28,18 @@ Connect a control to its risk, owner and evidence reference. When a reviewer ret
 
 ## Explore Ghayl Shield
 
-[![Ghayl Shield · Governance, risks and controls](site/showcase/en.webp)](https://ghaylstack.github.io/ghayl-shield/index.en.html#tour)
+<p align="center">
+  <a href="https://ghaylstack.github.io/ghayl-shield/index.en.html#tour">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="site/showcase/desktop-en-dark.png">
+      <img src="site/showcase/desktop-en-light.png" width="100%" alt="Ghayl Shield · Governance, risks and controls">
+    </picture>
+  </a>
+</p>
 
 <p align="center">
-  <a href="site/showcase/en.webp">English</a> ·
-  <a href="site/showcase/ar.webp">العربية</a> ·
+  <a href="site/showcase/desktop-en-light.png">English</a> ·
+  <a href="site/showcase/desktop-ar-light.png">العربية</a> ·
   <a href="docs/en/architecture.md">Architecture</a>
 </p>
 
