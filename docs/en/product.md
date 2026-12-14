@@ -14,6 +14,26 @@ Use a non-root tenant. In Organizations, create an active unit. Give both partic
 4. Reassignment requires a reason and valid owner and reviewer UUIDs. It reopens review. Renewal after approval requires a future date and fresh evidence. The reviewer records applicability or exclusion with a reason. Exclusions stay visible.
 5. On the primary control the owner may request acceptance through a future expiry date within one year. The reviewer records a separate reason to accept or decline. Acceptance expires at the beginning of that date. Expired risks reappear in the overdue queue alongside late reviews and tasks.
 
+## Licensed mappings
+
+As the assigned reviewer, open **Link licensed requirement**. Enter the framework, edition and requirement IDs, the source register ID and a license reference. Confirm that the organization holds permission. Store the permission record and any licensed text in the approved repository. Shield records the declaration and the reviewer, without independently validating the license. Each control can have up to 12 distinct mappings. Removing a mapping requires a reason and preserves its provenance in activity.
+
+## Vendor assessment
+
+The owner chooses **Submit vendor assessment**, supplies a vendor ID, register reference, access level, finding and future reassessment date. The assigned reviewer sees the pending item under **Assigned to you**. Clear the vendor or request follow-up with a reason. After the reassessment date begins, request follow-up before submitting a fresh assessment. One current vendor review is tracked per control. Previous assessments remain in activity. This decision leaves evidence approval and risk acceptance unchanged.
+
+## Import a check report
+
+1. The reviewer chooses **Authorize evidence source**, supplies an approved source ID and permission reference, confirms rights and sets expiry. The grant ends at the start of that date in Muscat. Revocation blocks new imports immediately. Reassignment clears the grant.
+2. The owner exports one result from the approved service to a UTF-8 JSON file of up to 4 KiB. Use the exact schema below. Replace the unit UUID, uppercase identifiers, capture timestamp and counts with the real values. The timestamp must fall between authorization and import. Keep the original file for later verification.
+3. On an open or returned control, select **Import check report** and choose the file. The server checks the source, unit, control, timestamp and counts, hashes the exact bytes and submits the result for independent review. Compare the displayed SHA-256 with the retained file. A failed check is still evidence and never results in automatic approval.
+
+```json
+{"source":"QA","unitId":"<unit UUID>","control":"AC-1","reference":"EV-22","capturedAt":"2026-12-14T00:00:00Z","passed":7,"total":8}
+```
+
+This file connector relies on the operator to establish authenticity. It does not retrieve URLs, store external credentials, verify provider signatures or send messages. Do not add secrets or personal information. The report file is discarded after processing. Structured results, source grant, digest, actor and revision remain in scoped activity. The standard CSV omits these details.
+
 ## API and reporting
 
 Use `mine=true` for the signed-in user’s action queue. Its count is an in-app reminder. The queue sends no email or push messages.
@@ -27,5 +47,7 @@ POST to the same path with JSON. Replace the placeholders with actual unit and u
 ```
 
 Use 1–64 ASCII letters, digits, underscores or hyphens for IDs. Codes normalize to uppercase. Notes are limited to 160 characters. Send the current version, unit and code with every change. Actions include submit, approve, return, assign, renew, plan, progress, complete, verify, applicable, exclude, request, accept and decline. For 403 check grants, for 409 refresh and inspect history before retrying, and for 422 review the actor, dates and allowed transition. Database records and events commit together. They are not a tamper-proof archive.
+
+Use `map` and `unmap` for framework links, `assessVendor`, `clearVendor` and `flagVendor` for vendor review, and `authorizeSource`, `disableSource` and `collect` for intake. For `collect`, send the Base64 of the file in `manifest` with the control code, unit and current version. License and source authorization require `confirmed: true`.
 
 [Deployment](deployment.md) · [Verification](testing.md)
