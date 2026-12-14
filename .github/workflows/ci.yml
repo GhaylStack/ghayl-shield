@@ -3,7 +3,7 @@ on:
   push:
     branches: [main, build/initial-foundation, codex/shield-release]
   pull_request:
-    branches: [main, build/initial-foundation, codex/shield-release]
+    branches: [preview, main, build/initial-foundation, codex/shield-release]
   workflow_dispatch:
 permissions:
   contents: read
@@ -43,6 +43,7 @@ jobs:
           fi
           python3 scripts/validate-repository.py
           python3 .github/scripts/check-product.py
+          sh deploy/docker/maintenance/test-check-environment.sh
           echo 'ready=true' >> "$GITHUB_OUTPUT"
 
   backend:
@@ -157,6 +158,8 @@ jobs:
           PLAYWRIGHT_JSON_OUTPUT_NAME: product-report.json
         run: |
           npx --no-install playwright install --with-deps chromium
+          node --test ../admin/tests/dashboard-url.test.mjs
+          node ../../scripts/verify-showcase.mjs
           cat > product-ci.config.ts <<'CONFIG'
           import { defineConfig } from "@playwright/test";
           import base from "./playwright.config";
