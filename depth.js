@@ -7,28 +7,6 @@
   const one = selector => document.querySelector(selector);
   const all = selector => Array.from(document.querySelectorAll(selector));
 
-  // The static list includes every explanation when JavaScript is disabled.
-  const choices = all("#case .case-option");
-  const feedback = one(".case-feedback");
-  for (const item of choices) {
-    const button = document.createElement("button");
-    button.type = "button";
-    button.className = "case-choice";
-    button.setAttribute("aria-pressed", "false");
-    const label = item.querySelector(".case-label");
-    button.append(...label.childNodes);
-    label.replaceWith(button);
-    const explanation = item.querySelector(".explanation");
-    explanation.hidden = true;
-    button.addEventListener("click", () => {
-      for (const choice of choices) {
-        choice.querySelector("button").setAttribute("aria-pressed", String(choice === item));
-      }
-      feedback.replaceChildren(explanation.cloneNode(true));
-      feedback.firstElementChild.hidden = false;
-    });
-  }
-
   const table = one("#records table");
   const rows = Array.from(table.tBodies[0].rows);
   const picker = one("#record-status");
