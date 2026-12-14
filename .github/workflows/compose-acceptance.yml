@@ -101,6 +101,10 @@ jobs:
             Set-Location -LiteralPath (Join-Path $env:RUNNER_TEMP "app/clients/$app")
             npm.cmd ci --no-audit --no-fund
             npm.cmd run build
+            $notices = 'THIRD-PARTY-NOTICES.txt'
+            if ((Get-FileHash "dist/$notices").Hash -ne (Get-FileHash "public/$notices").Hash) {
+              throw "Incomplete third-party notices in $app"
+            }
             npx.cmd --no-install playwright install chromium
             @'
           import { defineConfig } from '@playwright/test';

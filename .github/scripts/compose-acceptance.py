@@ -122,7 +122,7 @@ def start():
         url = "http://127.0.0.1:" + str(port) + path
         with urllib.request.urlopen(url, timeout=8) as response:
             check(response.status == 200 and response.geturl() == url, "Unexpected response")
-            return response.read(65536)
+            return response.read(1048576)
 
     def ready():
         for _ in range(60):
@@ -131,6 +131,10 @@ def start():
                 probe(9000, "/health")
                 for port in (8081, 8082):
                     check(b"<html" in probe(port, "/").lower(), "Missing client")
+                    client = "admin" if port == 8081 else "dashboard"
+                    notices = Path("../../clients") / client / "public" / "THIRD-PARTY-NOTICES.txt"
+                    check(probe(port, "/THIRD-PARTY-NOTICES.txt") == notices.read_bytes(),
+                          "Incomplete third-party notices in " + client)
                     config = json.loads(probe(port, "/config.json"))
                     check(config["apiBase"] == settings["GHAYL_API_URL"], "Incorrect API origin")
                     check(not config.get("demoMode"), "Unexpected demo accounts")
