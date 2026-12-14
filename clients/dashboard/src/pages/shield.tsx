@@ -5,6 +5,7 @@ import { useAuth } from "@/auth/use-auth";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { ApiRequestError } from "@/lib/api-client";
+import { AssuranceFields, ProvenanceDetails } from "./shield-assurance";
 import { download, getHistory, getRecords, saveRecord, type Action, type Row } from "@/api/shield";
 
 const panel = "grid min-w-0 gap-3 rounded-xl border border-[var(--color-border)] bg-[var(--color-card)] p-4";
@@ -31,6 +32,7 @@ function History({ row }: { row: Row }) {
       {events.map((event, index) => <li key={offset + index} className={subtle}>
         <bdi dir="ltr">#{offset + index + 1}</bdi> · {t(`product.${event.action}` as const)} · <bdi>{event.note}</bdi>
         {event.evidenceRevision && <> · {t("product.evidence")} <bdi dir="ltr">#{event.evidenceRevision}</bdi></>}
+        <ProvenanceDetails data={event} />
         {event.due && <> · <bdi dir="ltr">{event.due}</bdi></>}
         {event.assignedTo && <> · {t("product.assignee")} <bdi dir="ltr">{event.assignedTo}</bdi></>}
         {" · "}<bdi>{date.format(new Date(event.at))}</bdi> · <bdi dir="ltr">{event.actor}</bdi>
@@ -42,6 +44,8 @@ function History({ row }: { row: Row }) {
 function available({ code, primaryCode, data }: Row, id: string, today: string): Action[] {
   const actions: Action[] = [];
   if (id === data.owner) {
+    if (data.vendor?.state !== "waiting") actions.push("assessVendor");
+    if ((data.status === "open" || data.status === "returned") && data.grant && data.grant.until > today) actions.push("collect");
     if (data.status === "open" || data.status === "returned") actions.push("submit");
     if (data.status === "approved") actions.push("renew");
     if (!data.taskDue) actions.push("plan");
@@ -52,6 +56,14 @@ function available({ code, primaryCode, data }: Row, id: string, today: string):
     if (primaryCode === code && (data.requestedUntil ?? "") <= today && (data.acceptedUntil ?? "") <= today) actions.push("request");
     actions.push("assign");
   } else if (id === data.reviewer) {
+    if ((data.mappings?.length ?? 0) < 12) actions.push("map");
+    if (data.mappings?.length) actions.push("unmap");
+    if (data.grant) actions.push("disableSource");
+    if (!data.grant || data.grant.until <= today) actions.push("authorizeSource");
+    if (data.vendor?.state === "waiting") {
+      if (data.vendor.reviewBy > today) actions.push("clearVendor");
+      actions.push("flagVendor");
+    }
     if (data.status === "pending") actions.push("approve", "return");
     if (data.awaitingVerification) actions.push("verify");
     if ((data.requestedUntil ?? "") > today) actions.push("accept");
@@ -85,8 +97,10 @@ export function ShieldPage() {
     event.preventDefault();
     const form = event.currentTarget;
     const values = fields(form);
+    const confirmed = values.confirmed === "on";
+    delete values.confirmed;
     mutation.mutate({
-      ...values, unitId: row?.unitId ?? values.unitId, code: row?.code ?? values.code, version: row?.version ?? 0, action,
+      ...values, ...(confirmed && { confirmed }), unitId: row?.unitId ?? values.unitId, code: row?.code ?? values.code, version: row?.version ?? 0, action,
     }, { onSuccess: () => form.reset() });
   }
 
@@ -199,6 +213,8 @@ export function ShieldPage() {
           {row.primaryCode !== code && <p>{t("product.primary")} <bdi dir="ltr">{row.primaryCode}</bdi></p>}
           {data.requestedUntil && <p>{t(data.requestedUntil <= today ? "product.requestExpired" : "product.requested")} <bdi dir="ltr">{data.requestedUntil}</bdi></p>}
           {data.acceptedUntil && <p>{t(data.acceptedUntil <= today ? "product.expired" : "product.accepted")} <bdi dir="ltr">{data.acceptedUntil}</bdi></p>}
+          {data.mappings?.map(link => <ProvenanceDetails key={[link.framework, link.edition, link.requirement].join(":")} data={{ mapping: link }} />)}
+          <ProvenanceDetails data={data} today={today} />
           <History row={row} />
           {!!actions.length && <div className="grid gap-2 border-t pt-3">
             <h3 className="font-semibold">{t("product.actions")}</h3>
@@ -209,12 +225,14 @@ export function ShieldPage() {
                   <label>{t("product.owner")}<Input name="owner" dir="ltr" required defaultValue={data.owner} /></label>
                   <label>{t("product.reviewer")}<Input name="reviewer" dir="ltr" required defaultValue={data.reviewer} /></label>
                 </>}
-                {action !== "approve" && action !== "renew" && <label>
+                <AssuranceFields action={action} row={row} />
+                {!["approve", "renew", "map", "authorizeSource", "collect"].includes(action) && <label>
                   {t(action === "submit" ? "product.evidence" : action === "return" ? "product.reason" : "product.note")}
                   <Input name="text" maxLength={action === "submit" ? 64 : 160} required dir={action === "submit" ? "ltr" : "auto"} />
                 </label>}
-                {["plan","request","renew","return"].includes(action) && <label>
-                  {t(action === "request" ? "product.until" : "product.due")}<Input name="due" type="date" required min={today} />
+                {["plan","request","renew","return","assessVendor","authorizeSource"].includes(action) && <label>
+                  {t(action === "assessVendor" ? "product.reviewBy" : action === "request" || action === "authorizeSource" ? "product.until" : "product.due")}
+                  <Input name="due" type="date" required min={today} />
                 </label>}
                 <Button className="self-end justify-self-start" disabled={busy} type="submit">{t(`product.${action}` as const)}</Button>
               </form>
