@@ -30,6 +30,12 @@ for (const [locale, dir] of [["ar-OM", "rtl"], ["en-US", "ltr"]] as const) {
     expect(box).not.toBeNull();
     if (dir === "rtl") expect(box!.x + box!.width).toBeGreaterThan(1400);
     else expect(box!.x).toBeLessThan(10);
+    // Collapsed accordion content remains mounted for the closing animation.
+    // It must be out of the focus order for the entire collapsed state.
+    const hiddenPanels = page.locator('aside [aria-hidden="true"]').filter({ has: page.locator("a") });
+    for (const panel of await hiddenPanels.all()) {
+      await expect(panel).toHaveJSProperty("inert", true);
+    }
     await page.getByRole("button", { name: l["shell.openProfileMenu"] }).click();
     const dropdown = page.locator('[data-slot="dropdown-menu-content"]');
     await expect(dropdown).toBeVisible();

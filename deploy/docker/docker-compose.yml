@@ -87,7 +87,7 @@ services:
       - pg18_alpine_data:/var/lib/postgresql
       - ./postgres-init:/docker-entrypoint-initdb.d:ro
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ghaylshield -d ghaylshield-db"]
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U ghaylshield -d ghaylshield-db"]
       interval: 5s
       timeout: 3s
       retries: 12
@@ -190,6 +190,43 @@ services:
       # Loopback only: the inbox holds live password-reset and confirmation links.
       - "127.0.0.1:${GHAYL_MAILPIT_PORT:-${FSH_MAILPIT_PORT:-8025}}:8025"
 
+  db-roles:
+    pull_policy: never
+    image: ${COMPOSE_PROJECT_NAME}-postgres:18.7-local
+    restart: "no"
+    depends_on:
+      postgres: { condition: service_healthy }
+    user: postgres
+    read_only: true
+    entrypoint: ["/bin/sh", "/policy/roles.sh"]
+    volumes:
+      - ./database-policy:/policy:ro
+    environment:
+      PGHOST: postgres
+      PGDATABASE: ghaylshield-db
+      PGUSER: ghaylshield
+      PGPASSWORD: ${POSTGRES_PASSWORD}
+      APP_SECRET: ${POSTGRES_APP_PASSWORD:?Set POSTGRES_APP_PASSWORD}
+      MIGRATOR_SECRET: ${POSTGRES_MIGRATOR_PASSWORD:?Set POSTGRES_MIGRATOR_PASSWORD}
+      ADOPT_LEGACY: ${POSTGRES_ADOPT_LEGACY:-false}
+
+  db-grants:
+    pull_policy: never
+    image: ${COMPOSE_PROJECT_NAME}-postgres:18.7-local
+    restart: "no"
+    depends_on:
+      migrator: { condition: service_completed_successfully }
+    user: postgres
+    read_only: true
+    entrypoint: ["psql", "-X", "-w", "-v", "ON_ERROR_STOP=1", "-f", "/policy/grants.sql"]
+    volumes:
+      - ./database-policy:/policy:ro
+    environment:
+      PGHOST: postgres
+      PGDATABASE: ghaylshield-db
+      PGUSER: shield_migrator
+      PGPASSWORD: ${POSTGRES_MIGRATOR_PASSWORD}
+
   migrator:
     build:
       context: ../..
@@ -197,11 +234,13 @@ services:
     image: ${COMPOSE_PROJECT_NAME}/dbmigrator:local
     restart: "no"
     depends_on:
-      postgres: { condition: service_healthy }
+      db-roles: { condition: service_completed_successfully }
+      redis: { condition: service_healthy }
     environment:
       DOTNET_ENVIRONMENT: Production
-      # The chiseled image has no libgssapi_krb5; Npgsql's default GSS Prefer logs a load failure per start.
-      DatabaseOptions__ConnectionString: Host=postgres;Database=ghaylshield-db;Username=ghaylshield;Password=${POSTGRES_PASSWORD};GSS Encryption Mode=Disable
+      # The distroless migrator does not require Kerberos; Npgsql's default GSS Prefer logs a load failure per start.
+      HangfireOptions__SchemaManagedByMigrator: "true"
+      DatabaseOptions__ConnectionString: Host=postgres;Database=ghaylshield-db;Username=shield_migrator;Password=${POSTGRES_MIGRATOR_PASSWORD};GSS Encryption Mode=Disable
       CachingOptions__Redis: redis,password=${REDIS_PASSWORD}
       # Opt-in Redis namespace; keep it identical on api + migrator (see README "Sharing a Redis server").
       CachingOptions__KeyPrefix: ${GHAYL_REDIS_KEY_PREFIX:-${FSH_REDIS_KEY_PREFIX:-}}
@@ -222,12 +261,13 @@ services:
       redis:      { condition: service_healthy }
       rustfs:      { condition: service_healthy }
       rustfs-init: { condition: service_completed_successfully }
-      migrator:   { condition: service_completed_successfully }
+      db-grants:  { condition: service_completed_successfully }
     environment:
       DOTNET_ENVIRONMENT: Production
       ASPNETCORE_URLS: http://+:8080
-      # Same chiseled-image reason as the migrator: no libgssapi_krb5, so skip the GSS attempt.
-      DatabaseOptions__ConnectionString: Host=postgres;Database=ghaylshield-db;Username=ghaylshield;Password=${POSTGRES_PASSWORD};GSS Encryption Mode=Disable
+      # Same password-based connection policy as the migrator: no libgssapi_krb5, so skip the GSS attempt.
+      HangfireOptions__SchemaManagedByMigrator: "true"
+      DatabaseOptions__ConnectionString: Host=postgres;Database=ghaylshield-db;Username=shield_app;Password=${POSTGRES_APP_PASSWORD};GSS Encryption Mode=Disable
       CachingOptions__Redis: redis,password=${REDIS_PASSWORD}
       CachingOptions__KeyPrefix: ${GHAYL_REDIS_KEY_PREFIX:-${FSH_REDIS_KEY_PREFIX:-}}
       JwtOptions__SigningKey: ${JWT_SIGNING_KEY}
@@ -270,7 +310,7 @@ services:
     image: ${COMPOSE_PROJECT_NAME}/admin:local
     restart: unless-stopped
     depends_on:
-      migrator: { condition: service_completed_successfully }
+      db-grants: { condition: service_completed_successfully }
     environment:
       GHAYL_API_URL: ${GHAYL_API_URL:-${FSH_API_URL:?GHAYL_API_URL is required}}
       GHAYL_DASHBOARD_URL: ${GHAYL_DASHBOARD_URL:-${FSH_DASHBOARD_URL}}
@@ -287,7 +327,7 @@ services:
     image: ${COMPOSE_PROJECT_NAME}/dashboard:local
     restart: unless-stopped
     depends_on:
-      migrator: { condition: service_completed_successfully }
+      db-grants: { condition: service_completed_successfully }
     environment:
       GHAYL_API_URL: ${GHAYL_API_URL:-${FSH_API_URL}}
       GHAYL_DEFAULT_TENANT: ${GHAYL_DEFAULT_TENANT:-${FSH_DEFAULT_TENANT:-root}}

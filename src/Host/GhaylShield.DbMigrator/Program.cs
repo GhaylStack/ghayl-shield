@@ -203,6 +203,15 @@ try
         .ConfigureAwait(false);
     await Console.Out.WriteLineAsync("[migrator] advisory lock acquired").ConfigureAwait(false);
 
+    // The Compose API has DML access only. Install the provider's own schema under the DDL lock.
+    if (cli.Command == "apply" && !cli.CatalogOnly && string.IsNullOrEmpty(cli.Tenant)
+        && builder.Configuration.GetValue<bool>("HangfireOptions:SchemaManagedByMigrator"))
+    {
+        await using var jobsConnection = new Npgsql.NpgsqlConnection(connectionString);
+        await jobsConnection.OpenAsync(CancellationToken.None).ConfigureAwait(false);
+        Hangfire.PostgreSql.PostgreSqlObjectsInstaller.Install(jobsConnection, "hangfire");
+    }
+
     // ── Step 1 — tenant catalog ───────────────────────────────────────────
     // Always applied first: the per-tenant migrator below reads every tenant out of this database.
     using (var scope = host.Services.CreateScope())

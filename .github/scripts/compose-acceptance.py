@@ -46,38 +46,83 @@ def start():
         if key.endswith(("KEY", "PASSWORD")):
             print("::add-mask::" + value, flush=True)
     env.update(settings)
+    env["COMPOSE_PROJECT_NAME"] = project
     env["COMPOSE_PARALLEL_LIMIT"] = "2"
     compose = ["docker", "compose", "--project-name", project, "--env-file", ".env.example"]
 
     def dc(*args, capture=False):
         return run(*compose, *args, capture=capture)
 
-    services = set(dc("config", "--services", capture=True).splitlines())
-    required = {"postgres", "redis", "rustfs", "mailpit", "api", "admin", "dashboard",
-                "config-check", "migrator", "rustfs-init"}
-    check(required <= services, "Missing required Compose service")
-    # The base stack runs a single migrator. A split-role deployment must
-    # also complete provisioning and grants before it can pass this check.
-    roles = services & {"db-roles", "db-grants"}
-    check(len(roles) in (0, 2), "Incomplete database role configuration")
-    if not roles:
-        print("::warning::Shared database identity. Review runtime privileges before deployment.")
-    steps = ["config-check", "migrator", "rustfs-init"] + sorted(roles)
     dc("config", "--quiet")
+    config = json.loads(dc("config", "--format", "json", capture=True))["services"]
+    slug = json.loads(Path("../../product.json").read_text(encoding="utf8"))["slug"].removeprefix("ghayl-")
+    for service, role, required, others in (
+        ("api", "_app", "POSTGRES_APP_PASSWORD", ("POSTGRES_PASSWORD", "POSTGRES_MIGRATOR_PASSWORD")),
+        ("migrator", "_migrator", "POSTGRES_MIGRATOR_PASSWORD", ("POSTGRES_PASSWORD", "POSTGRES_APP_PASSWORD")),
+    ):
+        values = config[service]["environment"]
+        conn = values["DatabaseOptions__ConnectionString"]
+        check("Username=" + slug + role + ";" in conn and settings[required] in conn,
+              "Incorrect PostgreSQL identity for " + service)
+        check(all(settings[key] not in json.dumps(config[service]) for key in others),
+              "A database secret reached an unrelated service")
+        check(values["HangfireOptions__SchemaManagedByMigrator"] == "true", "Runtime DDL is not allowed")
+    scripts = Path("../../.github/scripts")
+    if sys.argv[1:] == ["recover"]:
+        dc("build", "config-check", "postgres", "rustfs", "rustfs-init")
+        dc("up", "-d", "--no-build", "--pull", "never", "postgres", "rustfs")
+        for _ in range(90):
+            services = ("postgres", "rustfs")
+            if all(run("docker", "inspect", "--format", "{{.State.Health.Status}}",
+                       dc("ps", "-a", "-q", service, capture=True), capture=True) == "healthy"
+                   for service in services):
+                break
+            time.sleep(2)
+        else:
+            raise RuntimeError("Recovery infrastructure timed out")
+        dc("run", "--rm", "--no-deps", "-T", "--pull", "never", "rustfs-init")
+        run(sys.executable, str(scripts / "paired-recovery.py"), "destination")
+        return
     dc("build")
     dc("up", "-d", "--no-build", "--pull", "never")
-    for service in steps:
+    for service in ("config-check", "db-roles", "migrator", "db-grants", "rustfs-init"):
         container = dc("ps", "-a", "-q", service, capture=True)
         state = run("docker", "inspect", "--format", "{{.State.Status}} {{.State.ExitCode}}",
                     container, capture=True)
         check(state == "exited 0", service + " did not complete")
         print(service, state, flush=True)
 
+    # Authenticate as the actual runtime user over TCP. A denied command must
+    # fail specifically with insufficient_privilege, never a missing relation.
+    client = ["exec", "-T", "-e", "PGPASSWORD", "postgres", "psql", "-h", "127.0.0.1",
+              "-X", "-w", "-qAt", "-v", "ON_ERROR_STOP=1", "-v", "VERBOSITY=verbose",
+              "-U", slug + "_app", "-d", "ghayl" + slug + "-db"]
+    auth = dict(env, PGPASSWORD=settings["POSTGRES_APP_PASSWORD"])
+
+    def attempt(statement):
+        return subprocess.run([*compose, *client], capture_output=True, text=True, timeout=30,
+                              env=auth, input="BEGIN; " + statement + "; ROLLBACK;")
+
+    connected = attempt("SELECT current_user")
+    check(connected.returncode == 0 and connected.stdout.strip() == slug + "_app", "Role login failed")
+    forbidden = [
+        "CREATE SCHEMA acceptance_ddl",
+        "CREATE TABLE public.acceptance_ddl (id integer)",
+        "CREATE TEMP TABLE acceptance_temp (id integer)",
+        "SET ROLE " + slug + "_migrator",
+        'DELETE FROM public."__EFMigrationsHistory" WHERE false',
+        "DELETE FROM hangfire.schema WHERE false",
+    ]
+    for item in forbidden:
+        denied = attempt(item)
+        check(denied.returncode != 0 and "42501" in denied.stderr, "Expected denial for " + item)
+    print("Runtime login passed and six unauthorized operations were denied", flush=True)
+
     def probe(port, path):
         url = "http://127.0.0.1:" + str(port) + path
         with urllib.request.urlopen(url, timeout=8) as response:
             check(response.status == 200 and response.geturl() == url, "Unexpected response")
-            return response.read(65536)
+            return response.read(1048576)
 
     def ready():
         for _ in range(60):
@@ -86,6 +131,10 @@ def start():
                 probe(9000, "/health")
                 for port in (8081, 8082):
                     check(b"<html" in probe(port, "/").lower(), "Missing client")
+                    client = "admin" if port == 8081 else "dashboard"
+                    notices = Path("../../clients") / client / "public" / "THIRD-PARTY-NOTICES.txt"
+                    check(probe(port, "/THIRD-PARTY-NOTICES.txt") == notices.read_bytes(),
+                          "Incomplete third-party notices in " + client)
                     config = json.loads(probe(port, "/config.json"))
                     check(config["apiBase"] == settings["GHAYL_API_URL"], "Incorrect API origin")
                     check(not config.get("demoMode"), "Unexpected demo accounts")
@@ -103,7 +152,9 @@ def start():
     for service in ("postgres", "redis", "rustfs", "mailpit", "api", "admin", "dashboard"):
         cid = dc("ps", "-q", service, capture=True)
         print(service, run("docker", "inspect", "--format", "{{.Image}}", cid, capture=True))
-    print("Production containers ready after restart")
+    print("Production containers ready after restart", flush=True)
+    run(sys.executable, str(scripts / "verify-runtime.py"))
+    run(sys.executable, str(scripts / "paired-recovery.py"), "source")
 
 
 if __name__ == "__main__":

@@ -56,7 +56,7 @@ export function Field({ id, label, hint, error, required, className, children }:
         hint && (
           <p
             id={`${id}-hint`}
-            className="text-[11.5px] leading-relaxed text-[var(--color-muted-foreground)]/85"
+            className="text-[11.5px] leading-relaxed text-[var(--color-muted-foreground)]"
           >
             {hint}
           </p>
