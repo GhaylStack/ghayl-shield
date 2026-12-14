@@ -1,0 +1,208 @@
+name: Product CI
+on:
+  push:
+    branches: [main, build/initial-foundation, codex/shield-release]
+  pull_request:
+    branches: [preview, main, build/initial-foundation, codex/shield-release]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: validation-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  source:
+    name: Verify source and test selection
+    # The owner starts a fresh, repository-specific runner for each approved release job.
+    # Forks, unrelated branches and manual hosted rechecks never use the laptop.
+    runs-on: >-
+      ${{ github.repository == 'GhaylStack/ghayl-shield' &&
+          ((github.event_name == 'push' && github.ref == 'refs/heads/codex/shield-release') ||
+           (github.event_name == 'pull_request' && github.base_ref == 'build/initial-foundation' &&
+            github.event.pull_request.head.repo.full_name == github.repository &&
+            github.head_ref == 'codex/shield-release')) &&
+          'ghayl-shield-disposable-source' || 'ubuntu-latest' }}
+    timeout-minutes: 5
+    outputs:
+      ready: ${{ steps.check.outputs.ready }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - id: check
+        run: |
+          if [[ ! -s .ghayl-foundation.json ]]; then
+            if [[ "$GITHUB_EVENT_NAME" == push && "$GITHUB_REF" == refs/heads/build/initial-foundation && ! -e .ci/validate ]]; then
+              echo 'Bootstrap pending. No product tests ran. Push .ci/validate after preparation.' >> "$GITHUB_STEP_SUMMARY"
+              echo 'ready=false' >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+            echo 'Missing detached source marker' >&2
+            exit 1
+          fi
+          python3 scripts/validate-repository.py
+          python3 .github/scripts/check-product.py
+          sh deploy/docker/maintenance/test-check-environment.sh
+          echo 'ready=true' >> "$GITHUB_OUTPUT"
+
+  backend:
+    name: Solution and HTTP tests
+    needs: source
+    if: needs.source.outputs.ready == 'true'
+    # The owner starts a fresh, repository-specific runner for each approved release job.
+    # Forks, unrelated branches and manual hosted rechecks never use the laptop.
+    runs-on: >-
+      ${{ github.repository == 'GhaylStack/ghayl-shield' &&
+          ((github.event_name == 'push' && github.ref == 'refs/heads/codex/shield-release') ||
+           (github.event_name == 'pull_request' && github.base_ref == 'build/initial-foundation' &&
+            github.event.pull_request.head.repo.full_name == github.repository &&
+            github.head_ref == 'codex/shield-release')) &&
+          'ghayl-shield-disposable-backend' || 'ubuntu-latest' }}
+    timeout-minutes: 25
+    env:
+      DOTNET_CLI_TELEMETRY_OPTOUT: '1'
+      DOTNET_NOLOGO: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73
+        with:
+          dotnet-version: '11.0.101'
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
+        with:
+          path: ~/.nuget/packages
+          key: ${{ runner.os }}-net11-${{ hashFiles('**/Directory.Packages.props', '**/*.csproj') }}
+      - name: Build detached solution with warnings as errors
+        run: |
+          solution="src/$(jq -er .project product.json).slnx"
+          dotnet restore "$solution"
+          dotnet build "$solution" --configuration Release --no-restore -warnaserror
+      - name: Architecture and product unit tests
+        run: |
+          for project in Architecture.Tests "$(jq -er .unit_project product.json)"; do
+            dotnet test "src/Tests/$project/$project.csproj" -c Release --no-build \
+              --results-directory "$GITHUB_WORKSPACE/TestResults" --logger "trx;LogFileName=$project.trx"
+          done
+      - name: Prepare integration browser and Docker
+        run: |
+          docker info --format '{{.ServerVersion}}'
+          pwsh src/Tests/Integration.Tests/bin/Release/net11.0/playwright.ps1 install --with-deps chromium
+          bash .github/scripts/pdf-browser.sh
+      - name: Product integration tests against disposable infrastructure
+        run: |
+          dotnet test src/Tests/Integration.Tests/Integration.Tests.csproj -c Release --no-build \
+            --filter "$(jq -er .integration_filter product.json)" --blame-hang-timeout 8min --blame-hang-dump-type none \
+            --results-directory "$GITHUB_WORKSPACE/TestResults" --logger 'trx;LogFileName=Integration.Tests.trx'
+          python3 .github/scripts/check-product.py --results
+      - name: Retain test results
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: backend-${{ github.sha }}
+          path: TestResults/**/*.trx
+          if-no-files-found: warn
+          retention-days: 7
+
+  web:
+    name: Dashboard, admin and documentation
+    needs: source
+    if: needs.source.outputs.ready == 'true'
+    # The owner starts a fresh, repository-specific runner for each approved release job.
+    # Forks, unrelated branches and manual hosted rechecks never use the laptop.
+    runs-on: >-
+      ${{ github.repository == 'GhaylStack/ghayl-shield' &&
+          ((github.event_name == 'push' && github.ref == 'refs/heads/codex/shield-release') ||
+           (github.event_name == 'pull_request' && github.base_ref == 'build/initial-foundation' &&
+            github.event.pull_request.head.repo.full_name == github.repository &&
+            github.head_ref == 'codex/shield-release')) &&
+          'ghayl-shield-disposable-web' || 'ubuntu-latest' }}
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: '26.14.0'
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            clients/dashboard/package-lock.json
+            clients/admin/package-lock.json
+      - name: Rebuild documentation from the root lockfile
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          node scripts/build-docs.mjs
+          python3 scripts/validate-repository.py
+          test -n "$(find site -type f -name '*.html' -print -quit)"
+          git diff --exit-code -- site
+          test -z "$(git ls-files --others --exclude-standard -- site)"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: documentation-${{ github.sha }}
+          path: site/
+          if-no-files-found: error
+          retention-days: 7
+      - name: Build and lint both clients
+        run: |
+          for app in dashboard admin; do
+            npm ci --prefix "clients/$app" --no-audit --no-fund
+            npm run build --prefix "clients/$app"
+            npm run lint --prefix "clients/$app" -- --max-warnings=0
+          done
+      - name: Product browser tests with screenshots
+        working-directory: clients/dashboard
+        env:
+          PLAYWRIGHT_JSON_OUTPUT_NAME: product-report.json
+        run: |
+          npx --no-install playwright install --with-deps chromium
+          node --test ../admin/tests/dashboard-url.test.mjs
+          node ../../scripts/verify-showcase.mjs
+          cat > product-ci.config.ts <<'CONFIG'
+          import { defineConfig } from "@playwright/test";
+          import base from "./playwright.config";
+          export default defineConfig(base, { use: { screenshot: "on" } });
+          CONFIG
+          spec="$(jq -er .e2e_test ../../product.json)"
+          test -s "$spec"
+          npm run test:e2e -- --config=product-ci.config.ts --project=chromium --forbid-only --reporter=github,html,json "$spec"
+          jq -e '.stats.expected > 0 and .stats.unexpected == 0' product-report.json
+      - name: Retain Playwright screenshots and report
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: dashboard-${{ github.sha }}
+          path: |
+            clients/dashboard/playwright-report/
+            clients/dashboard/test-results/
+            clients/dashboard/product-report.json
+          if-no-files-found: warn
+          retention-days: 7
+
+  archive:
+    name: Clean archive and live sign-in
+    needs: source
+    if: >-
+      github.event_name == 'pull_request' && github.base_ref == 'preview' &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      needs.source.outputs.ready == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    env:
+      DOTNET_CLI_TELEMETRY_OPTOUT: '1'
+      DOTNET_NOLOGO: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73
+        with:
+          global-json-file: global.json
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: '26.14.0'
+          package-manager-cache: false
+      - name: Run the Linux launcher and authenticate both clients from a fresh ZIP
+        run: bash .github/scripts/check-archive-runtime.sh

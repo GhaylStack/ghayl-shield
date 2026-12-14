@@ -1,0 +1,7 @@
+{
+  "module": "Shield",
+  "context": "ShieldDbContext",
+  "host": "src/Host/GhaylShield.Api",
+  "project": "src/Host/GhaylShield.Migrations.PostgreSQL",
+  "output": "Shield"
+}

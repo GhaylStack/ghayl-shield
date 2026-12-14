@@ -1,0 +1,91 @@
+name: Prepare foundation
+on:
+  push:
+    branches: [build/initial-foundation]
+    paths:
+      - .github/workflows/prepare.yml
+      - scripts/bootstrap-foundation.py
+      - scripts/integrate-product.py
+      - scripts/prepare-migrations.py
+      - scripts/migration-plan.json
+      - .ci/prepare
+permissions:
+  contents: read
+concurrency:
+  group: prepare-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  prepare:
+    if: github.repository_owner == 'GhaylStack' && github.ref == 'refs/heads/build/initial-foundation'
+    timeout-minutes: 25
+    permissions:
+      contents: write
+    runs-on: ubuntu-latest
+    env:
+      DOTNET_CLI_TELEMETRY_OPTOUT: '1'
+      DOTNET_NOLOGO: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Check project identity
+        id: source
+        run: |
+          test "$(jq -r '.slug' product.json)" = "${GITHUB_REPOSITORY#*/}"
+          test "$(jq -r '.foundation.repository' product.json)" = GhaylStack/ghaylstack
+          test "$(jq -r '.foundation.commit' product.json)" = 8de49efb83121816f5842628946ce6a6096fc94b
+          if [[ ! -f .ghayl-foundation.json ]]; then echo 'fetch=true' >> "$GITHUB_OUTPUT"; fi
+      - name: Read the pinned starter source
+        if: steps.source.outputs.fetch == 'true'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: GhaylStack/ghaylstack
+          ref: 8de49efb83121816f5842628946ce6a6096fc94b
+          path: .bootstrap-source
+          persist-credentials: false
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73
+        with:
+          dotnet-version: '11.0.101'
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: '26.14.0'
+          package-manager-cache: false
+      - name: Generate the detached solution and register product features
+        run: |
+          python3 scripts/bootstrap-foundation.py .bootstrap-source
+          python3 scripts/integrate-product.py
+          python3 scripts/validate-repository.py
+      - name: Generate migration source without updating a database
+        run: |
+          python3 scripts/prepare-migrations.py
+          python3 .github/scripts/check-product.py
+      - name: Lock and render bilingual documentation
+        run: |
+          npm install --ignore-scripts --no-audit --no-fund
+          node scripts/build-docs.mjs
+          test -s package-lock.json
+          test -d site
+      - name: Stage owned source only
+        run: |
+          git add -A -- . ':!.bootstrap-source' ':!.github' ':!**/node_modules/**' ':!**/bin/**' ':!**/obj/**'
+          git add -f -- .ghayl-foundation.json package-lock.json site
+          git ls-files --error-unmatch "src/$(jq -r .project product.json).slnx" .config/dotnet-tools.json
+          if git diff --cached --name-only | grep -E '(^|/)(node_modules|bin|obj|\.bootstrap-source|\.github|\.env)(/|$)'; then
+            echo 'Unexpected file in foundation commit' >&2
+            exit 1
+          fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          if ! git diff --cached --quiet; then
+            git commit -m "Generate detached foundation, product migration and bilingual site"
+          fi
+      - name: Fast-forward the initial development branch only
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          test "$GITHUB_REF" = refs/heads/build/initial-foundation
+          test "$GITHUB_REPOSITORY_OWNER" = GhaylStack
+          gh auth setup-git
+          git push "https://github.com/$GITHUB_REPOSITORY.git" HEAD:refs/heads/build/initial-foundation
+          echo "Prepared commit $(git rev-parse HEAD). Update .ci/validate on this commit to start CI." >> "$GITHUB_STEP_SUMMARY"

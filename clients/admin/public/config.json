@@ -1,0 +1,7 @@
+{
+  "apiBase": "",
+  "defaultTenant": "root",
+  "inactivityIdleMs": 600000,
+  "inactivityWarningMs": 60000,
+  "defaultLanguage": "en-US"
+}

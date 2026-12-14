@@ -1,0 +1,345 @@
+/* Home page only. The handbook and no-script layout retain their own styles. */
+:is(#architecture, #technology) {
+  --gs-teal: #60e5cf;
+  --gs-corner: 28px 10px;
+}
+html.light :is(#architecture, #technology) { --gs-teal: #00695e }
+:is(#architecture, #technology):dir(rtl) { --gs-corner: 10px 28px }
+.gs-trace, .gs-explorer { margin-block-start: clamp(22px, 3vw, 36px) }
+.gs-trace {
+  display: grid;
+  position: relative;
+  isolation: isolate;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(24px, 5vw, 78px);
+  padding: clamp(28px, 4.2vw, 66px);
+  border-radius: var(--gs-corner);
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse at 32% 54%, #0e918936, transparent 48%),
+    linear-gradient(119deg, #082439, #07192c 62%, #0c2236);
+  color: #f3faff;
+  border: 1px solid #284a5a;
+  box-shadow: inset 0 1px #ffffff0c, 0 22px 45px -30px #04172980;
+}
+.gs-trace::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  background: radial-gradient(#7bcfc73b .85px, transparent 1px) 0 0 / 18px 18px;
+  mask-image: linear-gradient(90deg, #0008, #000 28%, transparent 70%);
+}
+.gs-waves {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: -1;
+  fill: none;
+  stroke: #40d7ca2c;
+  stroke-width: 1.2;
+  mask-image: linear-gradient(90deg, #000 40%, transparent 79%, #0008);
+}
+.gs-trace:dir(rtl) :is(.gs-waves, .gs-link svg), .gs-trace:dir(rtl)::before,
+#technology:dir(rtl) :is(.gs-link, .gs-reference) svg { transform: scaleX(-1) }
+.gs-picker {
+  --gs-level: clamp(60px, 6vw, 82px);
+  padding-block: 25px;
+  display: grid;
+  isolation: isolate;
+}
+.gs-picker button {
+  display: grid;
+  grid-template-columns: minmax(124px, auto) minmax(23px, 1fr) 52%;
+  align-items: center;
+  block-size: var(--gs-level);
+  min-width: 0;
+  border-radius: 12px;
+  text-align: start;
+  color: #c1d4df;
+  position: relative;
+}
+.gs-tag {
+  display: flex;
+  white-space: nowrap;
+  gap: clamp(5px, 1vw, 14px);
+  align-items: center;
+  font-weight: 700;
+  font-size: clamp(15px, 1.4vw, 19px);
+}
+.gs-tag bdi {
+  display: grid;
+  place-items: center;
+  inline-size: clamp(30px, 3vw, 38px);
+  aspect-ratio: 1;
+  border: 1px solid #538093;
+  background: #092338;
+  border-radius: 50%;
+  font: 600 12px ui-monospace, monospace;
+}
+.gs-wire {
+  position: relative;
+  height: 1px;
+  background: #4c7689;
+  margin-inline-start: 9px;
+}
+.gs-wire::before, .gs-wire::after {
+  content: "";
+  position: absolute;
+  inset-block-start: -2px;
+  inset-inline-start: 0;
+  border-radius: 50%;
+  background: #8babb7;
+  width: 5px;
+  height: 5px;
+}
+.gs-wire::after { inset-inline-start: auto; inset-inline-end: 0 }
+.gs-board {
+  width: 100%;
+  position: absolute;
+  inset-inline-end: 0;
+  align-self: center;
+  max-width: 52%;
+  pointer-events: none;
+  overflow: visible;
+  stroke: #558796;
+  stroke-width: 1.25;
+}
+.gs-edge { fill: #092136 }
+.gs-face { fill: #12384c }
+.gs-rails { opacity: .7; stroke-width: 1 }
+.gs-chip { fill: #0b2c40 }
+.gs-glyph, .gs-led { stroke: #a6c9d4; stroke-linecap: round; stroke-width: 2.7 }
+.gs-pulse { opacity: 0; stroke: #b8fff0; stroke-width: 3; stroke-dasharray: 24 300 }
+.gs-picker button:is([aria-pressed=true],:hover,:focus-visible) { color: #79f4df; z-index: 1 }
+.gs-picker button:is(:hover,:focus-visible) .gs-face { fill: #145465 }
+.gs-picker button[aria-pressed=true] .gs-tag bdi { background: #79f4df; color: #043333; border-color: #79f4df }
+.gs-picker button[aria-pressed=true] .gs-board { stroke: #56e7d0; filter: drop-shadow(0 9px 12px #0ca39854) }
+.gs-picker button[aria-pressed=true] .gs-face { fill: #116762 }
+.gs-picker button[aria-pressed=true] .gs-edge { fill: #085154 }
+.gs-picker button[aria-pressed=true] .gs-chip { fill: #7bf4d9 }
+.gs-picker button[aria-pressed=true] .gs-glyph { stroke: #083641 }
+.gs-picker button[aria-pressed=true] .gs-led { stroke: #aeffed }
+.gs-picker button[aria-pressed=true] .gs-wire,
+.gs-picker button[aria-pressed=true] .gs-wire::before,
+.gs-picker button[aria-pressed=true] .gs-wire::after { background: #6cfbe1; box-shadow: 0 0 10px #40d7caad }
+.gs-progress, .gs-heading {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+}
+.gs-progress {
+  color: #79f4df;
+  font-size: 15px;
+  font-weight: 700;
+}
+.gs-progress bdi, .gs-heading span { font: 600 13px ui-monospace, monospace }
+#gs-explain { min-width: 0 }
+.gs-detail h3 {
+  font-size: clamp(26px, 2.6vw, 38px);
+  text-wrap: balance;
+  color: #f4faff;
+  margin-block: 13px 8px;
+}
+.gs-detail p { color: #c7d8e4; font-size: clamp(16px, 1.4vw, 19px); line-height: 1.6 }
+.gs-code {
+  display: grid;
+  gap: 7px;
+  margin-block-start: 20px;
+  padding: 14px 17px;
+  background: #031222a8;
+  border: 1px solid #28516a;
+  border-radius: 12px;
+  color: #c8deed;
+  text-align: left;
+}
+.gs-code code { font: 500 clamp(12px, 1.05vw, 14px)/1.5 ui-monospace, monospace; overflow-wrap: anywhere; white-space: normal }
+.gs-code code:first-child { color: #7cf0d9 }
+.gs-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-weight: 700;
+  color: var(--gs-teal);
+  min-height: 44px;
+  margin-block-start: 8px;
+}
+.gs-link:hover { color: var(--gs-teal); text-decoration: underline; text-underline-offset: 5px }
+.gs-trace .gs-link { color: #79f4df }
+.gs-trace :is(button,a):focus-visible { outline: 3px solid #9dffe5; outline-offset: 3px }
+.gs-explorer {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0,1fr));
+  gap: 20px;
+}
+.gs-tile {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding: clamp(20px, 2.6vw, 34px);
+  border: 1px solid var(--line);
+  background: var(--panel);
+  border-radius: var(--gs-corner);
+}
+.gs-heading h3 { margin: 0; font-size: clamp(21px, 1.9vw, 27px) }
+.gs-heading span { color: var(--gs-teal) }
+.gs-tools {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(6px, 1vw, 14px);
+}
+.gs-tools button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 15px 4px 12px;
+  border: 1px solid var(--line);
+  min-width: 0;
+  background: var(--paper);
+  color: var(--ink);
+  border-radius: 14px;
+  position: relative;
+}
+.gs-tools button bdi { font-weight: 700; font-size: clamp(15px, 1.3vw, 18px); line-height: 1.35 }
+.gs-tools button bdi + bdi { font: 500 12px/1.6 ui-monospace, monospace; color: var(--sub) }
+.gs-emblem {
+  width: 50px;
+  height: 50px;
+  display: grid;
+  place-items: center;
+  margin-block-end: 11px;
+  border-radius: 15px;
+  background: #fff;
+  border: 1px solid #08243618;
+  color: #0d5b65;
+  font: 700 17px ui-monospace, monospace;
+  box-shadow: 0 5px 10px #0000000b;
+}
+.gs-emblem { position: relative; margin-block: 3px 15px }
+.gs-emblem img { width: 36px; height: 36px; object-fit: contain }
+.gs-symbol { display: grid; place-items: center }
+.gs-loop {
+  position: absolute;
+  inset: -14%;
+  width: 128%;
+  height: 128%;
+  color: var(--gs-teal);
+  pointer-events: none;
+  opacity: .38;
+}
+.gs-intro { display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap }
+.gs-intro p { font-size: 19px }
+.gs-motion {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 8px 16px;
+  min-height: 44px;
+  color: var(--gs-teal);
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 24px;
+  font-size: 16px;
+  font-weight: 700;
+}
+.gs-motion:hover { color: var(--gs-teal); border-color: currentColor }
+.gs-motion:focus-visible { outline-color: var(--gs-teal) }
+.gs-tools button:is(:hover, [aria-pressed=true]) {
+  background: color-mix(in srgb, var(--gs-teal) 8%, var(--panel));
+  border-color: var(--gs-teal);
+}
+.gs-tools button[aria-pressed=true]::after {
+  content: "";
+  position: absolute;
+  inset-inline: 32%;
+  bottom: -1px;
+  height: 4px;
+  background: var(--gs-teal);
+  border-radius: 3px 3px 0 0;
+}
+.gs-info, .gs-tool-text { flex: 1; display: flex; flex-direction: column; align-items: start }
+.gs-tool-text p { min-height: 3.1em; margin-block-end: auto }
+.gs-tools button:focus-visible, .gs-tile a:focus-visible { outline: 3px solid var(--gs-teal); outline-offset: 2px }
+#technology a.gs-reference { direction: inherit; display: inline-flex; align-items: center; gap: 10px }
+@media (max-width: 950px) {
+  .gs-trace { gap: 24px; padding: 28px; grid-template-columns: 1fr minmax(0,1fr) }
+  .gs-picker button { grid-template-columns: auto minmax(15px,1fr) 50% }
+  .gs-board { max-width: 50% }
+}
+@media (max-width: 790px) {
+  .gs-trace { grid-template-columns: minmax(0,1fr); gap: 0; padding: clamp(18px, 5vw, 38px) }
+  .gs-picker { --gs-level: clamp(49px, 10.5vw, 70px); width: min(470px,100%); margin-inline: auto; padding-block: 10px 23px }
+  #gs-explain { border-block-start: 1px solid #345268; padding-block-start: 20px }
+  .gs-explorer { grid-template-columns: minmax(0,1fr); gap: 14px }
+  .gs-tile { padding: clamp(16px, 4vw, 28px); gap: 14px }
+  .gs-tools button bdi { font-size: clamp(14px, 3.5vw, 18px) }
+  .gs-wire { margin-inline-start: 6px }
+}
+@media (max-width: 410px) {
+  .gs-tools button bdi { font-size: 13px; letter-spacing: -.02em; overflow-wrap: anywhere }
+  .gs-tools button bdi + bdi { font-size: 11px }
+  .gs-picker button { grid-template-columns: auto minmax(14px,1fr) 46% }
+  .gs-board { max-width: 46% }
+  .gs-tag { font-size: 14px }
+  .gs-heading h3 { font-size: 19px }
+  .gs-tile { padding-inline: 13px }
+  .gs-code { padding: 12px }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .gs-detail, .gs-tool-text { animation: gs-arrive .27s ease-out both }
+  .gs-ready .gs-picker button[aria-pressed=true] .gs-pulse { animation: gs-transport 1.45s ease-in-out 2 }
+  .gs-ready .gs-picker button[aria-pressed=true] .gs-wire::after { animation: gs-pass 1.45s ease-in-out 2 }
+  .gs-board, .gs-emblem { transition: transform .25s ease-out }
+  .gs-picker button[aria-pressed=true] .gs-board, .gs-tools button:hover .gs-emblem { transform: translateY(-4px) }
+  .gs-tile:nth-child(even) { --gs-phase: -1.2s }
+  .gs-tools button:nth-child(2) { --gs-phase: -2s; --gs-cycle: 4.8s }
+  .gs-tools button:nth-child(3) { --gs-phase: -.6s; --gs-cycle: 3.7s }
+  [data-motion-icon="orbit"] { --gs-icon: gs-orbit; --gs-cycle: 18s; --gs-curve: linear }
+  [data-motion-icon="type"] { --gs-icon: gs-type }
+  [data-motion-icon="spark"] { --gs-icon: gs-spark }
+  [data-motion-icon="runtime"] { --gs-icon: gs-runtime }
+  [data-motion-icon="request"] { --gs-icon: gs-request }
+  [data-motion-icon="query"] { --gs-icon: gs-query }
+  [data-motion-icon="elephant"] { --gs-icon: gs-elephant }
+  [data-motion-icon="cache"] { --gs-icon: gs-cache }
+  [data-motion-icon="store"] { --gs-icon: gs-store }
+  [data-motion-icon="node"] { --gs-icon: gs-node }
+  [data-motion-icon="ascend"] { --gs-icon: gs-ascend }
+  [data-motion-icon="breeze"] { --gs-icon: gs-breeze }
+  .gs-symbol { animation: var(--gs-icon) var(--gs-cycle, 4.2s) var(--gs-curve, ease-in-out) var(--gs-phase, 0s) infinite }
+  .gs-loop { animation: gs-breathe 4s ease-in-out var(--gs-phase, 0s) infinite }
+  .gs-tools button[aria-pressed=true] .gs-loop path { stroke-dasharray: .25 .75; animation: gs-circuit 3s linear infinite }
+  .gs-tools button:is(:hover,:focus-visible) .gs-loop path { stroke-dasharray: 1; animation: gs-draw .55s ease-out both }
+  .gs-tile:not(.gs-in-view) :is(.gs-symbol,.gs-loop,.gs-loop path) { animation-play-state: paused !important }
+}
+html[data-motion=off] :is(.gs-trace, .gs-explorer) *,
+html[data-motion=off] .gs-wire::after { animation-play-state: paused !important; transition: none !important }
+html[data-motion=off] :is(.gs-detail,.gs-tool-text,.gs-pulse,.gs-wire::after) { animation: none !important }
+html[data-motion=off] .gs-tools button:hover .gs-emblem { transform: none }
+@media (prefers-reduced-motion: reduce) {
+  .gs-motion, .gs-loop { display: none }
+  :is(.gs-trace,.gs-explorer) * { transition: none !important }
+}
+@keyframes gs-arrive { from { opacity: .4; transform: translateY(5px) } }
+@keyframes gs-transport { 0% { stroke-dashoffset: 28 } 15%,80% { opacity: 1 } 100% { stroke-dashoffset: -270 } }
+@keyframes gs-pass { 0% { inset-inline-end: 96% } 42%,100% { inset-inline-end: 0 } }
+/* Shared movement with the GhaylStack home page. */
+@keyframes gs-draw { from { stroke-dashoffset: 1 } to { stroke-dashoffset: 0 } }
+@keyframes gs-circuit { to { stroke-dashoffset: -1 } }
+@keyframes gs-breathe { 0%,100% { opacity: .23; transform: scale(.95) } 50% { opacity: .88; transform: scale(1.025) } }
+@keyframes gs-runtime { 33% { transform: scale(1.055) } 67% { transform: translateY(-2px) } }
+@keyframes gs-request { 33% { transform: translateX(3px) } 67% { transform: translateX(-3px) } }
+@keyframes gs-query { 33% { transform: translateY(-3px) } 67% { transform: translateY(1px) scale(.97) } }
+@keyframes gs-ascend { 33% { transform: translateY(-2px) } 67% { transform: translateY(-5px) scale(1.04) } }
+@keyframes gs-elephant { 33% { transform: rotate(4deg) translateY(1px) } 67% { transform: rotate(-3deg) translateY(-2px) } }
+@keyframes gs-cache { 33% { transform: rotate(-5deg) scale(.96) } 67% { transform: rotate(5deg) scale(1.04) } }
+@keyframes gs-store { 33% { transform: translate(2px,-3px) } 67% { transform: translate(-2px,1px) } }
+@keyframes gs-orbit { 100% { transform: rotate(360deg) } }
+@keyframes gs-type { 33% { transform: translateY(1px) scale(.97) } 67% { transform: translateY(-1px) } }
+@keyframes gs-spark { 33% { transform: translate(-2px,3px) rotate(-3deg) } 67% { transform: translate(2px,-4px) rotate(2deg) } }
+@keyframes gs-breeze { 33% { transform: translate(-3px,1px) rotate(-2deg) } 67% { transform: translate(3px,-2px) rotate(2deg) } }
+@keyframes gs-node { 33% { transform: rotate(3deg) } 67% { transform: translateY(-3px) rotate(-3deg) } }

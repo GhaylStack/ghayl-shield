@@ -1,0 +1,27 @@
+using GhaylShield.Framework.Core.Exceptions;
+using GhaylShield.Modules.Catalog.Contracts.Dtos;
+using GhaylShield.Modules.Catalog.Contracts.v1.Categories;
+using GhaylShield.Modules.Catalog.Data;
+using GhaylShield.Modules.Catalog.Localization;
+using Mediator;
+using Microsoft.EntityFrameworkCore;
+
+namespace GhaylShield.Modules.Catalog.Features.v1.Categories.GetCategoryById;
+
+public sealed class GetCategoryByIdQueryHandler(CatalogDbContext dbContext)
+    : IQueryHandler<GetCategoryByIdQuery, CategoryDto>
+{
+    public async ValueTask<CategoryDto> Handle(GetCategoryByIdQuery query, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(query);
+
+        var c = await dbContext.Categories
+            .AsNoTracking()
+            .FirstOrDefaultAsync(c => c.Id == query.CategoryId, cancellationToken)
+            .ConfigureAwait(false)
+            ?? throw new NotFoundException($"Category {query.CategoryId} not found.")
+                .Localized<CatalogResources>("Catalog.CategoryNotFound", query.CategoryId);
+
+        return new CategoryDto(c.Id, c.Name, c.Slug, c.Description, c.ParentCategoryId, c.CreatedAtUtc, c.UpdatedAtUtc, c.DeletedOnUtc, c.DeletedBy);
+    }
+}
