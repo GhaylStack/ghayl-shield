@@ -1,4 +1,20 @@
-# Verification · سجل التحقق · 2026-12-13
+# Verification · سجل التحقق · 2026-12-13–14
+
+## Operator-controlled evidence
+
+Runtime source 6ae954b. Dashboard 83d1180 with the bilingual digest label correction in 2b03d11. Test-only analyzer correction 9bae555. The first dependency build started before Assurance.cs existed and omitted the new file from its compile list. A fresh targeted build included it. Two local test helpers now use static declarations to satisfy S9415. No rules or warning levels changed.
+
+Windows, 2026-12-14. Built affected projects sequentially using Release, --no-restore, -m:2 and -warnaserror. Published both local review hosts framework-dependent using --no-build. Both hosts, module and contracts carried 1.1.0+6ae954bfb700671cb735076df28c814882b6bc7e. Published assembly hashes matched the build outputs. Published settings matched the checked-in settings. No database migration was required.
+
+- Architecture.Tests passed 64/64, TRX 35244b0e-db5b-44e9-8b72-591dca4a69b1. No .NET tests were skipped in the three selected suites.
+- Shield.Tests 18/18, TRX 480d9860-3980-4dbc-a5c6-0b8c8e6bcd36. Unit checks rejected unauthorized, expired, replayed, malformed, oversized and mismatched evidence, duplicate fields, ambiguous provider metadata, expired vendor clearance and self-review.
+- Integration.Tests with `--filter FullyQualifiedName~ProductBoundaryTests` passed 9/9 against disposable PostgreSQL and RustFS, TRX 068fa71f-d8aa-4123-8955-302f5fc4c723. AuthorizedImportVendorAndLicensedMapStayScopedAndAudited confirmed explicit license attestation, mapping deduplication, vendor review routing, source authorization, report digest after reload, event retention after revocation and mapping removal, report omission from CSV, cross-unit denial and live reviewer-grant withdrawal.
+- Dashboard `npm run build` passed. Focused ESLint passed after localizing the digest label. Chromium `tests/shield --workers=1` on the built Vite preview at port 19350 passed 23/23 with mocked HTTP. Four new cases exercised Arabic and English owner and reviewer views at 375 px, file validation, encoded payload and license confirmation. The PostgreSQL checks used real requests separately.
+- `node scripts/build-docs.mjs`, `python scripts/validate-repository.py` and `python .github/scripts/check-product.py` passed. Both catalogs indexed nine articles and both root pages included the new file-import section in search.
+
+نجحت اختبارات ربط المتطلبات وتقييم المورّد واستيراد نتائج الفحص، بما فيها منع الوصول من وحدة أخرى وسحب صلاحية المراجع. اقتصر الاتصال على بيئة الاختبار المحلية.
+
+The [English guide](en/product.md) and [Arabic guide](ar/product.md) describe license references, vendor review and a file connector for check results. The checks use only synthetic identifiers. No commercial standard, vendor account or external delivery was used. License verification and source authenticity remain the operator’s responsibility. A SHA-256 comparison verifies byte identity against a retained export. The import does not contact a provider or authenticate a third-party signature.
 
 [Draft #2](https://github.com/GhaylStack/ghayl-shield/pull/2) · [Procedure](en/testing.md) · [خطوات التحقق](ar/testing.md) · [Open gates](../RELEASE-CHECKLIST.md)
 

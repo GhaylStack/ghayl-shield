@@ -2,7 +2,7 @@
 
 [Agreed scope](https://github.com/GhaylStack/ghayl-shield/blob/1b7ef888932f8f8c742c4d3934ab035104e93c87/FEATURE-MATRIX.md) · [Test record](TEST-EVIDENCE.md) · [Release review](../RELEASE-CHECKLIST.md)
 
-Proved applies to each functional criterion on the local Windows stack. The browser checks cover selected journeys in both languages. They do not repeat every negative HTTP case in every layout. Status values are proved, implemented needing acceptance, needs implementation and externally blocked. S11 is deferred. Hosted CI and release approval remain separate gates.
+Proved applies to each functional criterion on the local Windows stack. The browser checks cover selected journeys in both languages. They do not repeat every negative HTTP case in every layout. Status values are proved, implemented needing acceptance, needs implementation and externally blocked. The original matrix deferred S11. The local extension below covers operator-managed imports. Hosted CI and release approval remain separate gates.
 
 | ID | Priority | Criterion | Status | Remaining work | Owner | Tested SHA | Evidence path | Blocker |
 |---|---|---|---|---|---|---|---|---|
@@ -16,3 +16,4 @@ Proved applies to each functional criterion on the local Windows stack. The brow
 | S08 | P1 | Create one linked corrective action with owner, deadline, progress, assigned queue and independent confirmation. | proved | — | agent_shield | 4a4c001 | [docs/TEST-EVIDENCE.md](TEST-EVIDENCE.md#results) · ReturnAndPlanKeepSeparateDeadlinesThroughBothCompletionOrders | — |
 | S09 | P1 | Keep acceptance separate from evidence, require a fresh renewal decision and surface expiry once. | proved | — | agent_shield | 4a4c001, 542ef27 | [docs/TEST-EVIDENCE.md](TEST-EVIDENCE.md#results) · Expiry and renewed approval | — |
 | S10 | P1 | Audit scoped, filtered CSV across pages. Preserve Arabic, quotes and deadlines. Omit evidence references and neutralize formulas. | proved | — | agent_shield | 4a4c001 | [docs/TEST-EVIDENCE.md](TEST-EVIDENCE.md#results) · CSV, audit and download revocation | — |
+| S11 | P2 | Require license and source references, independent vendor review and authorized check imports with unit binding, original digest and durable activity. | proved | Confirm organization-specific rights and provider data before use | agent_shield | 6ae954b, 9bae555, 2b03d11 | [docs/TEST-EVIDENCE.md](TEST-EVIDENCE.md#operator-controlled-evidence) | External polling and provider signature verification excluded |
