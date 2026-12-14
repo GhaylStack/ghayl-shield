@@ -44,7 +44,7 @@ export async function loadRuntimeConfig(): Promise<void> {
   cached = {
     apiBase: (cfg.apiBase ?? "").replace(/\/$/, ""),
     defaultTenant: cfg.defaultTenant ?? "root",
-    demoMode: cfg.demoMode ?? false,
+    demoMode: cfg.demoMode === true,
     inactivityIdleMs: positiveOr(cfg.inactivityIdleMs, DEFAULT_INACTIVITY_IDLE_MS),
     inactivityWarningMs: positiveOr(cfg.inactivityWarningMs, DEFAULT_INACTIVITY_WARNING_MS),
     defaultLanguage: cfg.defaultLanguage ?? "en-US",

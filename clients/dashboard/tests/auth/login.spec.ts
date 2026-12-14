@@ -106,6 +106,20 @@ test.describe("login — manual sign in", () => {
 });
 
 test.describe("login — demo account picker", () => {
+  test("the published static configuration leaves demo sign-in off", async ({ page }) => {
+    await page.route("**/config.json", (route) => route.fulfill({ path: "public/config.json" }));
+    await page.goto("/login");
+    await expect(page.getByLabel("Email")).toBeVisible();
+    await expect(page.getByRole("button", { name: /sign in with a demo account/i })).toHaveCount(0);
+  });
+
+  test("a string flag cannot enable demo sign-in", async ({ page }) => {
+    await page.route("**/config.json", (route) => route.fulfill({ json: { demoMode: "false" } }));
+    await page.goto("/login");
+    await expect(page.getByLabel("Email")).toBeVisible();
+    await expect(page.getByRole("button", { name: /sign in with a demo account/i })).toHaveCount(0);
+  });
+
   test("the demo button is hidden when demoMode is off", async ({ page }) => {
     await setConfig(page, false);
     await page.goto("/login");

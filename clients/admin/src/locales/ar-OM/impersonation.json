@@ -55,6 +55,7 @@
   "dialog.configure.reason": "السبب",
   "dialog.configure.reasonPlaceholder": "مثال: تذكرة عميل #4821 — التحقق من اختلاف في السجل",
   "dialog.configure.reasonHelp": "يُسجّل في سجل التدقيق الأمني — كن محدداً بما يكفي لإعادة بناء الحالة لاحقاً.",
+  "dialog.configure.dashboardUnavailable": "اضبط عنوانًا صالحًا للوحة التحكم في إعدادات الإدارة قبل بدء جلسة الدعم.",
   "dialog.configure.warningStrong": "كل ما تفعله يُنسب إلى حسابك.",
   "dialog.configure.warningRest": " يحمل رمز الجلسة مطالبات الفاعل؛ سيُظهر سجل التدقيق المستخدم المُنتحَل وأنت كفاعل. أنهِ الجلسة من علامة تبويب لوحة التحكم عند الانتهاء.",
   "dialog.configure.chooseAnother": "اختر مستخدماً آخر",

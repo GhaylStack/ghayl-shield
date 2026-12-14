@@ -274,7 +274,8 @@ function ConfigureStep({
   const trimmedReason = reason.trim();
   const reasonValid = trimmedReason.length >= 4;
 
-  const mutation = useMutation<ImpersonationResponse, Error, void>({
+  const dashboardUrl = env.dashboardUrl;
+  const mutation = useMutation<ImpersonationResponse, Error, string>({
     mutationFn: () =>
       startImpersonation({
         targetUserId: user.id,
@@ -282,8 +283,8 @@ function ConfigureStep({
         reason: trimmedReason,
         durationMinutes: minutes,
       }),
-    onSuccess: (response) => {
-      handoffToDashboard(response, tenantId);
+    onSuccess: (response, destination) => {
+      handoffToDashboard(response, tenantId, destination);
       toast.success(t("dialog.toast.started", { minutes }), {
         description: t("dialog.toast.startedDesc", { name: labelFor(user, t) }),
       });
@@ -377,6 +378,11 @@ function ConfigureStep({
             {t("dialog.configure.warningRest")}
           </div>
         </div>
+        {!dashboardUrl && (
+          <p role="alert" className="text-sm text-[var(--color-foreground)]">
+            {t("dialog.configure.dashboardUnavailable")}
+          </p>
+        )}
       </DialogBody>
 
       <DialogFooter>
@@ -387,8 +393,10 @@ function ConfigureStep({
         )}
         <Button
           variant="signal"
-          disabled={!reasonValid || mutation.isPending}
-          onClick={() => mutation.mutate()}
+          disabled={!dashboardUrl || !reasonValid || mutation.isPending}
+          onClick={() => {
+            if (dashboardUrl) mutation.mutate(dashboardUrl);
+          }}
         >
           {mutation.isPending ? (
             t("dialog.configure.issuing")
@@ -461,13 +469,13 @@ function SelectedUserCard({
  * through to the dashboard's own detected locale, so the shell would be in the
  * operator's language while API errors came back in another.
  */
-function handoffToDashboard(response: ImpersonationResponse, tenantId: string) {
+function handoffToDashboard(response: ImpersonationResponse, tenantId: string, destination: string) {
   const params = new URLSearchParams();
   params.set("token", response.accessToken);
   params.set("tenant", tenantId);
   params.set("expiresAt", response.accessTokenExpiresAt);
   params.set("locale", i18n.resolvedLanguage ?? "en-US");
-  const url = `${env.dashboardUrl}/#impersonate?${params.toString()}`;
+  const url = `${destination}/#impersonate?${params.toString()}`;
   // noopener+noreferrer so the opened tab can't navigate this one and the
   // referrer header is suppressed entirely (defense in depth — the hash
   // wouldn't be in the referrer anyway, but the rest of this URL would be).

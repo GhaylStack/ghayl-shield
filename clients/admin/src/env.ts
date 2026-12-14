@@ -1,3 +1,4 @@
+import { dashboardDestination } from "@/lib/dashboard-url";
 import { configureRegional, type RegionalSettings } from "@/lib/regional";
 // Runtime config — fetched once at boot from /config.json (served by the
 // frontend's own nginx in production, by Vite from public/config.json in
@@ -6,7 +7,7 @@ import { configureRegional, type RegionalSettings } from "@/lib/regional";
 type RuntimeConfig = {
   apiBase: string;
   defaultTenant: string;
-  dashboardUrl: string;
+  dashboardUrl: string | null;
   /** Idle time (ms) before the inactivity warning appears. Admin = sensitive operator console. */
   inactivityIdleMs: number;
   /** Warning-countdown length (ms) before auto sign-out. */
@@ -39,9 +40,12 @@ export async function loadRuntimeConfig(): Promise<void> {
   cached = {
     apiBase: (cfg.apiBase ?? "").replace(/\/$/, ""),
     defaultTenant: cfg.defaultTenant ?? "root",
-    // Dashboard origin used by the impersonation handoff. Dev default
-    // mirrors clients/dashboard/package.json's vite port.
-    dashboardUrl: (cfg.dashboardUrl ?? "http://localhost:5174").replace(/\/$/, ""),
+    // Only Vite development has an implicit local dashboard. Production
+    // deployments must supply this address before a support session can start.
+    dashboardUrl: dashboardDestination(
+      import.meta.env.DEV && cfg.dashboardUrl === undefined ? "http://localhost:5174" : cfg.dashboardUrl,
+      import.meta.env.DEV || window.location.protocol === "http:",
+    ),
     inactivityIdleMs: positiveOr(cfg.inactivityIdleMs, DEFAULT_INACTIVITY_IDLE_MS),
     inactivityWarningMs: positiveOr(cfg.inactivityWarningMs, DEFAULT_INACTIVITY_WARNING_MS),
     defaultLanguage: cfg.defaultLanguage ?? "en-US",
@@ -62,7 +66,7 @@ export const env = {
   get brandingAssetOrigins(): readonly string[] { return get().brandingAssetOrigins; },
   get apiBase(): string { return get().apiBase; },
   get defaultTenant(): string { return get().defaultTenant; },
-  get dashboardUrl(): string { return get().dashboardUrl; },
+  get dashboardUrl(): string | null { return get().dashboardUrl; },
   get inactivityIdleMs(): number { return get().inactivityIdleMs; },
   get inactivityWarningMs(): number { return get().inactivityWarningMs; },
   get defaultLanguage(): string { return get().defaultLanguage; },

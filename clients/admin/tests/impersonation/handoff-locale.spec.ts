@@ -87,7 +87,34 @@ function handoffParams(url: string): URLSearchParams {
   return new URLSearchParams(url.slice(at + marker.length));
 }
 
+for (const ar of [false, true]) {
+  const locale = ar ? "ar-OM" : "en-US";
+  test("an unusable dashboard prevents issuing a grant in " + locale, async ({ page }) => {
+    await mockJsonResponse(page, "**/config.json", { dashboardUrl: ar ? "/invalid" : null });
+    let issued = false;
+    page.on("request", (request) => {
+      if (request.url().endsWith("/api/v1/identity/impersonation/start")) issued = true;
+    });
+    await page.goto("/impersonation?culture=" + locale);
+    const main = page.getByRole("main");
+    await main.getByRole("button", { name: ar ? "إعادة فتح" : "Re-open" }).first().click();
+    const dialog = page.getByRole("dialog");
+    await dialog.getByLabel(ar ? "السبب" : "Reason").fill("Customer ticket 4821");
+    await expect(dialog.getByRole("alert")).toContainText(
+      ar ? "اضبط عنوانًا صالحًا للوحة التحكم" : "Set a valid dashboard URL",
+    );
+    const name = ar ? "بدء انتحال شخصية لمدة 15 دقيقة" : "Start 15-min impersonation";
+    await expect(dialog.getByRole("button", { name })).toBeDisabled();
+    expect(issued).toBe(false);
+    expect(await page.evaluate(() => window.__openedUrls)).toEqual([]);
+  });
+}
+
 test.describe("impersonation handoff carries the operator locale", () => {
+  test.beforeEach(async ({ page }) => {
+    await mockJsonResponse(page, "**/config.json", { dashboardUrl: "https://portal.example.test/app/" });
+  });
+
   test("sends the operator's selected language, not the deployment default", async ({ page }) => {
     // `?culture=` is first in the detection order (lookupQuerystring: "culture"), so this
     // boots the app in Arabic without touching localStorage.
@@ -101,6 +128,7 @@ test.describe("impersonation handoff carries the operator locale", () => {
 
     await expect.poll(() => page.evaluate(() => window.__openedUrls?.length ?? 0)).toBe(1);
     const opened = (await page.evaluate(() => window.__openedUrls![0]))!;
+    expect(opened.startsWith("https://portal.example.test/app/#impersonate?")).toBe(true);
     const params = handoffParams(opened);
 
     expect(params.get("locale")).toBe("ar-OM");
