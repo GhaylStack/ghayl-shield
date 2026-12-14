@@ -1,0 +1,109 @@
+/* Only the enhanced instructions are hidden in print. The original launchers stay available offline. */
+#start .launch-wizard, #start .launch-folder { display:none }
+@media screen {
+  #start[data-launch] { align-items:center; --launch-wash:color-mix(in srgb,var(--accent) 7%,var(--panel)) }
+  #start[data-launch] .launch-fallback, #start[data-launch] .launch-overview { display:none }
+  #start[data-launch] svg {
+    width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;
+    stroke-linecap:round;stroke-linejoin:round
+  }
+  #start[data-launch] .launch-folder {
+    display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:4px 10px;
+    margin-top:22px;color:var(--sub);font-size:16px
+  }
+  #start .launch-folder svg { color:var(--accent) }
+  #start .launch-folder code {
+    grid-column:2;color:var(--ink);font:600 15px/1.6 ui-monospace,Consolas,monospace;
+    overflow-wrap:anywhere;text-align:left;justify-self:start
+  }
+  #start[data-launch] .guide-links { align-items:center;gap:12px 18px }
+  #start[data-launch] .guide-links a { padding-block:10px }
+  #start[data-launch] .launch-download {
+    background:var(--accent);color:var(--panel);padding:12px 18px;border-radius:10px;
+    text-decoration:none;min-height:48px
+  }
+  #start[data-launch] .launch-wizard {
+    display:block;min-width:0;padding:clamp(16px,2.3vw,32px);
+    border-radius:22px;border:1px solid var(--line);
+    background:linear-gradient(155deg,var(--launch-wash),var(--panel) 65%);
+    box-shadow:0 18px 36px -30px #07213663
+  }
+  #start .launch-platforms {
+    display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;min-width:0;
+    margin:0;padding:4px;border:1px solid var(--line);background:var(--paper);border-radius:14px
+  }
+  #start .launch-platforms legend {
+    position:absolute;inline-size:1px;block-size:1px;overflow:hidden;clip-path:inset(50%)
+  }
+  #start .launch-platforms label { position:relative;cursor:pointer;min-width:0 }
+  #start .launch-platforms input { position:absolute;inset:0;opacity:0;margin:0;width:100%;height:100%;cursor:pointer }
+  #start .launch-platforms span, #start .launch-wizard button {
+    display:flex;align-items:center;justify-content:center;gap:8px;
+    font-size:16px;line-height:1.4;font-weight:700;min-height:44px;border-radius:10px
+  }
+  #start .launch-platforms span { color:var(--sub);border:1px solid transparent }
+  #start .launch-platforms input:checked + span {
+    color:var(--accent);background:var(--panel);border-color:var(--accent);box-shadow:0 2px 8px #071c3011
+  }
+  #start .launch-platforms input:focus-visible + span { outline:3px solid var(--tone);outline-offset:2px }
+  #start .launch-platforms input:hover + span, #start .launch-step:hover { background:var(--launch-wash);color:var(--accent) }
+  #start .launch-steps { display:grid;grid-template-columns:repeat(3,1fr);margin-block:18px 22px;gap:5px }
+  #start .launch-wizard .launch-step {
+    color:var(--sub);border-bottom:3px solid var(--line);border-radius:0;padding-block-end:6px;
+    scroll-margin-block:110px 20px
+  }
+  #start .launch-step span {
+    display:grid;place-items:center;border:1px solid currentColor;border-radius:50%;width:24px;height:24px;
+    font-size:14px;font-variant-numeric:tabular-nums
+  }
+  #start .launch-wizard .launch-step[aria-current] { color:var(--accent);border-bottom-color:currentColor }
+  #start .launch-step[aria-current] span { background:var(--accent);color:var(--panel);border-color:var(--accent) }
+  #start .launch-wizard h3 { font-size:clamp(23px,2vw,27px);text-wrap:balance;line-height:1.4 }
+  #start .launch-wizard h3:dir(rtl) { letter-spacing:normal }
+  #start .launch-wizard p { line-height:1.6;font-size:17px }
+  #start .launch-wizard .launch-hint { font-size:16px }
+  #start .launch-terminal { margin-block:16px;background:#071c30;border-radius:13px;color:#f1f9ff }
+  #start .launch-bar {
+    display:flex;gap:12px;align-items:center;justify-content:space-between;padding:6px 12px 6px 16px;
+    font-size:15px;font-weight:700;background:#102a42;border-radius:13px 13px 0 0;color:var(--bright)
+  }
+  #start .launch-wizard .launch-copy { color:#f1f9ff;padding-inline:10px;min-width:44px }
+  #start .launch-wizard .launch-copy:hover { background:#234664 }
+  #start .launch-copy:focus-visible { outline-color:#bdeaff;outline-offset:0 }
+  #start .launch-copy svg { width:17px;height:17px }
+  #start .launch-terminal pre {
+    margin:0;white-space:pre-wrap;overflow-wrap:anywhere;direction:ltr;text-align:left;
+    padding:17px 18px 19px;font:500 15px/1.65 ui-monospace,Consolas,monospace
+  }
+  #start .launch-terminal code { font:inherit;user-select:all }
+  #start .launch-controls { display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:20px }
+  #start .launch-wizard .launch-back { padding-inline:12px;color:var(--sub);border:1px solid var(--line) }
+  #start .launch-back:disabled { opacity:.55;cursor:default }
+  #start .launch-wizard .launch-next { color:var(--panel);background:var(--accent);padding:10px 16px }
+  #start .launch-next:dir(rtl) svg { transform:scaleX(-1) }
+  #start[data-launch] :is(.launch-next,.launch-download):hover { box-shadow:0 0 0 3px var(--panel),0 0 0 5px var(--accent) }
+  #start .launch-back:enabled:hover { border-color:var(--accent);color:var(--accent) }
+}
+@media screen and (max-width: 960px) {
+  #start[data-launch] { grid-template-columns:minmax(0,1fr) }
+}
+@media screen and (max-width: 560px) {
+  #start[data-launch] .launch-wizard { padding:14px;border-radius:16px }
+  #start .launch-platforms span, #start .launch-wizard .launch-step { font-size:15px;gap:5px }
+  #start .launch-platforms span { flex-direction:column;min-height:66px }
+  #start .launch-wizard .launch-step { flex-wrap:wrap }
+  #start .launch-step span { width:20px;height:20px;font-size:13px }
+  #start .launch-controls { gap:6px }
+  #start .launch-wizard .launch-next { padding-inline:10px }
+  #start .launch-terminal pre { font-size:14px;padding:14px;word-break:normal }
+}
+@media screen and (max-width:380px) {
+  #start .launch-wizard .launch-step { flex-direction:column;gap:4px }
+}
+@media (forced-colors:active) {
+  #start .launch-platforms input:checked + span, #start .launch-step[aria-current] { outline:2px solid Highlight }
+  #start .launch-wizard button { border:1px solid ButtonText }
+}
+@media (prefers-reduced-motion:reduce) {
+  #start[data-launch] :is(button,a) { transition:none }
+}

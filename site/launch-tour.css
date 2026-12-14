@@ -1,0 +1,86 @@
+/* Paired desktop and mobile web captures. No changes to the static tour before enhancement. */
+#tour .screens[data-paired] {
+  display:grid;grid-template-columns:minmax(0,3.55fr) minmax(0,1fr);
+  gap:clamp(24px,3.3vw,48px);align-items:center;isolation:isolate;
+  padding-block:clamp(18px,2.5vw,34px) 10px;padding-inline-end:16px
+}
+#tour .screens[data-paired] > div { min-width:0 }
+#tour .screens[data-paired] #full { box-shadow:0 20px 38px -28px #04132288 }
+#tour .tour-phone {
+  --trim:clamp(5px,.56vw,8px);
+  position:relative;min-width:0;margin:0;display:grid;justify-items:center;gap:14px
+}
+#tour .tour-phone::before {
+  content:"";position:absolute;inset:-5% -10% 2%;inset-inline-end:-12px;z-index:-1;pointer-events:none;
+  background:radial-gradient(circle at center,color-mix(in srgb,var(--accent) 14%,transparent),transparent 70%),
+    radial-gradient(color-mix(in srgb,var(--accent) 30%,transparent) 1px,transparent 1.4px) center/16px 16px;
+  mask-image:radial-gradient(ellipse at center,#000 42%,transparent 72%)
+}
+#tour .phone-preview {
+  display:block;position:relative;width:100%;max-width:274px;cursor:zoom-in;
+  border-radius:15% / 7%;outline-offset:6px;isolation:isolate
+}
+#tour .phone-frame {
+  display:block;position:relative;padding:var(--trim);border-radius:inherit;
+  background:linear-gradient(113deg,#ecf4f7 0,#566978 8%,#172833 27%,#9badbb 49%,#344655 72%,#b7c8d1);
+  box-shadow:0 1px 0 1px #465a68,0 14px 28px -13px #031729aa,0 6px 9px -3px #07132152;
+}
+#tour .phone-frame::before,#tour .phone-frame::after {
+  content:"";position:absolute;top:19%;width:3px;height:9%;border-radius:2px;z-index:-1;
+  background:linear-gradient(#50626e,#899ba6,#354855)
+}
+#tour .phone-frame::before { left:-3px;box-shadow:0 4.3em 0 #526574 }
+#tour .phone-frame::after { right:-3px;top:25%;height:13% }
+#tour .phone-glass {
+  display:block;position:relative;padding-block:4.4% 5.2%;border-radius:13% / 6%;
+  background:#020305;overflow:hidden;box-shadow:0 0 0 3px #090d12,0 0 0 4px #121920
+}
+#tour .phone-glass::before,#tour .phone-glass::after {
+  content:"";position:absolute;left:50%;transform:translateX(-50%);border-radius:100px
+}
+#tour .phone-glass::before { top:.85%;width:15%;height:3px;background:#28313b }
+#tour .phone-glass::after { bottom:1%;width:29%;height:3px;background:#d5dce4 }
+#tour .phone-glass img { display:block;width:100%;height:auto;aspect-ratio:360/812 }
+#tour .phone-expand {
+  display:grid;place-items:center;position:absolute;inset-inline-end:-12px;bottom:5%;width:42px;height:42px;
+  border-radius:50%;color:var(--panel);background:var(--accent);border:3px solid var(--panel);box-shadow:0 4px 14px #00132840
+}
+#tour .phone-expand svg { width:18px;height:18px }
+#tour .tour-phone figcaption { font-size:15px;line-height:1.5;color:var(--sub) }
+#tour .tour-phone figcaption strong { display:block;color:var(--ink);font-size:16px }
+#tour .phone-preview:is(:hover,:focus-visible) .phone-expand { background:var(--ink) }
+#phone-inspector {
+  width:min(94vw,400px);max-width:none;max-height:94vh;max-height:94dvh;padding:0;
+  background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:16px;overflow:hidden
+}
+#phone-inspector[open] { display:grid;grid-template-rows:auto minmax(0,1fr) }
+#phone-inspector::backdrop { background:#020914de;backdrop-filter:blur(6px) }
+#phone-inspector .phone-tools { display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:12px 16px }
+#phone-inspector strong { flex:1 0 100%;font-size:16px;line-height:1.4 }
+#phone-inspector button { min-height:44px;padding:6px 15px;border:1px solid var(--line);border-radius:9px;font-weight:700 }
+#phone-inspector .phone-close { background:var(--tone);color:var(--paper);margin-inline-start:auto }
+#phone-inspector .phone-pan { direction:ltr;overflow:auto;overscroll-behavior:contain;scrollbar-gutter:stable;background:#020305 }
+#phone-inspector .phone-pan:focus-visible { outline:3px solid var(--bright);outline-offset:-3px }
+#phone-inspector .phone-pan img { display:block;width:100%;height:auto;max-width:none }
+#phone-inspector .phone-pan.phone-zoom img { width:150% }
+body:has(#phone-inspector[open]) { overflow:hidden }
+@media (max-width:760px) {
+  #tour .screens[data-paired] { grid-template-columns:minmax(0,1fr);gap:20px;padding-inline-end:0 }
+  #tour .tour-phone { --trim:7px;grid-template-columns:minmax(0,1fr);justify-self:center;width:min(88%,276px) }
+  #tour .tour-phone::before { inset-inline:-6% }
+}
+@media (prefers-reduced-motion:no-preference) {
+  html:not([data-motion=off]) #tour .phone-enter { animation:tour-phone-in .92s cubic-bezier(.19,.8,.18,1) both }
+  html:not([data-motion=off]) #tour .phone-frame { transition:transform .4s cubic-bezier(.19,.8,.18,1) }
+  html:not([data-motion=off]) #tour .phone-preview:is(:hover,:focus-visible) .phone-frame { transform:translateY(-5px) }
+  html:not([data-motion=off]) #phone-inspector[open] { animation:tour-phone-inspect .2s ease-out }
+}
+@keyframes tour-phone-in {
+  from { transform:translateY(32px) rotate(2deg);opacity:.5 }
+  to { transform:translateY(0) rotate(0);opacity:1 }
+}
+@keyframes tour-phone-inspect { from { opacity:.6;transform:translateY(10px) } }
+@media print {
+  #tour .tour-phone { break-inside:avoid }
+  #tour .phone-expand, #phone-inspector { display:none }
+}

@@ -2,18 +2,19 @@
   <a href="https://ghaylstack.github.io/ghayl-shield/"><img src="branding/showcase/cover-ar.svg" width="100%" alt="غيل شيلد — الحوكمة والمخاطر والضوابط"></a>
 </p>
 
-<p align="center" dir="rtl"><strong>أحِل أدلة الضوابط إلى مراجعة مستقلة.</strong><br>
-يرفع مالك الضابط مرجع الدليل لمراجعة مستقلة ويتابع أسباب إعادته.</p>
+<p align="center" dir="rtl"><strong>من ملاحظة المراجع إلى إغلاق الإجراء.</strong><br>
+اربط كل ضابط بالخطر والمسؤول ومرجع الدليل. إذا أعاده المراجع، يرى المالك السبب والموعد وما يحتاج إلى تصحيح بدل تتبّع الملاحظات في رسائل متفرّقة.</p>
 
 <p align="center" dir="rtl">
-  <a href="https://ghaylstack.github.io/ghayl-shield/#example"><strong>جرّب غيل شيلد الآن ←</strong></a> ·
-  <a href="https://github.com/GhaylStack/ghayl-shield/archive/refs/heads/preview.zip"><strong>نزّل المصدر ZIP</strong></a> ·
-  <a href="https://ghaylstack.github.io/ghayl-shield/docs/ar/quickstart/"><strong>شغّل التطبيق محليًا ←</strong></a>
+  <a href="https://ghaylstack.github.io/ghayl-shield/#case"><strong>جرّب المثال ←</strong></a> ·
+  <a href="https://github.com/GhaylStack/ghayl-shield/releases/download/source-2026.12/ghayl-shield-2026.12-source.zip"><strong>نزّل المصدر ZIP</strong></a> ·
+  <a href="https://ghaylstack.github.io/ghayl-shield/#start"><strong>شغّل التطبيق محليًا ←</strong></a>
+  · <a href="https://github.com/GhaylStack/ghayl-shield/releases/download/source-2026.12/ghayl-shield-2026.12-source.zip.sha256">SHA-256</a>
 </p>
 
 <p align="center" dir="rtl">
   <a href="https://ghaylstack.github.io/ghayl-shield/#modules">المميزات</a> ·
-  <a href="https://ghaylstack.github.io/ghayl-shield/#case">جرّب قرارًا</a> ·
+  <a href="https://ghaylstack.github.io/ghayl-shield/#records">بيانات المثال</a> ·
   <a href="https://ghaylstack.github.io/ghayl-shield/#architecture">بنية النظام</a> ·
   <a href="https://ghaylstack.github.io/ghayl-shield/docs/ar/">دليل المطوّر</a> ·
   <a href="START-HERE.md">التجربة دون اتصال</a>
@@ -41,7 +42,9 @@
 
 ### جرّب التطبيق في المتصفّح
 
-[افتح المثال](https://ghaylstack.github.io/ghayl-shield/). غيّر تاريخ انتهاء القبول يومًا واحدًا وراقب تصنيف الضابط عند منتصف الليل بتوقيت مسقط. استخدم زر الإعادة للبدء من جديد. تعمل التجربة ببيانات افتراضية دون حساب.
+**[مراجعة صلاحيات الربع](https://ghaylstack.github.io/ghayl-shield/#case)** · أعاد المراجع كشف الصلاحيات لأنه يخصّ الربع السابق. راجع الإصدار المرفوع وتاريخ المعالجة، ثم تتبّع أثر قرار المراجع على حالة الضابط.
+
+[تمرين إضافي](https://ghaylstack.github.io/ghayl-shield/#example). غيّر تاريخ انتهاء القبول يومًا واحدًا وراقب تصنيف الضابط عند منتصف الليل بتوقيت مسقط. استخدم زر الإعادة للبدء من جديد. تعمل التجربة ببيانات افتراضية دون حساب.
 
 ### أول مهمة بعد التشغيل المحلي
 
@@ -77,9 +80,11 @@
 
 ### 1. جهّز بيئة العمل
 
-فكّ [ملف المصدر](https://github.com/GhaylStack/ghayl-shield/archive/refs/heads/preview.zip) في مسار قصير. افتح `site/index.html` لتجربة المثال دون اتصال. لتشغيل التطبيق كاملًا استخدم بيئة تطوير معزولة. ثبّت حزمة تطوير ‎.NET بالإصدار 11.0.101 وNode.js بالإصدار 26.14.0 وشغّل Docker بحاويات لينكس.
+نزّل [مصدر 2026.12](https://github.com/GhaylStack/ghayl-shield/releases/download/source-2026.12/ghayl-shield-2026.12-source.zip) و[ملف التحقق](https://github.com/GhaylStack/ghayl-shield/releases/download/source-2026.12/ghayl-shield-2026.12-source.zip.sha256). قارن بصمة الملف قبل فكّه وفق [خطوات البدء](START-HERE.md).
 
-شغّل Docker أولًا. احتفظ بنسخة احتياطية من البيانات الدائمة والمفاتيح قبل الترقية.
+فكّ ملف المصدر في مسار قصير. افتح `site/index.html` لتجربة المثال دون اتصال. لتشغيل التطبيق كاملًا استخدم بيئة تطوير معزولة. ثبّت حزمة تطوير ‎.NET بالإصدار 11.0.101 وNode.js بالإصدار 26.14.0 وشغّل Docker بحاويات لينكس. يعكس الدليل المضمّن في الملف نسخة الإصدار. يتوفّر [المثال الأحدث](https://ghaylstack.github.io/ghayl-shield/#case) على الموقع.
+
+شغّل Docker أولًا. قبل الترقية، احتفظ بنسخة احتياطية من البيانات الدائمة والمفاتيح وراجع [تعليمات ملكية قاعدة البيانات](deploy/docker/README.md).
 
 ### 2. افحص نسخة المصدر وشغّلها
 
@@ -103,7 +108,11 @@ if ($LASTEXITCODE) { throw "Preflight" }
 
 ## جودة الإصدار والتحقق
 
-[GitHub Actions](https://github.com/GhaylStack/ghayl-shield/actions) · [معايير القبول](docs/ACCEPTANCE.md) · [أدلة الاختبار](docs/TEST-EVIDENCE.md) · [قائمة الإصدار](RELEASE-CHECKLIST.md)
+اجتاز [إصدار المصدر 2026.12](https://github.com/GhaylStack/ghayl-shield/releases/tag/source-2026.12) سبعة فحوص معزولة، منها صلاحيات قاعدة البيانات والكتابة بعد الاستعادة. لم تشمل الفحوص تكاملات موقعك أو الأجهزة الميدانية أو بيئة الإنتاج.
+
+[اختبارات التطبيق](https://github.com/GhaylStack/ghayl-shield/actions/runs/49371783863) · [النشر والاستعادة](https://github.com/GhaylStack/ghayl-shield/actions/runs/49371783942)
+
+[GitHub Actions](https://github.com/GhaylStack/ghayl-shield/actions) · [معايير القبول](docs/ACCEPTANCE.md) · [سجل الاختبارات السابق](docs/TEST-EVIDENCE.md) · [قائمة الإصدار](RELEASE-CHECKLIST.md)
 
 قبل النشر، راجع [القيود المعروفة](KNOWN-LIMITATIONS.md) و[دليل النشر الآمن](docs/DEPLOY-HTTPS.md). تحقّق من إعدادات الأسرار والنسخ الاحتياطي والاستعادة في بيئة التشغيل المستهدفة.
 
@@ -119,7 +128,7 @@ if ($LASTEXITCODE) { throw "Preflight" }
 
 لبناء الدليل المحلي استخدم `npm ci --ignore-scripts` ثم `npm run docs:build`. افتح `site/index.html`.
 
-[دراسة المنافسين](docs/research/competitors.md) · [حالة التحقق](docs/TEST-EVIDENCE.md) · [GhaylStack 1.1.0](https://github.com/GhaylStack/ghaylstack/tree/8de49efb83121816f5842628946ce6a6096fc94b)
+[دراسة المنافسين](docs/research/competitors.md) · [سجل الاختبارات السابق](docs/TEST-EVIDENCE.md) · [GhaylStack 1.1.0](https://github.com/GhaylStack/ghaylstack/tree/8de49efb83121816f5842628946ce6a6096fc94b)
 
 [رخصة MIT](LICENSE) · [NOTICE](NOTICE) · [إشعارات الأطراف الأخرى](THIRD-PARTY-NOTICES.md)
 
