@@ -34,8 +34,17 @@ if (existsSync(license) && fonts.every(file => existsSync(fontDir + file))) {
 }
 write(assets + "/docs.css", css);
 write(assets + "/docs.js", read("docs/assets/docs.js"));
-for (const file of ["LICENSE", "NOTICE", "THIRD-PARTY-NOTICES.md"]) {
+for (const file of ["LICENSE", "NOTICE"]) {
   if (existsSync(file)) write(assets + "/" + file, read(file));
+}
+if (existsSync("THIRD-PARTY-NOTICES.md")) {
+  const notices = read("THIRD-PARTY-NOTICES.md").replace(/\[([^\]]*)\]\(([^)]+)\)/g, (match, label, target) => {
+    const link = target.trim();
+    if (/^(https?:|mailto:|#)/.test(link)) return match;
+    const path = link.split("#")[0];
+    return `[${label}](${repo}/${path.endsWith("/") ? "tree" : "blob"}/main/${path})`;
+  });
+  write(assets + "/THIRD-PARTY-NOTICES.md", notices);
 }
 write(assets + "/mark.svg", icon("layers").replace("<svg ", '<svg xmlns="http://www.w3.org/2000/svg" ').replace("currentColor","#12b8c4"));
 const chooser = prefix => `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${attr(meta.name)}</title><link rel="stylesheet" href="${prefix}assets/docs.css"><main class="landing-header"><h1>${attr(meta.name)}</h1><nav class="landing-actions"><a class="primary" href="${prefix}en/index.html">English</a><a class="primary" dir="rtl" lang="ar" href="${prefix}ar/index.html">العربية</a></nav></main><script>try{const lang=new URLSearchParams(location.search).get("lang")||localStorage.getItem("ghayl-docs-language")||navigator.language.slice(0,2);location.replace("${prefix}"+(lang==="ar"?"ar":"en")+"/index.html"+location.search)}catch{}</script></html>`;
