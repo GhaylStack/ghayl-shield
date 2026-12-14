@@ -1,20 +1,24 @@
 <!doctype html>
 <html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>غيل شيلد · GhaylStack</title><meta name="description" content="حدّد مالك الضابط وموعد مراجعته. افصل قرار المراجع عن عمل المسؤول وتابع خطط المعالجة المتأخرة."><meta name="robots" content="noindex"><link rel="icon" href="a/mark.svg"><link rel="stylesheet" href="type.css"><link rel="stylesheet" href="field-guide.css"></head>
-<body><a class="skip" href="#main">انتقل إلى المحتوى</a>
+<body class="product-shield"><a class="skip" href="#main">انتقل إلى المحتوى</a>
 <header><nav><a class="logo" href="#"><img alt="" src="a/mark.svg">غيل شيلد</a><div class="links"><a href="#tour">الجولة</a><a href="#modules">المميزات</a><a href="#architecture">البنية</a><a href="#technology">التقنيات</a><a href="#docs">الدليل</a></div>
-<button id="language" lang="en">English</button><button id="search" aria-label="ابحث في الدليل" aria-keyshortcuts="Control+k Meta+k"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><kbd>Ctrl K</kbd></button><button id="theme" aria-label="تبديل المظهر">☼</button><a class="git" href="https://github.com/GhaylStack/ghayl-shield/tree/codex/shield-release"><img alt="GitHub" src="a/github.png"></a></nav></header>
+<button id="language" lang="en">English</button><button id="search" aria-label="ابحث في الدليل" aria-keyshortcuts="Control+k Meta+k"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><kbd>Ctrl K</kbd></button><button id="theme" aria-label="تبديل المظهر">☼</button><a class="git" href="https://github.com/GhaylStack/ghayl-shield/tree/codex/ghayl-experience"><img alt="GitHub" src="a/github.png"></a></nav></header>
 <main id="main"><section class="hero">
   <div class="intro">
-    <div class="eyebrow">غيل ستاك · معاينة خاصة</div>
+    <div class="eyebrow">غيل ستاك · معاينة تطويرية</div>
     <h1>متى تعود المخاطر<br><em>إلى المراجعة؟</em></h1>
     <p>حدّد مالك الضابط وموعد مراجعته. افصل قرار المراجع عن عمل المسؤول وتابع خطط المعالجة المتأخرة.</p>
     <div class="actions">
-      <a class="cta" href="#tour">استكشف مساحة العمل <span aria-hidden="true">←</span></a>
-      <a data-start-source class="secondary" href="docs/ar/quickstart/index.html">التشغيل المحلي</a>
+      <a class="cta" data-source-zip href="https://github.com/GhaylStack/ghayl-shield/archive/refs/heads/codex/ghayl-experience.zip">
+        <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>
+        تنزيل الشيفرة التطويرية <bdi>ZIP</bdi>
+      </a>
+      <a class="secondary" data-demo href="#tour">جرّب في المتصفح <span aria-hidden="true">←</span></a>
     </div>
+    <a data-start-source class="setup" href="docs/ar/quickstart/index.html">المتطلبات والتشغيل <span aria-hidden="true">←</span></a>
     <a class="trial" href="http://localhost:21450/login?culture=ar-OM">إذا كان الخادم المحلي يعمل، افتح تسجيل الدخول</a>
   </div>
-  <figure class="lab" aria-labelledby="example-title" hidden>
+  <figure id="example" class="lab" aria-labelledby="example-title" hidden>
     <div class="lab-head"><strong id="example-title">انتهاء قبول الخطر</strong><span class="scene-no">مثال محلي</span></div>
     <div class="lab-view" aria-hidden="true"></div>
     <figcaption>
@@ -26,7 +30,7 @@
 <div class="paths">
   <a href="docs/ar/product/index.html">دليل الاستخدام <span aria-hidden="true">←</span></a>
   <a href="docs/ar/known-limitations/index.html">حدود المعاينة <span aria-hidden="true">←</span></a>
-  <a href="https://github.com/GhaylStack/ghayl-shield/tree/codex/shield-release/docs/TEST-EVIDENCE.md">أدلة الاختبار <span aria-hidden="true">←</span></a>
+  <a href="https://github.com/GhaylStack/ghayl-shield/tree/codex/ghayl-experience/docs/TEST-EVIDENCE.md">أدلة الاختبار <span aria-hidden="true">←</span></a>
 </div>
 <section id="tour"><small>01 / جولة مصوّرة</small><h2>تعرّف على مساحة العمل.</h2><p>افتح تقييم المورّد، ثم راجع مصدر الأدلة وموعد المراجعة. لا يجيز صاحب التقييم عمله بنفسه. بدّل المشهد واللغة وافتح أي صورة لتكبيرها.</p>
 <div class="choices" role="group" aria-label="لغة صورة التطبيق"><button data-shot="ar" aria-pressed="true" lang="ar">العربية</button><button data-shot="en" aria-pressed="false" lang="en">English</button></div><div class="walk-views" role="group" aria-label="المشهد"><button type="button" data-view="overview" data-detail="شاشة التطبيق الرئيسية وأدوات التنقل" aria-pressed="false">مساحة العمل</button><button type="button" data-view="focus" data-detail="تقييم المورّد وموعد المراجعة ومصدر الدليل" aria-pressed="true">مراجعة المورّدين</button></div><div class="screens"><div><a id="full" href="showcase/ar.webp"><img id="screen" src="showcase/ar.webp" loading="lazy" alt="غيل شيلد بالعربية"></a><p id="caption" aria-live="polite">غيل شيلد بالعربية</p></div></div><div class="walk-box"><div><small>تجربة محلية · لا تُحفظ المدخلات</small><h3 id="walk-title">هل تتوافر شروط المراجعة المستقلة؟</h3><p>يفحص الخادم الهوية والصلاحيات. لا يثبت هذا التمرين مصدر الدليل أو اعتماده، ولا يحفظ قرارًا.</p><a href="docs/ar/product/index.html">اقرأ خطوات العمل</a></div><form data-walk="shield" aria-labelledby="walk-title"><label><input type="checkbox" checked><span>صلاحية المراجعة سارية</span></label><label><input type="checkbox" ><span>المراجع غير مُعدّ التقييم</span></label><label><input type="checkbox" checked><span>الوحدة ضمن نطاق المراجع</span></label><div class="walk-footer"><output id="walk-result" aria-live="polite"></output><button type="reset">إعادة الضبط</button></div></form></div></section>
@@ -38,6 +42,6 @@
 <section id="technology"><small>04 / GHAYLSTACK</small><h2>تقنيات التشغيل</h2><p>راجع إصدارات الأدوات اللازمة قبل تشغيل التطبيق من المصدر.</p><a class="secondary" href="docs/ar/development/index.html">.NET 11 · PostgreSQL 18 · Valkey · RustFS · Docker</a>
 <div class="strip"><span><img alt="" src="a/net.svg?v=47a549c"/>.NET</span><span><img alt="" src="a/aspire.svg?v=47a549c"/>Aspire</span><span><img alt="" src="a/pg-small.png?v=47a549c"/>PostgreSQL</span><span><img alt="" src="a/docker.png?v=47a549c"/>Docker</span><span><img alt="" src="a/react.svg?v=47a549c"/>React</span><span><img alt="" src="a/typescript.svg?v=47a549c"/>TypeScript</span><span><img alt="" src="a/nodejs.svg?v=47a549c"/>Node.js</span><span><img alt="" src="a/github.png?v=47a549c"/>GitHub</span></div></section>
 <div id="docs" class="stack-start"><div><strong>ابدأ من هنا</strong><h2>دليل المستخدم والمطوّر</h2><p>تعرّف على الإعداد والصلاحيات وحدود الإصدار التجريبي.</p></div><a class="cta" href="docs/ar/index.html">افتح الدليل ←</a></div></main>
-<footer class="stack-foot"><a class="stack-brand" href="#"><img alt="" height="29" width="27" src="a/mark.svg"><bdi dir="ltr">GhaylStack</bdi></a><span>غيل شيلد</span><div class="stack-links"><a href="http://localhost:21450/login?culture=ar-OM">دخول محلي</a><a href="docs/ar/known-limitations/index.html">الحدود</a><a href="https://github.com/GhaylStack/ghayl-shield/tree/codex/shield-release">GitHub</a></div></footer>
+<footer class="stack-foot"><a class="stack-brand" href="#"><img alt="" height="29" width="27" src="a/mark.svg"><bdi dir="ltr">GhaylStack</bdi></a><span>غيل شيلد</span><div class="stack-links"><a href="http://localhost:21450/login?culture=ar-OM">دخول محلي</a><a href="docs/ar/known-limitations/index.html">الحدود</a><a href="https://github.com/GhaylStack/ghayl-shield/tree/codex/ghayl-experience">GitHub</a></div></footer>
 <dialog id="finder" aria-labelledby="searchTitle"><form method="dialog"><label for="term" id="searchTitle">البحث في دليل التطبيق</label><button>إغلاق</button></form><input id="term" type="search" autocomplete="off"><div id="results" aria-live="polite"></div></dialog>
 <script type="application/json" id="catalog"><!--HANDBOOK_SEARCH--></script><script src="showcase.js"></script><script src="walk.js"></script><script src="example.js"></script></body></html>

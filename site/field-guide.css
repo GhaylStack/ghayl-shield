@@ -171,3 +171,171 @@ section>p{font-size:19px}
 .strip span{display:flex;align-items:center;gap:9px;direction:ltr}
 .strip img{width:27px;height:27px;object-fit:contain}
 .strip img[src^="a/github"]{border-radius:50%}
+
+/* The active route, bar, label, field or point explains the sample outcome. */
+html{--ease:cubic-bezier(.18,.8,.2,1);--wash:color-mix(in srgb,var(--tone) 10%,transparent)}
+body{--side:78%;background:var(--paper)}
+body:dir(rtl){--side:22%}
+main{isolation:isolate}
+.hero{padding-block:clamp(45px,5vw,82px);position:relative}
+.hero::before{
+  content:"";position:absolute;inset:0 -5%;z-index:-1;pointer-events:none;
+  background:radial-gradient(ellipse 42% 68% at var(--side) 48%,color-mix(in srgb,var(--tone) 16%,transparent),transparent)
+}
+h1{line-height:1.08}
+h1 em{background:linear-gradient(112deg,var(--tone) 28%,color-mix(in srgb,var(--ink) 42%,var(--tone)));
+  background-clip:text;-webkit-background-clip:text;color:transparent}
+header::after{content:"";position:absolute;bottom:-1px;inset-inline:0;height:2px;background:var(--tone);
+  transform-origin:left;transform:scaleX(var(--progress,0));pointer-events:none}
+header:dir(rtl)::after{transform-origin:right}
+.links a{position:relative}
+.links a[aria-current]{color:var(--tone)}
+.links a::after{content:"";height:2px;position:absolute;inset-inline:0;bottom:0;background:currentColor;
+  transform:scaleX(0);transition:transform .24s var(--ease)}
+.links a:is([aria-current],:hover)::after{transform:scaleX(1)}
+#main section[id]{scroll-margin-top:0}
+#example{scroll-margin-block-start:14px}
+.actions{margin-block:27px 16px;gap:10px}
+.actions a{padding-inline:17px}
+.actions .cta bdi{font:600 11px ui-monospace,monospace;border:1px solid currentColor;border-radius:4px;padding:3px 4px}
+.setup,.trial{display:block;width:fit-content}
+.setup{font-weight:700;color:var(--tone);margin-bottom:8px}
+.setup:hover{text-decoration:underline;text-underline-offset:4px}
+.lab{border-color:color-mix(in srgb,var(--tone) 33%,var(--line));
+  background:linear-gradient(128deg,var(--wash),transparent 36%),var(--panel);
+  box-shadow:0 27px 62px -40px #0009,inset 0 1px #ffffff12}
+.lab-head{padding-block:17px}
+.lab-head strong{display:inline-flex;align-items:center;gap:10px}
+.lab-head strong:before{
+  content:"";display:block;flex:none;width:10px;height:10px;background:var(--tone);border-radius:2px;
+  transform:rotate(45deg);box-shadow:4px -4px 0 -1px var(--panel),4px -4px 0 0 var(--tone)
+}
+.scene-no{color:var(--sub);letter-spacing:.06em}
+.lab-view{
+  background:radial-gradient(ellipse 68% 95% at 50% 46%,var(--wash),transparent),color-mix(in srgb,var(--paper) 74%,var(--panel))
+}
+.lab-view::before{opacity:.18;mask-image:linear-gradient(to right,#000,transparent 44%,#000)}
+.lab-view svg{overflow:hidden}
+.lab-view .number{font-family:ui-monospace,Consolas,Tajawal,monospace;font-size:14px}
+.lab-view .bright{filter:drop-shadow(0 0 10px color-mix(in srgb,var(--tone) 35%,transparent))}
+.product-geo .lab-view::before,.product-shield .lab-view::before{opacity:.1}
+.product-projects .lab-view::before,.product-insight .lab-view::before{
+  background-image:linear-gradient(to top,var(--detail) .8px,transparent .8px);background-size:100% 42px;opacity:.13
+}
+.product-studio .lab-view::before{background-size:10px 10px}
+.product-assets .lab-view::before{background-size:8px 8px;opacity:.11}
+.lab figcaption{padding-block:16px 19px}
+.switch{padding:4px;gap:4px;background:color-mix(in srgb,var(--paper) 74%,transparent);border-radius:12px;margin-bottom:0}
+.switch button{border-color:transparent;padding-inline:4px;min-height:39px;position:relative;border-radius:8px}
+.switch button[aria-pressed=false]{color:var(--sub)}
+.switch button[aria-pressed=true]{box-shadow:0 4px 12px color-mix(in srgb,var(--tone) 15%,transparent)}
+.lab-controls{display:flex;gap:13px;align-items:center;min-height:60px;border-bottom:1px solid var(--line);
+  margin-bottom:13px;padding-block:7px;font-size:16px;line-height:1.32}
+.lab-controls label{cursor:pointer}
+.lab-controls input{margin:0;accent-color:var(--tone);cursor:pointer;flex:none}
+.lab-controls input[type=checkbox]{height:20px;width:20px}
+.lab-controls input[type=range]{min-width:48px;flex:1;height:37px}
+.lab-controls input[type=range]::-webkit-slider-runnable-track{height:5px;border-radius:5px;
+  background:linear-gradient(to right,var(--tone) var(--fill),var(--line) var(--fill))}
+.lab-controls input[type=range]:dir(rtl)::-webkit-slider-runnable-track{
+  background:linear-gradient(to left,var(--tone) var(--fill),var(--line) var(--fill))}
+.lab-controls input[type=range]::-webkit-slider-thumb{margin-top:-6px}
+.setting{color:var(--tone);font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.restart{margin-inline-start:auto;display:grid;place-items:center;width:38px;height:38px;flex:none;border:1px solid var(--line);
+  color:var(--sub);border-radius:50%}
+.restart svg{width:18px;transition:transform .42s var(--ease)}
+.restart:hover svg{transform:rotate(-45deg)}
+.readout{min-height:3em;font-size:16px}
+.readout strong{display:inline;color:var(--ink)}
+.paths a span,.actions a span,.setup span,.card .glyph{display:inline-block;transition:transform .34s var(--ease)}
+.paths a,.grid .card,.actions a,.setup{--advance:4px}
+:dir(rtl) :is(.paths a,.actions a,.setup,.grid .card){--advance:-4px}
+:is(.paths a,.actions a,.setup):hover span{transform:translateX(var(--advance))}
+.paths a:hover{background:linear-gradient(transparent,var(--wash))}
+.card{transition:transform .35s var(--ease),border-color .2s,background .3s}
+.card:hover .glyph{transform:translateX(var(--advance)) scale(1.06)}
+.card:hover{background:linear-gradient(140deg,var(--wash),transparent),var(--panel)}
+#full{position:relative}
+#full::after{content:attr(data-inspect);position:absolute;inset-inline-end:4%;bottom:6%;padding:8px 15px;
+  border-radius:999px;background:var(--ink);color:var(--paper);font-size:15px;font-weight:700;
+  box-shadow:0 4px 16px #0004;transition:transform .24s var(--ease)}
+#full:not([data-inspect])::after{display:none}
+#full:hover::after{transform:translateY(-4px)}
+#inspector{color:var(--ink);background:var(--panel);border:1px solid var(--line);
+  border-radius:16px;width:min(96vw,1600px);max-width:none;max-height:96dvh;padding:0;overflow:hidden}
+#inspector::backdrop{background:#030912dc;backdrop-filter:blur(6px)}
+.tools,.magnify{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.tools{justify-content:space-between;padding:12px 18px}
+.magnify button{height:40px;min-width:40px;padding-inline:11px;font-weight:700;border-radius:8px;border:1px solid var(--line)}
+.magnify button:disabled{opacity:.4;cursor:default}
+.magnify [data-close]{background:var(--tone);color:var(--paper)}
+.pan{overflow:auto;direction:ltr;max-height:calc(92dvh - 123px);overscroll-behavior:contain}
+.pan:focus-visible{outline-offset:-4px}
+.pan img{display:block;max-width:none}
+body:has(#inspector[open]){overflow:hidden}
+@media(max-width:1040px){
+  .actions a{font-size:16px;padding-inline:13px}
+  .actions{gap:8px}
+  .lab-controls{gap:8px;font-size:15px}
+  .lab-head strong{font-size:18px}
+}
+@media(max-width:560px){
+  .hero{padding-block:25px 34px}
+  .actions{margin-block:19px 12px}
+  .actions a{min-height:46px;padding:9px 12px 7px}
+  .lab-head{padding-block:14px}
+  .lab-head strong{font-size:16px}
+  .lab-controls{flex-wrap:wrap;padding-block:9px;gap:8px 10px}
+  .lab-controls:has([type=range]) label{width:100%}
+  .lab-controls:has([type=checkbox]) label{flex:1}
+  .lab-controls input[type=range]{width:42%}
+  .restart{height:36px;width:36px}
+  .lab figcaption{padding:12px}
+  .lab-view text{font-size:17px}
+  .lab-view .number{font-size:14px}
+  .readout{font-size:16px}
+  .tools{padding:10px}
+  .tools strong{font-size:14px}
+  .magnify{gap:5px}
+  #full::after{font-size:13px;padding:5px 9px}
+  .hero::before{background:radial-gradient(ellipse 60% 42% at 50% 66%,var(--wash),transparent)}
+}
+@media(max-width:380px){
+  .actions .cta{gap:7px;font-size:15px;padding-inline:9px}
+  .intro h1{font-size:clamp(32px,10vw,38px);margin-block:18px}
+}
+@media(prefers-reduced-motion:no-preference){
+  .intro>*{animation:lift .63s var(--ease) backwards}
+  .intro h1{animation-delay:65ms}
+  .intro p{animation-delay:120ms}
+  .intro .actions,.intro a{animation-delay:165ms}
+  .lab{animation:surface .68s var(--ease) backwards}
+  .readout strong{animation:ink .3s ease-out}
+  .story .draw path{stroke-dasharray:1;animation:route .48s var(--ease) var(--wait) backwards}
+  .story :is(.grow,.seal,.range-ring,.paper,.dial){transform-box:fill-box;transform-origin:center}
+  .story .seal{animation:stamp .4s var(--ease) var(--wait) backwards}
+  .story .appear{animation:lift .42s var(--ease) var(--wait) backwards}
+  .story .grow{transform-origin:left;animation:extent .53s var(--ease) var(--wait) backwards}
+  .story .range-ring{animation:radius .62s var(--ease)}
+  .story .paper{animation:sheet .52s var(--ease) var(--wait) backwards}
+  .story .dial{animation:clockwise .8s var(--ease)}
+  .story .scan{animation:scan-labels 1s ease-in-out both}
+  #inspector[open],#finder[open]{animation:surface .28s var(--ease)}
+}
+.scan{opacity:0}
+@keyframes ink{from{opacity:.3}}
+@keyframes lift{from{translate:0 12px;opacity:.35}}
+@keyframes surface{from{translate:0 14px;scale:.985;opacity:.35}}
+@keyframes route{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@keyframes stamp{from{scale:.6;opacity:0}65%{scale:1.1}to{scale:1;opacity:1}}
+@keyframes extent{from{scale:0 1}}
+@keyframes radius{from{scale:.06;opacity:.2}}
+@keyframes sheet{from{translate:4px 22px;rotate:-3deg;opacity:.08}}
+@keyframes clockwise{from{rotate:-95deg;opacity:.3}}
+@keyframes scan-labels{0%{translate:0 0;opacity:0}15%,85%{opacity:.92}100%{translate:0 220px;opacity:0}}
+@media(prefers-reduced-motion:reduce){
+  *::before,*::after{animation:none!important;transition:none!important}
+  .card:hover,.card:hover .glyph,.cta:hover,.restart:hover svg,#full:hover::after,
+  :is(.paths a,.actions a,.setup):hover span{transform:none}
+}
+@media(forced-colors:active){h1 em{color:CanvasText}.switch [aria-pressed=true]{outline:2px solid Highlight}}

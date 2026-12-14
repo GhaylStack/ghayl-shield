@@ -1,20 +1,24 @@
 <!doctype html>
 <html lang="en" dir="ltr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Ghayl Shield · GhaylStack</title><meta name="description" content="Assign each control to its owner and set a review date. Separate independent review from ownership and follow overdue actions."><meta name="robots" content="noindex"><link rel="icon" href="a/mark.svg"><link rel="stylesheet" href="type.css"><link rel="stylesheet" href="field-guide.css"></head>
-<body><a class="skip" href="#main">Skip to content</a>
+<body class="product-shield"><a class="skip" href="#main">Skip to content</a>
 <header><nav><a class="logo" href="#"><img alt="" src="a/mark.svg">Ghayl Shield</a><div class="links"><a href="#tour">Tour</a><a href="#modules">Features</a><a href="#architecture">Architecture</a><a href="#technology">Tech</a><a href="#docs">Docs</a></div>
-<button id="language" lang="ar">العربية</button><button id="search" aria-label="Search documentation" aria-keyshortcuts="Control+k Meta+k"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><kbd>Ctrl K</kbd></button><button id="theme" aria-label="Change theme">☼</button><a class="git" href="https://github.com/GhaylStack/ghayl-shield/tree/codex/shield-release"><img alt="GitHub" src="a/github.png"></a></nav></header>
+<button id="language" lang="ar">العربية</button><button id="search" aria-label="Search documentation" aria-keyshortcuts="Control+k Meta+k"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><kbd>Ctrl K</kbd></button><button id="theme" aria-label="Change theme">☼</button><a class="git" href="https://github.com/GhaylStack/ghayl-shield/tree/codex/ghayl-experience"><img alt="GitHub" src="a/github.png"></a></nav></header>
 <main id="main"><section class="hero">
   <div class="intro">
-    <div class="eyebrow">GhaylStack · Private preview</div>
+    <div class="eyebrow">GhaylStack · Development preview</div>
     <h1>Know when a risk<br><em>needs review.</em></h1>
     <p>Assign each control to its owner and set a review date. Separate independent review from ownership and follow overdue actions.</p>
     <div class="actions">
-      <a class="cta" href="#tour">Explore the workspace <span aria-hidden="true">→</span></a>
-      <a data-start-source class="secondary" href="docs/en/quickstart/index.html">Run locally</a>
+      <a class="cta" data-source-zip href="https://github.com/GhaylStack/ghayl-shield/archive/refs/heads/codex/ghayl-experience.zip">
+        <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>
+        Download development source <bdi>ZIP</bdi>
+      </a>
+      <a class="secondary" data-demo href="#tour">Try in browser <span aria-hidden="true">→</span></a>
     </div>
+    <a data-start-source class="setup" href="docs/en/quickstart/index.html">Requirements and setup <span aria-hidden="true">→</span></a>
     <a class="trial" href="http://localhost:21450/login?culture=en-US">Local server running? Open sign-in</a>
   </div>
-  <figure class="lab" aria-labelledby="example-title" hidden>
+  <figure id="example" class="lab" aria-labelledby="example-title" hidden>
     <div class="lab-head"><strong id="example-title">Risk acceptance expiry</strong><span class="scene-no">Offline example</span></div>
     <div class="lab-view" aria-hidden="true"></div>
     <figcaption>
@@ -26,7 +30,7 @@
 <div class="paths">
   <a href="docs/en/product/index.html">Step-by-step guide <span aria-hidden="true">→</span></a>
   <a href="docs/en/known-limitations/index.html">Preview limits <span aria-hidden="true">→</span></a>
-  <a href="https://github.com/GhaylStack/ghayl-shield/tree/codex/shield-release/docs/TEST-EVIDENCE.md">Test evidence <span aria-hidden="true">→</span></a>
+  <a href="https://github.com/GhaylStack/ghayl-shield/tree/codex/ghayl-experience/docs/TEST-EVIDENCE.md">Test evidence <span aria-hidden="true">→</span></a>
 </div>
 <section id="tour"><small>01 / PRODUCT TOUR</small><h2>Explore the workspace.</h2><p>Open the vendor assessment, check the evidence source and review date. The author cannot approve their own assessment. Switch the view or language below. Select the screenshot to enlarge it.</p>
 <div class="choices" role="group" aria-label="Screenshot language"><button data-shot="ar" aria-pressed="false" lang="ar">العربية</button><button data-shot="en" aria-pressed="true" lang="en">English</button></div><div class="walk-views" role="group" aria-label="View"><button type="button" data-view="overview" data-detail="Main application screen and navigation controls" aria-pressed="false">Workspace</button><button type="button" data-view="focus" data-detail="Vendor assessment, review date and evidence source" aria-pressed="true">Vendor review</button></div><div class="screens"><div><a id="full" href="showcase/en.webp"><img id="screen" src="showcase/en.webp" loading="lazy" alt="Ghayl Shield in English"></a><p id="caption" aria-live="polite">Ghayl Shield in English</p></div></div><div class="walk-box"><div><small>Local exercise · inputs are not saved</small><h3 id="walk-title">Is an independent review possible?</h3><p>The server checks identity and current permissions. This exercise cannot validate evidence provenance or approval and records no decision.</p><a href="docs/en/product/index.html">Read the walkthrough</a></div><form data-walk="shield" aria-labelledby="walk-title"><label><input type="checkbox" checked><span>Review permission active</span></label><label><input type="checkbox" ><span>Reviewer differs from author</span></label><label><input type="checkbox" checked><span>Unit in reviewer scope</span></label><div class="walk-footer"><output id="walk-result" aria-live="polite"></output><button type="reset">Reset</button></div></form></div></section>
@@ -38,6 +42,6 @@
 <section id="technology"><small>04 / GHAYLSTACK</small><h2>Technology ecosystem</h2><p>Review tool versions before running the application from source.</p><a class="secondary" href="docs/en/development/index.html">.NET 11 · PostgreSQL 18 · Valkey · RustFS · Docker</a>
 <div class="strip"><span><img alt="" src="a/net.svg?v=47a549c"/>.NET</span><span><img alt="" src="a/aspire.svg?v=47a549c"/>Aspire</span><span><img alt="" src="a/pg-small.png?v=47a549c"/>PostgreSQL</span><span><img alt="" src="a/docker.png?v=47a549c"/>Docker</span><span><img alt="" src="a/react.svg?v=47a549c"/>React</span><span><img alt="" src="a/typescript.svg?v=47a549c"/>TypeScript</span><span><img alt="" src="a/nodejs.svg?v=47a549c"/>Node.js</span><span><img alt="" src="a/github.png?v=47a549c"/>GitHub</span></div></section>
 <div id="docs" class="stack-start"><div><strong>Getting started</strong><h2>User and developer handbook</h2><p>Review setup, permissions and preview limitations.</p></div><a class="cta" href="docs/en/index.html">Browse the docs →</a></div></main>
-<footer class="stack-foot"><a class="stack-brand" href="#"><img alt="" height="29" width="27" src="a/mark.svg"><bdi dir="ltr">GhaylStack</bdi></a><span>Ghayl Shield</span><div class="stack-links"><a href="http://localhost:21450/login?culture=en-US">Local sign-in</a><a href="docs/en/known-limitations/index.html">Limitations</a><a href="https://github.com/GhaylStack/ghayl-shield/tree/codex/shield-release">GitHub</a></div></footer>
+<footer class="stack-foot"><a class="stack-brand" href="#"><img alt="" height="29" width="27" src="a/mark.svg"><bdi dir="ltr">GhaylStack</bdi></a><span>Ghayl Shield</span><div class="stack-links"><a href="http://localhost:21450/login?culture=en-US">Local sign-in</a><a href="docs/en/known-limitations/index.html">Limitations</a><a href="https://github.com/GhaylStack/ghayl-shield/tree/codex/ghayl-experience">GitHub</a></div></footer>
 <dialog id="finder" aria-labelledby="searchTitle"><form method="dialog"><label for="term" id="searchTitle">Search the handbook</label><button>Close</button></form><input id="term" type="search" autocomplete="off"><div id="results" aria-live="polite"></div></dialog>
 <script type="application/json" id="catalog"><!--HANDBOOK_SEARCH--></script><script src="showcase.js"></script><script src="walk.js"></script><script src="example.js"></script></body></html>
