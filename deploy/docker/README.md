@@ -223,4 +223,4 @@ The default Compose project is ghaylshield-local. Docker scopes the writable vol
 
 ## Shield runtime verification
 
-Use the pinned nginx runtime for both web images. The migration container is a one-shot, non-root Azure Linux distroless process. Run migrations using the entrypoint, without a shell. The API starts dotnet directly. Review [upgrade and rollback](../../docs/CLOSURE.md#safe-upgrade-and-recovery) before admitting traffic.
+Use the pinned nginx runtime for both web images. The migration container is a one-shot, non-root Azure Linux distroless process. Run migrations using the entrypoint, without a shell. The API starts dotnet directly. Review [upgrade and rollback](../../docs/STATE-COMPATIBILITY.md) before admitting traffic.
