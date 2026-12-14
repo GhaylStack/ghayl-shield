@@ -1,4 +1,11 @@
 using System.Security.Cryptography;
+using System.Text.Json;
+using Finbuckle.MultiTenant;
+using Finbuckle.MultiTenant.Abstractions;
+using GhaylShield.Framework.Shared.Multitenancy;
+using GhaylShield.Modules.Auditing.Contracts;
+using GhaylShield.Modules.Auditing.Persistence;
+using Integration.Tests.Tests.Auditing;
 using GhaylShield.Modules.Files.Contracts.v1.DTOs;
 using Integration.Tests.Infrastructure;
 using Integration.Tests.Infrastructure.Extensions;
@@ -9,10 +16,12 @@ namespace Integration.Tests.Tests.Files;
 public sealed class RequestAndFinalizeUploadTests
 {
     private const string FilesBasePath = "/api/v1/files";
+    private readonly GhaylWebApplicationFactory _factory;
     private readonly AuthHelper _auth;
 
     public RequestAndFinalizeUploadTests(GhaylWebApplicationFactory factory)
     {
+        _factory = factory;
         _auth = new AuthHelper(factory);
     }
 
@@ -67,6 +76,7 @@ public sealed class RequestAndFinalizeUploadTests
     public async Task GetDownloadUrl_Should_Issue_Presigned_Get_Url_For_Available_File()
     {
         using var client = await _auth.CreateRootAdminClientAsync();
+        var since = DateTime.UtcNow;
         var id = await UploadAndFinalizeAsync(client, "download.pdf", "application/pdf", 256, "Document");
 
         using var response = await client.GetAsync($"{FilesBasePath}/{id}/url");
@@ -75,6 +85,51 @@ public sealed class RequestAndFinalizeUploadTests
         var download = await response.DeserializeAsync<PresignedDownloadResponse>();
         download.Url.ShouldNotBeNull();
         download.Url.AbsoluteUri.ShouldContain("X-Amz-Signature");
+        await AssertPresignAuditAsync(id, since);
+    }
+
+    private async Task AssertPresignAuditAsync(Guid id, DateTime since)
+    {
+        using var scope = _factory.Services.CreateScope();
+        var services = scope.ServiceProvider;
+        var tenant = await services.GetRequiredService<IMultiTenantStore<AppTenantInfo>>()
+            .GetAsync(MultitenancyConstants.Root.Id);
+        tenant.ShouldNotBeNull();
+        services.GetRequiredService<IMultiTenantContextSetter>().MultiTenantContext =
+            new MultiTenantContext<AppTenantInfo>(tenant);
+        var db = services.GetRequiredService<AuditDbContext>();
+        var missing = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+        {
+            $"{FilesBasePath}/upload-url",
+            $"{FilesBasePath}/{id}/url"
+        };
+
+        // Require both persisted success events. Never print a signed response on failure.
+        for (var attempt = 0; attempt < AuditTestHelper.DefaultPollAttempts; attempt++)
+        {
+            var events = await db.AuditRecords.AsNoTracking()
+                .Where(x => x.TenantId == MultitenancyConstants.Root.Id &&
+                    x.EventType == (int)AuditEventType.Activity && x.OccurredAtUtc >= since)
+                .Select(x => x.PayloadJson).ToListAsync();
+            foreach (var entry in events)
+            {
+                using var document = JsonDocument.Parse(entry);
+                var activity = document.RootElement;
+                if (!activity.TryGetProperty("name", out var name) || name.GetString() is not string path ||
+                    !activity.TryGetProperty("statusCode", out var status) || status.GetInt32() != 200 ||
+                    !missing.Remove(path))
+                    continue;
+
+                activity.TryGetProperty("requestPreview", out _).ShouldBeFalse();
+                activity.TryGetProperty("responsePreview", out _).ShouldBeFalse();
+            }
+
+            if (missing.Count == 0)
+                return;
+            await Task.Delay(AuditTestHelper.PollInterval);
+        }
+
+        throw new TimeoutException("Expected successful upload and download URL audit events.");
     }
 
     [Fact]

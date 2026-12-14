@@ -1,3 +1,4 @@
+using GhaylShield.Modules.Auditing.Contracts;
 using GhaylShield.Framework.Shared.Identity.Authorization;
 using GhaylShield.Framework.Web.Idempotency;
 using GhaylShield.Modules.Files.Contracts.Authorization;
@@ -23,6 +24,7 @@ public static class RequestUploadUrlEndpoint
         return endpoints.MapPost("/upload-url",
                 async (RequestUploadUrlCommand command, IMediator mediator, CancellationToken ct) =>
                     Results.Ok(await mediator.Send(command, ct)))
+            .NoAuditBody()
             .WithName("RequestFileUploadUrl")
             .WithSummary("Mint a presigned PUT URL for a file upload")
             .RequirePermission(FilesPermissions.Upload)

@@ -1,3 +1,4 @@
+using GhaylShield.Modules.Auditing.Contracts;
 using GhaylShield.Modules.Files.Contracts.v1.Queries;
 using Mediator;
 using Microsoft.AspNetCore.Builder;
@@ -12,6 +13,7 @@ public static class GetFileDownloadUrlEndpoint
         => endpoints.MapGet("/{id:guid}/url",
                 async (Guid id, bool? inline, IMediator mediator, CancellationToken cancellationToken) =>
                     Results.Ok(await mediator.Send(new GetFileDownloadUrlQuery(id, inline ?? false), cancellationToken)))
+            .NoAuditBody()
             .WithName("GetFileDownloadUrl")
             .WithSummary("Mint a short-lived presigned download URL")
             .WithDescription("Default disposition is attachment (click-to-save). Pass ?inline=true to get an inline disposition for browser preview (PDF viewer, image render, etc.).")
