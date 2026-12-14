@@ -6,7 +6,7 @@
 يرفع مالك الضابط مرجع الدليل لمراجعة مستقلة ويتابع أسباب إعادته.</p>
 
 <p align="center" dir="rtl">
-  <a href="https://ghaylstack.github.io/ghayl-shield/#tour"><strong>جرّب غيل شيلد الآن ←</strong></a> ·
+  <a href="https://ghaylstack.github.io/ghayl-shield/#example"><strong>جرّب غيل شيلد الآن ←</strong></a> ·
   <a href="https://github.com/GhaylStack/ghayl-shield/archive/refs/heads/preview.zip"><strong>نزّل المصدر ZIP</strong></a> ·
   <a href="https://ghaylstack.github.io/ghayl-shield/docs/ar/quickstart/"><strong>شغّل التطبيق محليًا ←</strong></a>
 </p>

@@ -6,7 +6,7 @@
 A control owner can submit an evidence reference for independent review and follow the reasons for a return.</p>
 
 <p align="center">
-  <a href="https://ghaylstack.github.io/ghayl-shield/index.en.html#tour"><strong>Try the interactive demo →</strong></a> ·
+  <a href="https://ghaylstack.github.io/ghayl-shield/index.en.html#example"><strong>Try the interactive demo →</strong></a> ·
   <a href="https://github.com/GhaylStack/ghayl-shield/archive/refs/heads/preview.zip"><strong>Download source ZIP</strong></a> ·
   <a href="https://ghaylstack.github.io/ghayl-shield/docs/en/quickstart/"><strong>Run locally →</strong></a>
 </p>
