@@ -6,13 +6,13 @@
 
 ## Start the application
 
-This is a development source snapshot. To run the API, Admin and Dashboard, use an isolated environment with synthetic data. First startup downloads packages, creates persistent volumes and runs database migrations. Back up existing data and keys before upgrades.
+To run the API, Admin and Dashboard, use an isolated environment with synthetic data. First startup downloads packages, creates persistent volumes and runs database migrations. Back up existing data and keys before upgrades.
 
 ## Prerequisites
 
 .NET SDK 11.0.101 · Node.js 26.14.0 · Docker (Linux)
 
-For Git, run the first two commands to clone the preview. For ZIP, open the extracted folder and start with `dotnet --version`.
+For Git, run the first two commands to clone the source. For ZIP, open the extracted folder and start with `dotnet --version`.
 
 ```sh
 git clone --branch preview https://github.com/GhaylStack/ghayl-shield.git

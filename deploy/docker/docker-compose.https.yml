@@ -1,6 +1,14 @@
 # Add this file with: docker compose -f docker-compose.yml -f docker-compose.https.yml up -d --build
 # Only Caddy publishes 80/443 publicly. Base service ports are loopback-only.
 services:
+  config-check:
+    environment:
+      GHAYL_CHECK_HTTPS: "1"
+      GHAYL_API_DOMAIN: ${GHAYL_API_DOMAIN:?Set GHAYL_API_DOMAIN in .env}
+      GHAYL_ADMIN_DOMAIN: ${GHAYL_ADMIN_DOMAIN:?Set GHAYL_ADMIN_DOMAIN in .env}
+      GHAYL_DASHBOARD_DOMAIN: ${GHAYL_DASHBOARD_DOMAIN:?Set GHAYL_DASHBOARD_DOMAIN in .env}
+      GHAYL_S3_DOMAIN: ${GHAYL_S3_DOMAIN:?Set GHAYL_S3_DOMAIN in .env}
+
   api:
     environment:
       AllowedHosts: ${GHAYL_API_DOMAIN:?Set GHAYL_API_DOMAIN in .env}

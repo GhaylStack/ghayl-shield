@@ -29,3 +29,44 @@ check_alias SMTP_PASSWORD "${GHAYL_SMTP_PASSWORD:-}" "${FSH_SMTP_PASSWORD:-}"
 check_alias SMTP_PORT "${GHAYL_SMTP_PORT:-}" "${FSH_SMTP_PORT:-}"
 check_alias SMTP_SECURITY "${GHAYL_SMTP_SECURITY:-}" "${FSH_SMTP_SECURITY:-}"
 check_alias SMTP_USERNAME "${GHAYL_SMTP_USERNAME:-}" "${FSH_SMTP_USERNAME:-}"
+
+# Only the bundled Caddy overlay owns all four browser-facing origins.
+invalid_origin() {
+  printf 'Expected an HTTPS origin in %s matching %s\n' "$1" "$2" >&2
+  exit 1
+}
+
+check_origin() {
+  # Reject control characters before command substitution can strip newlines.
+  case "$2" in
+    ''|*[!a-zA-Z0-9.-]*|.*|*.|*..*|-*|*-|*.-*|*-.*)
+      printf 'Expected a host name in %s\n' "$1" >&2
+      exit 1 ;;
+  esac
+  case "$4" in *[!a-zA-Z0-9.:/-]*) invalid_origin "$3" "$1" ;; esac
+  host=$(printf '%s' "$2" | tr 'A-Z' 'a-z')
+  origin=$(printf '%s' "${4%/}" | tr 'A-Z' 'a-z')
+  case " $hosts " in
+    *" $host "*) printf 'Expected a separate host in %s\n' "$1" >&2; exit 1 ;;
+  esac
+  hosts="$hosts $host"
+  case "$origin" in
+    "https://$host") ;;
+    "https://$host:"*)
+      port=${origin#https://*:}
+      case "$port" in
+        ''|*[!0-9]*|??????*) invalid_origin "$3" "$1" ;;
+      esac
+      [ "$port" -ge 1 ] && [ "$port" -le 65535 ] || invalid_origin "$3" "$1" ;;
+    *) invalid_origin "$3" "$1" ;;
+  esac
+}
+
+if [ "${GHAYL_CHECK_HTTPS:-}" = 1 ]; then
+  export LC_ALL=C
+  hosts=
+  check_origin GHAYL_API_DOMAIN "${GHAYL_API_DOMAIN:-}" GHAYL_API_URL "${GHAYL_API_URL:-${FSH_API_URL:-}}"
+  check_origin GHAYL_ADMIN_DOMAIN "${GHAYL_ADMIN_DOMAIN:-}" GHAYL_ADMIN_URL "${GHAYL_ADMIN_URL:-${FSH_ADMIN_URL:-}}"
+  check_origin GHAYL_DASHBOARD_DOMAIN "${GHAYL_DASHBOARD_DOMAIN:-}" GHAYL_DASHBOARD_URL "${GHAYL_DASHBOARD_URL:-${FSH_DASHBOARD_URL:-}}"
+  check_origin GHAYL_S3_DOMAIN "${GHAYL_S3_DOMAIN:-}" GHAYL_S3_PUBLIC_URL "${GHAYL_S3_PUBLIC_URL:-${FSH_S3_PUBLIC_URL:-}}"
+fi

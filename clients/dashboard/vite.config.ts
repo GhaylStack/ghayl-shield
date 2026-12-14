@@ -39,7 +39,9 @@ export default defineConfig(({ mode }) => {
         }
         res.setHeader("Content-Type", "application/json");
         res.setHeader("Cache-Control", "no-store");
-        res.end(JSON.stringify({ ...base, apiBase }));
+        // Only the dev server opts into the demo picker by default. A local
+        // config can still disable it, and production uses the static file.
+        res.end(JSON.stringify({ demoMode: true, ...base, apiBase }));
       });
     },
   };

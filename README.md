@@ -13,6 +13,7 @@ A control owner can submit an evidence reference for independent review and foll
 
 <p align="center">
   <a href="https://ghaylstack.github.io/ghayl-shield/index.en.html#modules">Features</a> ·
+  <a href="https://ghaylstack.github.io/ghayl-shield/index.en.html#case">Decision exercise</a> ·
   <a href="https://ghaylstack.github.io/ghayl-shield/index.en.html#architecture">Architecture</a> ·
   <a href="https://ghaylstack.github.io/ghayl-shield/docs/en/">Developer handbook</a> ·
   <a href="START-HERE.md">Offline setup</a>
@@ -22,7 +23,7 @@ A control owner can submit an evidence reference for independent review and foll
   <a href="https://github.com/GhaylStack/ghayl-shield/actions/workflows/ci.yml"><img alt="Product CI · Pull requests" src="https://github.com/GhaylStack/ghayl-shield/actions/workflows/ci.yml/badge.svg?event=pull_request"></a>
 </p>
 
-<p align="center"><strong>English</strong> · <a href="README.ar.md">العربية</a> · <a href="RELEASE-CHECKLIST.md">Development preview</a></p>
+<p align="center"><strong>English</strong> · <a href="README.ar.md">العربية</a> · <a href="RELEASE-CHECKLIST.md">Release checklist</a></p>
 
 ## Explore Ghayl Shield
 

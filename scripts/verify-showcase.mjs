@@ -28,6 +28,7 @@ try {
     for (const width of [320, 390, 768, 1024, 1440]) {
       await page.setViewportSize({ width, height: 900 });
       assert.ok(await page.locator("nav .git").isVisible());
+      assert.ok(await page.locator("header nav").evaluate(el => el.scrollWidth <= el.clientWidth + 1));
       assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `overflow at ${width}${lang}`);
     }
     assert.equal(await page.locator(".hero + .strip img").count(), 8);
@@ -53,6 +54,41 @@ try {
     assert.equal(await plain.locator("[data-demo]").getAttribute("href"),"#tour");
     assert.ok(await plain.locator("#tour").isVisible());
     assert.equal(await plain.evaluate(() => document.documentElement.scrollWidth),320);
+    assert.equal(await page.locator("main > section").count(), 12);
+    const responses = new Set();
+    for (const choice of await page.locator("#case button").all()) {
+      await choice.press("Enter");
+      assert.equal(await choice.getAttribute("aria-pressed"), "true");
+      assert.equal(await page.locator("#case [aria-pressed=true]").count(), 1);
+      responses.add(await page.locator(".case-feedback").innerText());
+    }
+    assert.equal(responses.size, 3);
+    assert.ok(!responses.has(""));
+    const picker = page.locator("#record-status");
+    const records = page.locator("#records tbody tr");
+    const total = await records.count();
+    assert.ok(total >= 3);
+    await picker.selectOption("1");
+    assert.equal(await page.locator("#records tbody tr:visible").count(), 2);
+    await picker.selectOption("all");
+    assert.equal(await page.locator("#records tbody tr:visible").count(), total);
+    const review = page.locator("#rollout input");
+    for (const input of await review.all()) await input.press("Space");
+    assert.equal(await page.locator("#rollout progress").evaluate(el => el.value), 4);
+    await review.first().press("Space");
+    assert.equal(await page.locator("#rollout progress").evaluate(el => el.value), 3);
+    for (const summary of await page.locator("#questions summary").all()) {
+      await summary.press("Enter");
+      assert.ok(await summary.evaluate(el => el.parentElement.open));
+    }
+    assert.equal(await page.locator(".guide-terminal button").count(), 3);
+    assert.ok((await page.locator("#api code").textContent()).startsWith("/api/v1/"));
+    assert.equal(await page.evaluate(() => [...document.querySelectorAll("main a[href^='#']")]
+      .filter(a => a.hash && !document.getElementById(a.hash.slice(1))).length), 0);
+    assert.equal(await plain.locator("#case .explanation:visible").count(), 3);
+    assert.equal(await plain.locator("#records tbody tr:visible").count(), total);
+    assert.equal(await plain.locator("#start code:visible").count(), 2);
+    assert.equal(await plain.locator(".record-tools").isVisible(), false);
     await plain.close();
     await page.locator("[data-demo]").press("Enter");
     await page.waitForFunction(() => document.activeElement === document.querySelector(".switch [aria-pressed=true]"));
@@ -99,7 +135,7 @@ try {
     await page.locator(".lab").waitFor();
     assert.deepEqual(errors, []);
     await page.close();
-    console.log(lang, "offline preview passed");
+    console.log(lang, "offline product guide passed");
   }
 } finally {
   await browser.close();

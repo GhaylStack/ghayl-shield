@@ -55,6 +55,7 @@
   "dialog.configure.reason": "Reason",
   "dialog.configure.reasonPlaceholder": "e.g. Customer ticket #4821 — verifying ledger discrepancy",
   "dialog.configure.reasonHelp": "Recorded in the security audit trail — be specific enough that a reviewer can reconstruct the case later.",
+  "dialog.configure.dashboardUnavailable": "Set a valid dashboard URL in the admin configuration before starting a support session.",
   "dialog.configure.warningStrong": "Everything you do is attributed to your account.",
   "dialog.configure.warningRest": " The session token carries actor claims; the audit trail will show both the user being impersonated and you as the actor. End from the dashboard tab when done.",
   "dialog.configure.chooseAnother": "Choose another user",

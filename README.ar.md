@@ -13,6 +13,7 @@
 
 <p align="center" dir="rtl">
   <a href="https://ghaylstack.github.io/ghayl-shield/#modules">المميزات</a> ·
+  <a href="https://ghaylstack.github.io/ghayl-shield/#case">جرّب قرارًا</a> ·
   <a href="https://ghaylstack.github.io/ghayl-shield/#architecture">بنية النظام</a> ·
   <a href="https://ghaylstack.github.io/ghayl-shield/docs/ar/">دليل المطوّر</a> ·
   <a href="START-HERE.md">التجربة دون اتصال</a>
@@ -22,7 +23,7 @@
   <a href="https://github.com/GhaylStack/ghayl-shield/actions/workflows/ci.yml"><img alt="اختبارات طلبات المراجعة" src="https://github.com/GhaylStack/ghayl-shield/actions/workflows/ci.yml/badge.svg?event=pull_request"></a>
 </p>
 
-<p align="center"><strong>العربية</strong> · <a href="README.md">English</a> · <a href="RELEASE-CHECKLIST.md">نسخة تطويرية</a></p>
+<p align="center"><strong>العربية</strong> · <a href="README.md">English</a> · <a href="RELEASE-CHECKLIST.md">قائمة الإصدار</a></p>
 
 <div dir="rtl" lang="ar">
 
