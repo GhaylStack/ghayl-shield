@@ -3,7 +3,8 @@ import { readFileSync, writeFileSync, mkdirSync, existsSync, copyFileSync } from
 import { dirname } from "node:path";
 import { createRequire } from "node:module";
 const { marked } = createRequire(import.meta.url)("marked");
-const read = path => readFileSync(path, "utf8");
+// Normalize before extracting descriptions so CR characters cannot survive JSON encoding.
+const read = path => readFileSync(path, "utf8").replace(/\r\n?/g, "\n");
 const write = (path, text) => { mkdirSync(dirname(path), { recursive: true }); writeFileSync(path, text); };
 const meta = JSON.parse(read("product.json"));
 const { ICONS, T } = JSON.parse(read("docs/assets/ui.json"));
@@ -26,15 +27,15 @@ const license = "licenses/Tajawal-OFL.txt";
 const fonts = [...css.matchAll(/url\(\.\/(tajawal-[\w-]+\.woff2)\)/g)].map(match => match[1]);
 if (existsSync(license) && fonts.every(file => existsSync(fontDir + file))) {
   for (const file of fonts) copyFileSync(fontDir + file, assets + "/" + file);
-  copyFileSync(license, assets + "/Tajawal-OFL.txt");
+  write(assets + "/Tajawal-OFL.txt", read(license));
 } else {
   css = css.replace(/^@font-face[^\n]+\n/gm, "");
   console.log("Local Tajawal bundle unavailable. Using system sans-serif.");
 }
 write(assets + "/docs.css", css);
-copyFileSync("docs/assets/docs.js", assets + "/docs.js");
+write(assets + "/docs.js", read("docs/assets/docs.js"));
 for (const file of ["LICENSE", "NOTICE", "THIRD-PARTY-NOTICES.md"]) {
-  if (existsSync(file)) copyFileSync(file, assets + "/" + file);
+  if (existsSync(file)) write(assets + "/" + file, read(file));
 }
 write(assets + "/mark.svg", icon("layers").replace("<svg ", '<svg xmlns="http://www.w3.org/2000/svg" ').replace("currentColor","#12b8c4"));
 const chooser = prefix => `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${attr(meta.name)}</title><link rel="stylesheet" href="${prefix}assets/docs.css"><main class="landing-header"><h1>${attr(meta.name)}</h1><nav class="landing-actions"><a class="primary" href="${prefix}en/index.html">English</a><a class="primary" dir="rtl" lang="ar" href="${prefix}ar/index.html">العربية</a></nav></main><script>try{const lang=new URLSearchParams(location.search).get("lang")||localStorage.getItem("ghayl-docs-language")||navigator.language.slice(0,2);location.replace("${prefix}"+(lang==="ar"?"ar":"en")+"/index.html"+location.search)}catch{}</script></html>`;
