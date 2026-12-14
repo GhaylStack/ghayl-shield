@@ -14,7 +14,15 @@ concurrency:
 jobs:
   source:
     name: Verify source and test selection
-    runs-on: ubuntu-latest
+    # The owner starts a fresh, repository-specific runner for each approved release job.
+    # Forks, unrelated branches and manual hosted rechecks never use the laptop.
+    runs-on: >-
+      ${{ github.repository == 'GhaylStack/ghayl-shield' &&
+          ((github.event_name == 'push' && github.ref == 'refs/heads/codex/shield-release') ||
+           (github.event_name == 'pull_request' && github.base_ref == 'build/initial-foundation' &&
+            github.event.pull_request.head.repo.full_name == github.repository &&
+            github.head_ref == 'codex/shield-release')) &&
+          'ghayl-shield-disposable-source' || 'ubuntu-latest' }}
     timeout-minutes: 5
     outputs:
       ready: ${{ steps.check.outputs.ready }}
@@ -41,7 +49,15 @@ jobs:
     name: Solution and HTTP tests
     needs: source
     if: needs.source.outputs.ready == 'true'
-    runs-on: ubuntu-latest
+    # The owner starts a fresh, repository-specific runner for each approved release job.
+    # Forks, unrelated branches and manual hosted rechecks never use the laptop.
+    runs-on: >-
+      ${{ github.repository == 'GhaylStack/ghayl-shield' &&
+          ((github.event_name == 'push' && github.ref == 'refs/heads/codex/shield-release') ||
+           (github.event_name == 'pull_request' && github.base_ref == 'build/initial-foundation' &&
+            github.event.pull_request.head.repo.full_name == github.repository &&
+            github.head_ref == 'codex/shield-release')) &&
+          'ghayl-shield-disposable-backend' || 'ubuntu-latest' }}
     timeout-minutes: 25
     env:
       DOTNET_CLI_TELEMETRY_OPTOUT: '1'
@@ -92,7 +108,15 @@ jobs:
     name: Dashboard, admin and documentation
     needs: source
     if: needs.source.outputs.ready == 'true'
-    runs-on: ubuntu-latest
+    # The owner starts a fresh, repository-specific runner for each approved release job.
+    # Forks, unrelated branches and manual hosted rechecks never use the laptop.
+    runs-on: >-
+      ${{ github.repository == 'GhaylStack/ghayl-shield' &&
+          ((github.event_name == 'push' && github.ref == 'refs/heads/codex/shield-release') ||
+           (github.event_name == 'pull_request' && github.base_ref == 'build/initial-foundation' &&
+            github.event.pull_request.head.repo.full_name == github.repository &&
+            github.head_ref == 'codex/shield-release')) &&
+          'ghayl-shield-disposable-web' || 'ubuntu-latest' }}
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
