@@ -60,3 +60,17 @@ html[lang=en] .hero .intro h1{line-height:1.12;letter-spacing:-.037em}
 html[data-motion=off] *,html[data-motion=off] *::after,html[data-motion=off] *::before{animation:none!important;transition:none!important}
 @media(max-width:760px){.hero .intro h1{font-size:clamp(33px,8vw,47px)}.ls-stage{margin-top:10px}.ls-tabs button{font-size:15px}.ls-stage .ls-head{font-size:16px}.ls-stage .ls-code{font-size:11px}.ls-stage output{font-size:16px}.ls-node text{font-size:16px}.ls-calculator output span:last-child{min-height:auto}.ls-stage figcaption a{font-size:15px}.ls-stage figcaption span{font-size:13px}.ls-fields{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto!important}*,*::after,*::before{animation:none!important;transition:none!important}}
+
+/* Reserve the diagram and controls before the interactive example loads. */
+@media (scripting: enabled) {
+  .ls-board:empty::before {
+    content: "";
+    display: block;
+    aspect-ratio: 480 / 222;
+    margin-block: 3px 8px;
+  }
+  .ls-stage .ls-controls[hidden] {
+    display: block !important;
+    visibility: hidden;
+  }
+}
