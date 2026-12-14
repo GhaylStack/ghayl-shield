@@ -27,18 +27,27 @@ try {
     assert.equal(results.size, 3);
     for (const width of [320, 390, 768, 1024, 1440]) {
       await page.setViewportSize({ width, height: 900 });
+      assert.ok(await page.locator("nav .git").isVisible());
       assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `overflow at ${width}${lang}`);
     }
+    assert.equal(await page.locator(".hero + .strip img").count(), 8);
+    assert.equal(await page.locator(".hero a[href^='http://localhost']").count(), 0);
+    assert.equal(await page.locator("footer a[href^='http://localhost']").count(), 1);
+    assert.equal(await page.locator(".actions > a").first().getAttribute("href"), "#example");
     const zip = page.locator("[data-source-zip]");
     const product = await page.locator("[data-walk]").getAttribute("data-walk");
     assert.equal(await zip.getAttribute("href"),
-      "https://github.com/GhaylStack/ghayl-"+product+"/archive/refs/heads/codex/ghayl-experience.zip");
+      "https://github.com/GhaylStack/ghayl-"+product+"/archive/refs/heads/preview.zip");
     assert.equal(await page.locator("[data-start-source]").getAttribute("href"),"docs/"+lang+"/quickstart/index.html");
     const plain = await browser.newPage({ offline:true, javaScriptEnabled:false, viewport:{width:320,height:640} });
     await plain.goto(home.href);
     await plain.evaluate(() => document.fonts.ready);
     const download = plain.locator("[data-source-zip]");
     assert.equal(await download.getAttribute("href"), await zip.getAttribute("href"));
+    for (const action of await plain.locator(".actions a").all()) {
+      const button = await action.boundingBox();
+      assert.ok(button && button.y >= 0 && button.y + button.height <= 640);
+    }
     const box = await download.boundingBox();
     assert.ok(box && box.y >= 0 && box.y + box.height <= 640);
     assert.equal(await plain.locator("[data-demo]").getAttribute("href"),"#tour");
