@@ -37,13 +37,15 @@
     function update() {
       const selected = tour.querySelector("[data-shot][aria-pressed=true]")?.dataset.shot;
       const lang = selected === "ar" || selected === "en" ? selected : ar ? "ar" : "en";
-      if (shot.dataset.locale === lang) return;
+      const mode = document.documentElement.dataset.theme;
+      if (shot.dataset.locale === lang && shot.dataset.theme === mode) return;
+      shot.dataset.theme = mode;
       shot.dataset.locale = lang;
       const language = lang === "ar" ? t("Arabic", "العربية") : t("English", "الإنجليزية");
       shot.alt = scenes[product] + " · " + language;
       caption.textContent = language + " · " + sample;
       link.setAttribute("aria-label", expand + " · " + shot.alt + " · " + sample);
-      shot.src = link.href = "showcase/mobile-" + lang + ".png";
+      shot.src = link.href = "showcase/mobile-" + lang + "-" + mode + ".png";
     }
     // Keep the original desktop tour operable even if a local copy lacks a phone image.
     shot.addEventListener("error", () => {
@@ -57,6 +59,7 @@
     screens.append(figure);
     screens.setAttribute("data-paired", "");
     update();
+    document.addEventListener("ghayl:theme", update);
     const changes = new MutationObserver(update);
     for (const choice of tour.querySelectorAll("[data-shot]")) {
       changes.observe(choice, { attributes: true, attributeFilter: ["aria-pressed"] });
@@ -87,6 +90,16 @@
     const pan = dialog.querySelector(".phone-pan");
     const image = pan.querySelector("img");
     const heading = dialog.querySelector("strong");
+    const appearance = document.createElement("button");
+    appearance.type = "button";
+    appearance.dataset.tourTheme = "";
+    scale.before(appearance);
+    document.addEventListener("ghayl:theme", () => {
+      if (dialog.open) {
+        image.src = shot.src;
+        image.alt = shot.alt;
+      }
+    });
     close.textContent = t("Close", "إغلاق");
     pan.setAttribute("aria-label", t("Use the arrow keys to move around the screenshot.", "استخدم الأسهم للتنقّل داخل الصورة."));
     function zoom(large) {
@@ -114,6 +127,7 @@
       image.alt = shot.alt;
       heading.textContent = label + " · " + caption.textContent;
       dialog.showModal();
+      document.dispatchEvent(new Event("ghayl:controls"));
       zoom(false);
       pan.scrollTop = 0;
       close.focus();

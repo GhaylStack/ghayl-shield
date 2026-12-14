@@ -178,7 +178,7 @@ try {
       await page.locator(`[data-shot="${locale}"]`).press("Enter");
       await page.waitForFunction(code => document.querySelector(".phone-preview img").dataset.locale === code, locale);
       await image.evaluate(img => img.decode());
-      assert.equal(await image.getAttribute("src"), `showcase/mobile-${locale}.png`);
+      assert.equal(await image.getAttribute("src"), `showcase/mobile-${locale}-${await page.locator("html").getAttribute("data-theme")}.png`);
       assert.ok(await phone.isVisible());
       assert.ok(await image.evaluate(img => img.naturalWidth > 0 && img.alt.length > 0));
     }
@@ -231,10 +231,36 @@ try {
     assert.ok(await scene.evaluate(el=>el.getAnimations({subtree:true}).length>0));
     await page.emulateMedia({reducedMotion:"reduce"});
     await page.waitForFunction(() => !document.querySelector(".lab-view").getAnimations({subtree:true}).length);
-    await page.locator("#theme").click();
-    for (const mode of ["overview", "focus"]) {
-      await page.locator(`[data-view=${mode}]`).click();
-      await page.locator("#screen").evaluate(img => img.decode());
+    // A theme change must retain the selected view, screenshot language and zoom.
+    for (const view of ["overview", "focus"]) {
+      await page.locator(`[data-view=${view}]`).click();
+      const selected = await page.locator("[data-shot][aria-pressed=true]").getAttribute("data-shot");
+      for (let step = 0; step < 2; step++) {
+        const old = await page.locator("html").getAttribute("data-theme");
+        await page.locator("#theme").press("Enter");
+        const mode = old === "light" ? "dark" : "light";
+        assert.equal(await page.locator("html").getAttribute("data-theme"), mode);
+        assert.equal(await page.locator("#theme").getAttribute("data-icon"), mode === "light" ? "moon" : "sun");
+        assert.equal(await page.locator("#theme svg").count(), 1);
+        for (const [anchor, scene] of [["#full", view === "overview" ? "desktop" : "focus"], [".phone-preview", "mobile"]]) {
+          const expected = `showcase/${scene}-${selected}-${mode}.png`;
+          await page.locator(anchor+" img").evaluate(img => img.decode());
+          assert.equal(await page.locator(anchor+" img").getAttribute("src"), expected);
+          assert.equal(await page.locator(anchor).getAttribute("href"), expected);
+        }
+      }
+    }
+    for (const [link, popup] of [["#full", "#inspector"], [".phone-preview", "#phone-inspector"]]) {
+      await page.locator(link).click();
+      const original = await page.locator(popup+" img").getAttribute("src");
+      for (let i=0; i<2; i++) {
+        await page.locator(popup+" [data-tour-theme]").press("Enter");
+        await page.locator(popup+" img").evaluate(img => img.decode());
+        const preview = await page.locator(popup+" img").getAttribute("src");
+        assert.equal(preview, await page.locator(link).evaluate(a => a.href));
+        assert.equal(preview === original, i === 1);
+      }
+      await page.keyboard.press("Escape");
     }
     await page.keyboard.press("Control+k");
     await page.locator("#term").fill(lang === "ar" ? "الصّلاحيّات" : "permissions");

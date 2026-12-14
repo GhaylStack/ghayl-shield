@@ -29,3 +29,4 @@ dialog{color:var(--text);background:var(--bg);border:1px solid var(--line);borde
 .brand{min-width:0}.brand span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .brand svg{width:28px;height:28px;color:var(--accent);flex:none}.prose bdi,.prose code{overflow-wrap:anywhere}
 @media(max-width:530px){.docs-label,.version{display:none}.docs-header{gap:8px}.brand{flex-shrink:1}.language-switch,.icon-button{flex-shrink:0}}
+#theme svg,#theme-toggle svg{display:block;width:21px;height:21px;flex:none;overflow:visible;fill:none;stroke:currentColor;stroke-width:1.8}
