@@ -134,6 +134,19 @@
     const io=new IntersectionObserver(entries=>{for(const entry of entries)entry.target.classList.toggle('ls-visible',entry.isIntersecting)},{threshold:.1});
     scope.forEach(el=>io.observe(el));
   }else scope.forEach(el=>el.classList.add('ls-visible'));
+  // The hero shortcut should land on an operable field, even when the story wraps on a phone.
+  for (const link of document.querySelectorAll('a[href="#case"]')) {
+    link.addEventListener('click', event => {
+      if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
+      requestAnimationFrame(() => {
+        if (location.hash !== '#case') return;
+        inputs[0].focus({preventScroll:true});
+        if (window.innerWidth < 980 || window.innerHeight < 690) {
+          inputs[0].scrollIntoView({block:'center',behavior:'instant'});
+        }
+      });
+    });
+  }
   area.hidden=false;
   const mini=q('.ls-mini');
   mini.hidden=false;
