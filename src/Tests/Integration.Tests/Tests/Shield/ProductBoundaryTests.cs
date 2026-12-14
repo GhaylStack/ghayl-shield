@@ -1,3 +1,6 @@
+using GhaylShield.Modules.Auditing.Contracts;
+using GhaylShield.Modules.Auditing.Persistence;
+using Integration.Tests.Tests.Auditing;
 using static Integration.Tests.Infrastructure.OrganizationScenario;
 using Finbuckle.MultiTenant;
 using Finbuckle.MultiTenant.Abstractions;
@@ -643,7 +646,9 @@ public sealed class ProductBoundaryTests(GhaylWebApplicationFactory factory, ITe
         var bytes = Report(unitId);
         var payload = Convert.ToBase64String(bytes);
         await Send(outsider, "collect", HttpStatusCode.Forbidden, manifest: payload);
+        var importStarted = DateTime.UtcNow;
         await Send(owner, "collect", manifest: payload);
+        await AssertImportAuditAsync(tenant, importStarted);
         await Send(owner, "approve", invalid);
         await Send(reviewer, "return");
         await Send(reviewer, "disableSource");
@@ -669,6 +674,34 @@ public sealed class ProductBoundaryTests(GhaylWebApplicationFactory factory, ITe
         using var revoke = await owner.PostAsync($"/api/v1/organizations/units/{unitId}/grants/{reviewerGrant}/revoke", null);
         revoke.EnsureSuccessStatusCode();
         await Send(owner, "collect", HttpStatusCode.Forbidden, manifest: Convert.ToBase64String(Report(unitId)));
+    }
+
+    // No later requests are issued until the successful import has reached the asynchronous audit sink.
+    private async Task AssertImportAuditAsync(string tenantId, DateTime since)
+    {
+        using var scope = factory.Services.CreateScope();
+        var services = scope.ServiceProvider;
+        var tenant = await services.GetRequiredService<IMultiTenantStore<AppTenantInfo>>().GetAsync(tenantId);
+        services.GetRequiredService<IMultiTenantContextSetter>().MultiTenantContext = new MultiTenantContext<AppTenantInfo>(tenant);
+        var db = services.GetRequiredService<AuditDbContext>();
+        for (var attempt = 0; attempt < AuditTestHelper.DefaultPollAttempts; attempt++)
+        {
+            var events = await db.AuditRecords.AsNoTracking()
+                .Where(x => x.TenantId == tenantId && x.EventType == (int)AuditEventType.Activity && x.OccurredAtUtc >= since)
+                .Select(x => x.PayloadJson).ToListAsync();
+            foreach (var entry in events)
+            {
+                using var document = JsonDocument.Parse(entry);
+                var activity = document.RootElement;
+                if (activity.GetProperty("name").GetString() != Route || activity.GetProperty("statusCode").GetInt32() != 200)
+                    continue;
+                activity.TryGetProperty("requestPreview", out _).ShouldBeFalse();
+                activity.TryGetProperty("responsePreview", out _).ShouldBeFalse();
+                return;
+            }
+            await Task.Delay(AuditTestHelper.PollInterval);
+        }
+        throw new TimeoutException("No successful Shield import HTTP activity was persisted.");
     }
 
     private async Task MeasureScopedReadsAsync(HttpClient reviewer, HttpClient other, Guid unit, Guid otherUnit)

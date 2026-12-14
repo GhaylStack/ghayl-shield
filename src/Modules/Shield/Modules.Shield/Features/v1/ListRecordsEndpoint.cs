@@ -1,3 +1,4 @@
+using GhaylShield.Modules.Auditing.Contracts;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Routing;
 using GhaylShield.Framework.Shared.Identity.Authorization;
@@ -17,7 +18,7 @@ namespace GhaylShield.Modules.Shield.Features.v1;
 internal static class ListRecordsEndpoint
 {
     internal static RouteHandlerBuilder MapListRecordsEndpoint(this IEndpointRouteBuilder group) =>
-        group.MapGet("/records", ListAsync).WithName("ListShieldRecords").RequirePermission(ShieldPermissions.View);
+        group.MapGet("/records", ListAsync).WithName("ListShieldRecords").NoAuditBody().RequirePermission(ShieldPermissions.View);
 
     private static Task<IResult> ListAsync(ShieldDbContext db, ICurrentUser user,
         IMultiTenantContextAccessor<AppTenantInfo> accessor, IOrganizationParticipants participants,
@@ -35,7 +36,7 @@ internal static class ListRecordsEndpoint
 internal static class UpsertRecordEndpoint
 {
     internal static RouteHandlerBuilder MapUpsertRecordEndpoint(this IEndpointRouteBuilder group) =>
-        group.MapPost("/records", SaveAsync).WithName("SaveShieldRecord").RequirePermission(ShieldPermissions.Manage);
+        group.MapPost("/records", SaveAsync).WithName("SaveShieldRecord").NoAuditBody().RequirePermission(ShieldPermissions.Manage);
 
     private static Task<IResult> SaveAsync(Change request, ShieldDbContext db, ICurrentUser user,
         IMultiTenantContextAccessor<AppTenantInfo> accessor, IOrganizationParticipants participants, IUserProfileService profiles, HttpContext http, CancellationToken ct) =>
