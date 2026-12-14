@@ -12,6 +12,18 @@ public sealed class RulesTests
     private static readonly DateOnly Today = new(2026, 6, 10);
 
     [Fact]
+    public void WaitingVendorWindowUsesTheMuscatClearanceCutoff()
+    {
+        Assert.Equal(Today, Rules.Today(Now));
+        Assert.Equal(Today.AddDays(-1), Rules.Today(Now.AddTicks(-1)));
+        Assert.Equal((DateOnly.MinValue, Today), Records.VendorWindow("late", Today));
+        Assert.Equal((Today.AddDays(1), Today.AddDays(7)), Records.VendorWindow("week", Today));
+        Assert.Equal((DateOnly.MinValue, DateOnly.MaxValue), Records.VendorWindow("waiting", Today));
+        Assert.Null(Records.VendorWindow("cleared", Today));
+        Assert.Null(Records.VendorWindow("", Today));
+    }
+
+    [Fact]
     public void RemediationUsesOnlyScopedActionDatesAndOrdersBeforePaging()
     {
         var unit = Guid.NewGuid();

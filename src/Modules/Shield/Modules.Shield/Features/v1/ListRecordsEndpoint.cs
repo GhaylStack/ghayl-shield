@@ -23,11 +23,11 @@ internal static class ListRecordsEndpoint
         IMultiTenantContextAccessor<AppTenantInfo> accessor, IOrganizationParticipants participants,
         IUserPermissionService permissions, HttpContext http, CancellationToken ct, int page = 1, bool overdue = false, Guid? unitId = null, string? risk = null,
         Guid? owner = null, string? status = null, string? code = null, bool export = false, int? before = null, bool mine = false,
-        string? remediation = null)
+        string? remediation = null, string? vendorReview = null)
     {
         http.Response.Headers.CacheControl = "no-store";
         return Records.ListAsync(db, user, accessor, participants, permissions, http.User.HasClaim(c => c.Type == ClaimConstants.ActorSubject), ct,
-            page, overdue, unitId, risk, owner, status, code, export, before, mine, remediation);
+            page, overdue, unitId, risk, owner, status, code, export, before, mine, remediation, vendorReview);
     }
 
 }

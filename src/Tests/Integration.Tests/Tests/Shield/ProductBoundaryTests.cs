@@ -509,6 +509,88 @@ public sealed class ProductBoundaryTests(GhaylWebApplicationFactory factory, ITe
     }
 
     [Fact]
+    public async Task VendorReviewQueueFiltersBeforePagingAndExportAcrossAuthorizedUnits()
+    {
+        using var root = await _auth.CreateRootAdminClientAsync();
+        var tenant = $"vendor-{Guid.NewGuid():N}"[..14];
+        using var owner = await ProvisionAsync(root, tenant);
+        var type = await TypeAsync(owner);
+        var unit = await UnitAsync(owner, type);
+        var elsewhere = await UnitAsync(owner, type);
+        var (client, reviewerId) = await MemberAsync(owner, tenant, true);
+        using var reviewer = client;
+        var grant = await GrantAsync(owner, unit, reviewerId);
+        var (other, outsiderId) = await MemberAsync(owner, tenant, true);
+        using var outsider = other;
+        await GrantAsync(owner, elsewhere, outsiderId);
+
+        async Task<JsonElement> Queue(string query)
+        {
+            using var document = JsonDocument.Parse(await reviewer.GetStringAsync($"{Route}?vendorReview={query}"));
+            return document.RootElement.Clone();
+        }
+        var today = (await Queue("waiting")).GetProperty("today").Deserialize<DateOnly>();
+        async Task Assess(Guid unitId, Guid assigned, string code, int days)
+        {
+            using var created = await owner.PostAsJsonAsync(Route, new
+            {
+                unitId, reviewer = assigned, riskCode = "R1", code, version = 0,
+                action = "create", text = "Supplier", control = "Quarterly", due = today.AddDays(30)
+            });
+            created.EnsureSuccessStatusCode();
+            using var review = await owner.PostAsJsonAsync(Route, new
+            {
+                unitId, code, version = 1, action = "assessVendor", text = "Review",
+                vendor = "SUP-5", exposure = "limited", reference = "EV-42", due = today.AddDays(days)
+            });
+            review.EnsureSuccessStatusCode();
+        }
+        for (int i = 0; i < 21; i++)
+            await Assess(unit, reviewerId, $"C{i:D2}", i == 20 ? 7 : 8);
+        await Assess(elsewhere, outsiderId, "PRIVATE", 7);
+        var second = await Queue("waiting&page=2");
+        second.GetProperty("total").GetInt32().ShouldBe(21);
+        second.GetProperty("items").GetArrayLength().ShouldBe(1);
+        var week = await Queue("week&mine=true");
+        week.GetProperty("total").GetInt32().ShouldBe(1);
+        week.GetProperty("items")[0].GetProperty("code").GetString().ShouldBe("C20");
+        (await Queue("week&remediation=active")).GetProperty("total").GetInt32().ShouldBe(0);
+        (await Queue("late")).GetProperty("total").GetInt32().ShouldBe(0);
+        (await reviewer.GetAsync($"{Route}?vendorReview=other")).StatusCode.ShouldBe(HttpStatusCode.BadRequest);
+        (await reviewer.GetAsync($"{Route}?vendorReview=waiting&page=100001")).StatusCode.ShouldBe(HttpStatusCode.BadRequest);
+        var csv = await reviewer.GetStringAsync($"{Route}?vendorReview=week&export=true");
+        csv.ShouldContain("C20");
+        csv.ShouldNotContain("C19");
+        csv.ShouldNotContain("PRIVATE");
+
+        // Age the current assessment only on this disposable tenant. Its history stays unchanged.
+        var connectionString = factory.Services.GetRequiredService<Microsoft.Extensions.Options.IOptions<
+            GhaylShield.Framework.Shared.Persistence.DatabaseOptions>>().Value.ConnectionString;
+        await using var connection = new Npgsql.NpgsqlConnection(connectionString);
+        await connection.OpenAsync();
+        await using var expire = new Npgsql.NpgsqlCommand("""
+            UPDATE shield."Records" SET "Payload" = jsonb_set("Payload", '{vendor,reviewBy}', to_jsonb($1::date))
+            WHERE "TenantId" = $2 AND "UnitId" = $3 AND "Code" = 'C20'
+            """, connection);
+        expire.Parameters.AddWithValue(today);
+        expire.Parameters.AddWithValue(tenant);
+        expire.Parameters.AddWithValue(unit);
+        (await expire.ExecuteNonQueryAsync()).ShouldBe(1);
+        (await Queue("week")).GetProperty("total").GetInt32().ShouldBe(0);
+        (await Queue("late")).GetProperty("total").GetInt32().ShouldBe(1);
+        using var flag = await reviewer.PostAsJsonAsync(Route, new
+        {
+            unitId = unit, code = "C20", version = 2, action = "flagVendor", text = "Expired"
+        });
+        flag.EnsureSuccessStatusCode();
+        (await Queue("late")).GetProperty("total").GetInt32().ShouldBe(0);
+        (await Queue("waiting")).GetProperty("total").GetInt32().ShouldBe(20);
+        (await owner.PostAsync($"/api/v1/organizations/units/{unit}/grants/{grant}/revoke", null)).EnsureSuccessStatusCode();
+        (await Queue("waiting")).GetProperty("total").GetInt32().ShouldBe(0);
+        (await reviewer.GetStringAsync($"{Route}?vendorReview=waiting&export=true")).ShouldNotContain("C01");
+    }
+
+    [Fact]
     public async Task AuthorizedImportVendorAndLicensedMapStayScopedAndAudited()
     {
         using var root = await _auth.CreateRootAdminClientAsync();

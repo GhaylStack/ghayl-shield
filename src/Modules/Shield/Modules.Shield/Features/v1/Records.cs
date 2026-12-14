@@ -1,3 +1,4 @@
+using System.Globalization;
 using GhaylShield.Modules.Identity.Contracts.Services;
 using GhaylShield.Modules.Organizations.Contracts;
 using GhaylShield.Modules.Shield.Contracts.Authorization;
@@ -38,6 +39,16 @@ internal static class Records
         };
     }
 
+    // A waiting review can no longer be cleared on its ReviewBy date. The next seven
+    // days therefore start tomorrow, unlike remediation deadlines which include today.
+    internal static (DateOnly Start, DateOnly End)? VendorWindow(string mode, DateOnly today) => mode switch
+    {
+        "waiting" => (DateOnly.MinValue, DateOnly.MaxValue),
+        "late" => (DateOnly.MinValue, today),
+        "week" => (today.AddDays(1), today.AddDays(7)),
+        _ => null
+    };
+
     internal static IOrderedQueryable<Entry> OrderRecords(IQueryable<Entry> scoped, bool byDeadline) =>
         byDeadline
             ? scoped.OrderBy(x => x.TaskDue).ThenBy(x => x.Code).ThenBy(x => x.UnitId)
@@ -47,7 +58,7 @@ internal static class Records
         IMultiTenantContextAccessor<AppTenantInfo> accessor, IOrganizationParticipants participants,
         IUserPermissionService permissions, bool impersonated, CancellationToken ct, int page = 1, bool overdue = false, Guid? unitId = null, string? risk = null,
         Guid? owner = null, string? status = null, string? code = null, bool export = false, int? before = null, bool mine = false,
-        string? remediation = null)
+        string? remediation = null, string? vendorReview = null)
     {
         var tenant = accessor.MultiTenantContext.TenantInfo?.Id;
         if (!Allowed(tenant, user.GetTenant(), user.GetUserId())) return Results.Forbid();
@@ -86,6 +97,21 @@ internal static class Records
         }
         if (FilterRemediation(query, remediation, today) is not { } filtered) return Results.BadRequest();
         query = filtered;
+        if (vendorReview is not null)
+        {
+            if (before.HasValue || VendorWindow(vendorReview, today) is not { } window) return Results.BadRequest();
+            // Only the current assessment participates. DateOnly is stored as ISO yyyy-MM-dd
+            // in the JSONB payload. Keep filtering, totals, exports and paging in PostgreSQL.
+            var start = window.Start.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+            var end = window.End.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+            var matches = db.Database.SqlQuery<Guid>($"""
+                SELECT "Id" AS "Value" FROM shield."Records"
+                WHERE "TenantId" = {tenant} AND "UnitId" = ANY({ids})
+                  AND "Payload"->'vendor'->>'state' = 'waiting'
+                  AND ("Payload"->'vendor'->>'reviewBy') COLLATE "C" BETWEEN {start} AND {end}
+                """);
+            query = query.Where(x => matches.Contains(x.Id));
+        }
         if (before.HasValue)
         {
             if (!unitId.HasValue || code is null || before <= 0 || export) return Results.BadRequest();
@@ -107,7 +133,7 @@ internal static class Records
             db.Downloads.Add(new Download
             {
                 TenantId = tenant!, Actor = user.GetUserId(), At = TimeProvider.System.GetUtcNow(), Rows = records.Count,
-                Filters = JsonSerializer.Serialize(new { overdue, mine, unitId, risk, owner, status, code, remediation })
+                Filters = JsonSerializer.Serialize(new { overdue, mine, unitId, risk, owner, status, code, remediation, vendorReview })
             });
             await db.SaveChangesAsync(ct).ConfigureAwait(false);
             return Results.File(Report.Render(records), "text/csv; charset=utf-8", "shield.csv");
