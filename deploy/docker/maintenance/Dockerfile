@@ -5,7 +5,7 @@ RUN apk upgrade --no-cache busybox busybox-binsh libcrypto3 libssl3 ssl_client o
 FROM scratch AS valkey-alpine
 COPY --from=valkey-alpine-serviced / /
 ENV PATH="/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin" \
-    VALKEY_VERSION="16.7"
+    VALKEY_VERSION="9.2.1"
 LABEL org.opencontainers.image.source="https://github.com/valkey-io/valkey"
 WORKDIR /data
 EXPOSE 6379/tcp
