@@ -2,18 +2,19 @@
   <a href="https://ghaylstack.github.io/ghayl-shield/index.en.html"><img src="branding/showcase/cover.svg" width="100%" alt="Ghayl Shield — Governance, risks and controls"></a>
 </p>
 
-<p align="center"><strong>Give control evidence an independent review.</strong><br>
-A control owner can submit an evidence reference for independent review and follow the reasons for a return.</p>
+<p align="center"><strong>Take review findings through to follow-up.</strong><br>
+Connect a control to its risk, owner and evidence reference. When a reviewer returns it, the owner sees what needs fixing and when, without hunting through messages.</p>
 
 <p align="center">
-  <a href="https://ghaylstack.github.io/ghayl-shield/index.en.html#example"><strong>Try the interactive demo →</strong></a> ·
-  <a href="https://github.com/GhaylStack/ghayl-shield/archive/refs/heads/preview.zip"><strong>Download source ZIP</strong></a> ·
-  <a href="https://ghaylstack.github.io/ghayl-shield/docs/en/quickstart/"><strong>Run locally →</strong></a>
+  <a href="https://ghaylstack.github.io/ghayl-shield/index.en.html#case"><strong>Try the scenario →</strong></a> ·
+  <a href="https://github.com/GhaylStack/ghayl-shield/releases/download/source-2026.12/ghayl-shield-2026.12-source.zip"><strong>Download source ZIP</strong></a> ·
+  <a href="https://ghaylstack.github.io/ghayl-shield/index.en.html#start"><strong>Run locally →</strong></a>
+  · <a href="https://github.com/GhaylStack/ghayl-shield/releases/download/source-2026.12/ghayl-shield-2026.12-source.zip.sha256">SHA-256</a>
 </p>
 
 <p align="center">
   <a href="https://ghaylstack.github.io/ghayl-shield/index.en.html#modules">Features</a> ·
-  <a href="https://ghaylstack.github.io/ghayl-shield/index.en.html#case">Decision exercise</a> ·
+  <a href="https://ghaylstack.github.io/ghayl-shield/index.en.html#records">Sample records</a> ·
   <a href="https://ghaylstack.github.io/ghayl-shield/index.en.html#architecture">Architecture</a> ·
   <a href="https://ghaylstack.github.io/ghayl-shield/docs/en/">Developer handbook</a> ·
   <a href="START-HERE.md">Offline setup</a>
@@ -39,7 +40,9 @@ Use **Admin** for tenant settings and **Dashboard** for daily work. Open `/shiel
 
 ### Try it in your browser
 
-[Open the example](https://ghaylstack.github.io/ghayl-shield/index.en.html). Move the acceptance expiry date by one day and check how the control is classified at midnight in Muscat. Reset to start again. The sample uses fictional data and needs no account.
+**[Quarterly access review](https://ghaylstack.github.io/ghayl-shield/index.en.html#case)** · The reviewer returned last quarter’s access list. Inspect the replacement, check the due date and follow the impact of the review decision.
+
+[Additional exercise](https://ghaylstack.github.io/ghayl-shield/index.en.html#example). Move the acceptance expiry date by one day and check how the control is classified at midnight in Muscat. Reset to start again. The sample uses fictional data and needs no account.
 
 ### First task after local setup
 
@@ -75,9 +78,11 @@ Both web applications use an ASP.NET Core 11 API with tenant isolation and permi
 
 ### 1. Prepare your workspace
 
-Extract the [source ZIP](https://github.com/GhaylStack/ghayl-shield/archive/refs/heads/preview.zip) into a short path. Open `site/index.en.html` for the offline demo. To start the full application, use an isolated development environment. Install .NET SDK 11.0.101, Node.js 26.14.0 and Docker with Linux containers.
+Download the [2026.12 source](https://github.com/GhaylStack/ghayl-shield/releases/download/source-2026.12/ghayl-shield-2026.12-source.zip) and its [checksum](https://github.com/GhaylStack/ghayl-shield/releases/download/source-2026.12/ghayl-shield-2026.12-source.zip.sha256). [Verify the ZIP](START-HERE.md) before extraction.
 
-Start Docker first. Back up persistent data and keys before upgrading.
+Extract the ZIP into a short path. Open `site/index.en.html` for the offline demo. To start the full application, use an isolated development environment. Install .NET SDK 11.0.101, Node.js 26.14.0 and Docker with Linux containers. The bundled guide reflects the release. The [newer scenario](https://ghaylstack.github.io/ghayl-shield/index.en.html#case) is available online.
+
+Start Docker first. Before upgrading, back up persistent data and keys and review the [database ownership instructions](deploy/docker/README.md).
 
 ### 2. Check and run the source checkout
 
@@ -101,7 +106,11 @@ Use a non-root tenant. Grant View and Manage to the owner and the independent re
 
 ## Release quality
 
-[GitHub Actions](https://github.com/GhaylStack/ghayl-shield/actions) · [Acceptance criteria](docs/ACCEPTANCE.md) · [Test evidence](docs/TEST-EVIDENCE.md) · [Release checklist](RELEASE-CHECKLIST.md)
+The [2026.12 source release](https://github.com/GhaylStack/ghayl-shield/releases/tag/source-2026.12) passed seven isolated checks, including database permissions and a write after restore. Site integrations, physical devices and live infrastructure were outside their scope.
+
+[Application tests](https://github.com/GhaylStack/ghayl-shield/actions/runs/49371783863) · [Deployment and recovery](https://github.com/GhaylStack/ghayl-shield/actions/runs/49371783942)
+
+[GitHub Actions](https://github.com/GhaylStack/ghayl-shield/actions) · [Acceptance criteria](docs/ACCEPTANCE.md) · [Historical test notes](docs/TEST-EVIDENCE.md) · [Release checklist](RELEASE-CHECKLIST.md)
 
 Before deployment, review the [known limitations](KNOWN-LIMITATIONS.md) and the [HTTPS deployment guide](docs/DEPLOY-HTTPS.md). Validate secrets, backups and recovery on the target system.
 
@@ -117,7 +126,7 @@ Before deployment, review the [known limitations](KNOWN-LIMITATIONS.md) and the 
 
 Build the local handbook with `npm ci --ignore-scripts` then `npm run docs:build`. Open `site/index.en.html`.
 
-[Competitor research](docs/research/competitors.md) · [Verification status](docs/TEST-EVIDENCE.md) · [GhaylStack 1.1.0](https://github.com/GhaylStack/ghaylstack/tree/8de49efb83121816f5842628946ce6a6096fc94b)
+[Competitor research](docs/research/competitors.md) · [Historical test notes](docs/TEST-EVIDENCE.md) · [GhaylStack 1.1.0](https://github.com/GhaylStack/ghaylstack/tree/8de49efb83121816f5842628946ce6a6096fc94b)
 
 [MIT license](LICENSE) · [NOTICE](NOTICE) · [Third-party notices](THIRD-PARTY-NOTICES.md)
 

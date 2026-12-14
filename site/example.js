@@ -120,10 +120,4 @@
   input.addEventListener("input", () => select(current, !!control.steps));
   select(1);
   lab.hidden = false;
-  const demo = document.querySelector("[data-demo]");
-  demo.href = "#example";
-  demo.addEventListener("click", event => {
-    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-    requestAnimationFrame(() => buttons[current].focus({preventScroll:true}));
-  });
 })();
