@@ -1,0 +1,27 @@
+name: Compose acceptance
+on:
+  workflow_dispatch:
+  pull_request:
+    branches: [preview]
+    paths:
+      - '.github/scripts/compose-acceptance.py'
+      - '.github/workflows/compose-acceptance.yml'
+      - 'deploy/docker/**'
+      - '**/Dockerfile'
+permissions:
+  contents: read
+
+jobs:
+  compose:
+    name: Production container restart
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Build, migrate and restart the isolated production stack
+        run: python3 .github/scripts/compose-acceptance.py
