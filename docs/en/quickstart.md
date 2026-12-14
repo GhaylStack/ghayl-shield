@@ -1,25 +1,21 @@
-# Quick start
+# Start Ghayl Shield
 
-Run the local stack and open the organization dashboard with a test tenant.
+## Try the sample
 
-## Choose a package
+[Open the interactive tour](https://ghaylstack.github.io/ghayl-shield/index.en.html#tour) without an account or install. For offline use, [download the source ZIP](https://github.com/GhaylStack/ghayl-shield/archive/refs/heads/codex/ghayl-experience.zip), extract it to a short path and open `site/index.en.html`. The demo runs in your browser with sample data.
 
-Both archives contain the offline guide under `site/index.html`. Verify SHA-256 against a trusted digest. The Windows x64 binary ZIP requires configured storage, database, secrets and hosting. It contains no source launcher. A branch checkout may differ from the pinned source ZIP.
+## Start the application
 
-For a one-command first start on Windows x64, use the matching review companion when supplied. Extract Ghayl-Launch to a short private directory. Place the unopened **source** ZIP beside `launch.py`. Install the prerequisites below and Python 3.11 or newer. Use a fresh local account and Linux Docker engine, a trusted development HTTPS certificate and an approved script policy.
-
-```powershell
-py -3 -I launch.py shield --start-fresh
-```
-
-Startup restores dependencies from package registries, creates persistent volumes and runs migrations. Use an isolated engine with no prior data. Direct source startup omits the companion's isolation checks. Use the Dashboard address printed by Aspire and open `/shield`. The product page trial link requires a separate running review host. Opening the page does not start services.
+This is a development source snapshot. To run the API, Admin and Dashboard, use an isolated environment with synthetic data. First startup downloads packages, creates persistent volumes and runs database migrations. Back up existing data and keys before upgrades.
 
 ## Prerequisites
 
-.NET SDK 11.0.101 · Node.js 26.14.0 · Docker (Linux) · Git
+.NET SDK 11.0.101 · Node.js 26.14.0 · Docker (Linux)
+
+For Git, run the first two commands to clone the preview. For ZIP, open the extracted folder and start with `dotnet --version`.
 
 ```sh
-git clone --branch codex/shield-release https://github.com/GhaylStack/ghayl-shield.git
+git clone --branch codex/ghayl-experience https://github.com/GhaylStack/ghayl-shield.git
 cd ghayl-shield
 dotnet --version
 node --version
@@ -30,7 +26,7 @@ Check for the generated solution `src/GhaylShield.slnx` and the migration `Initi
 
 ## Start one launcher
 
-- Windows PowerShell · `.\run-local.ps1`
+- Windows · `.\run-local.cmd -CheckOnly` → `.\run-local.cmd`
 - Linux / macOS · `bash run-local.sh`
 
 Open the Aspire dashboard URL printed in the terminal. Wait for DbMigrator to complete, then open the Dashboard and API links shown in Resources. Assigned ports take precedence over these defaults.

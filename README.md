@@ -1,31 +1,22 @@
+<p align="center"><a href="README.ar.md" lang="ar">العربية</a></p>
+
 <p align="center">
-  <a href="http://localhost:21453/?lang=en"><img src="branding/showcase/cover.svg" width="100%" alt="Ghayl Shield — Governance, risks and controls"></a>
+  <a href="https://ghaylstack.github.io/ghayl-shield/index.en.html"><img src="branding/showcase/cover.svg" width="100%" alt="Ghayl Shield — Governance, risks and controls"></a>
 </p>
 
 <p align="center"><strong>Give control evidence an independent review.</strong><br>
 A control owner can submit an evidence reference for independent review and follow the reasons for a return.</p>
 
-<p align="center">
-  <a href="http://localhost:21450/login?culture=en-US"><strong>Open the local trial →</strong></a> ·
-  <a href="docs/en/quickstart.md"><strong>Run locally →</strong></a>
+<p align="center" dir="ltr">
+  <a href="https://ghaylstack.github.io/ghayl-shield/index.en.html#tour"><strong>Try in browser</strong></a> &nbsp; · &nbsp;
+  <a href="https://github.com/GhaylStack/ghayl-shield/archive/refs/heads/codex/ghayl-experience.zip"><strong>Download source ZIP</strong></a> &nbsp; · &nbsp;
+  <a href="docs/en/quickstart.md"><strong>Run locally</strong></a>
+  <br><sub>Interactive sample · No account needed · Development preview</sub>
 </p>
-
-<p align="center">
-  <a href="http://localhost:21453/?lang=en">Product site</a> ·
-  <a href="docs/en/product.md">Product tour</a> ·
-  <a href="http://localhost:21453/docs/en/">Local handbook</a> ·
-  <a href="DEVELOPMENT.md">Developer guide</a>
-</p>
-
-<p align="center">
-  <a href="https://github.com/GhaylStack/ghayl-shield/actions/workflows/ci.yml"><img alt="Product CI" src="https://github.com/GhaylStack/ghayl-shield/actions/workflows/ci.yml/badge.svg?branch=codex%2Fshield-release"></a>
-</p>
-
-<p align="center"><strong>English</strong> · <a href="README.ar.md">العربية</a> · <a href="RELEASE-CHECKLIST.md">Private development build</a></p>
 
 ## Explore Ghayl Shield
 
-[![Ghayl Shield · Governance, risks and controls](site/showcase/en.webp)](site/showcase/en.webp)
+[![Ghayl Shield · Governance, risks and controls](site/showcase/en.webp)](https://ghaylstack.github.io/ghayl-shield/index.en.html#tour)
 
 <p align="center">
   <a href="site/showcase/en.webp">English</a> ·
@@ -33,11 +24,9 @@ A control owner can submit an evidence reference for independent review and foll
   <a href="docs/en/architecture.md">Architecture</a>
 </p>
 
-Use **Admin** for tenant settings and **Dashboard** for daily work. Open [`/shield`](http://localhost:21450/shield) after signing in.
+Use **Admin** for tenant settings and **Dashboard** for daily work. Open `/shield` after signing in.
 
-### Try it in your browser
-
-The local trial links work while the trial services are running on this computer. Sign in with a test account and use synthetic data only.
+### First task after local setup
 
 Submit EV-007 as the owner of AC-1. Deny self-review and have the assigned reviewer return the evidence with a reason.
 
@@ -71,7 +60,7 @@ Both web applications use an ASP.NET Core 11 API with tenant isolation and permi
 
 ### 1. Prepare your workspace
 
-Use the prepared checkout with the generated solution and migration. Install .NET SDK 11.0.101, Node.js 26.14.0 and Docker with Linux containers.
+Extract the [source ZIP](https://github.com/GhaylStack/ghayl-shield/archive/refs/heads/codex/ghayl-experience.zip) into a short path. Open `site/index.en.html` for the offline demo. To start the full application, use an isolated development environment. Install .NET SDK 11.0.101, Node.js 26.14.0 and Docker with Linux containers.
 
 Start Docker first. Back up persistent data and keys before upgrading.
 
@@ -106,12 +95,12 @@ Before deployment, review the [known limitations](KNOWN-LIMITATIONS.md) and the 
 | I want to… | Go to |
 | --- | --- |
 | Start or troubleshoot | [Introduction](docs/en/introduction.md) · [Quick start](docs/en/quickstart.md) · [Windows guide](docs/WINDOWS-LOCAL.md) |
-| Use the app | [User guide](docs/en/product.md) · [Local handbook](http://localhost:21453/docs/en/) |
+| Use the app | [User guide](docs/en/product.md) · [Online handbook](https://ghaylstack.github.io/ghayl-shield/docs/en/) |
 | Develop and test | [Development](docs/en/development.md) · [Testing](docs/en/testing.md) |
 | Deploy and recover | [Deployment](docs/en/deployment.md) · [Progress](PROGRESS.md) |
 | Report a problem | [Issues](https://github.com/GhaylStack/ghayl-shield/issues) · [Security](SECURITY.md) |
 
-Build the local handbook with `npm install --ignore-scripts` then `npm run docs:build`. Open `site/index.html`.
+Build the local handbook with `npm ci --ignore-scripts` then `npm run docs:build`. Open `site/index.en.html`.
 
 [Competitor research](docs/research/competitors.md) · [Verification status](docs/TEST-EVIDENCE.md) · [GhaylStack 1.1.0](https://github.com/GhaylStack/ghaylstack/tree/8de49efb83121816f5842628946ce6a6096fc94b)
 

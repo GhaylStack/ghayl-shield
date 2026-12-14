@@ -20,4 +20,4 @@ PostgreSQL enforces uniqueness of the normalized code within a tenant and unit. 
 
 The API and DbMigrator share module registration. Apply migrations through DbMigrator. Use Contracts for cross-module references.
 
-[GitHub](https://github.com/GhaylStack/ghayl-shield/tree/codex/shield-release/src/Modules/Shield) · [Development](development.md)
+[GitHub](https://github.com/GhaylStack/ghayl-shield/tree/codex/ghayl-experience/src/Modules/Shield) · [Development](development.md)

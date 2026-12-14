@@ -14,4 +14,4 @@
 
 `Permissions.Shield.Records.View` · `Permissions.Shield.Records.Manage`
 
-يحتوي مستودع التطوير الخاص على مصدر التطبيق المستقل ويعتمد على النسخة المثبتة من [GhaylStack 1.1.0](https://github.com/GhaylStack/ghaylstack/tree/8de49efb83121816f5842628946ce6a6096fc94b). [GitHub](https://github.com/GhaylStack/ghayl-shield) · [التشغيل السريع](quickstart.md)
+يحتوي مستودع التطوير على مصدر التطبيق المستقل ويعتمد على النسخة المثبتة من [GhaylStack 1.1.0](https://github.com/GhaylStack/ghaylstack/tree/8de49efb83121816f5842628946ce6a6096fc94b). [GitHub](https://github.com/GhaylStack/ghayl-shield) · [التشغيل السريع](quickstart.md)

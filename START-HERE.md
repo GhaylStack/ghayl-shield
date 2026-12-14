@@ -1,15 +1,17 @@
-# GhaylStack guides | أدلة غَيْل
+# Ghayl Shield · غيل شيلد
 
-Use these guides after creating a GhaylStack project. The commands and URLs in your generated project may differ from the platform examples.
+[جرّب في المتصفّح](https://ghaylstack.github.io/ghayl-shield/#tour) · [Try in browser](https://ghaylstack.github.io/ghayl-shield/index.en.html#tour) · [المصدر · Source ZIP](https://github.com/GhaylStack/ghayl-shield/archive/refs/heads/codex/ghayl-experience.zip)
 
-استخدم هذه الأدلة بعد إنشاء مشروعك باستخدام غَيْل. قد تختلف أسماء المشاريع وعناوين التشغيل عن الأمثلة الواردة في توثيق المنصة.
+## العربية
 
-- [Quick start (English)](https://ghaylstack.github.io/docs/en/quickstart/) · [البدء السريع بالعربية](https://ghaylstack.github.io/docs/ar/quickstart/)
-- [Project documentation index | فهرس أدلة المشروع](docs/README.md)
-- [Supported environments and limitations | البيئات والقيود](KNOWN-LIMITATIONS.md)
-- [Database setup and migrations | قاعدة البيانات](deploy/docker/postgres/README.md)
-- [License and third-party attributions | التراخيص](THIRD-PARTY-NOTICES.md)
+1. للتجربة دون اتصال، فكّ الملف وافتح `site/index.html`. يعمل المثال ببيانات تجريبية دون حساب.
+2. لتشغيل التطبيق كاملًا، جهّز Docker بحاويات لينكس و‎.NET SDK 11.0.101 وNode.js 26.14.0 في بيئة تطوير منفصلة. راجع [دليل التشغيل](docs/ar/quickstart.md) قبل البدء.
+3. بعد تشغيل الخدمات، افتح لوحة المؤسسة من Aspire وسجّل الدخول بحساب تجريبي ثم انتقل إلى `/shield`. راجع [الدليل](docs/ar/product.md) و[القيود](docs/ar/known-limitations.md).
 
-For a deployed system, use actual production credentials and HTTPS rather than development sample settings.
+## English
 
-عند النشر الفعلي، استخدم بيانات اعتماد خاصة بالإنتاج وشهادات HTTPS حقيقية، ولا تعتمد على الإعدادات التجريبية.
+1. For an offline sample, extract the ZIP and open `site/index.en.html`. No account needed.
+2. For the full development build, prepare Docker with Linux containers, .NET SDK 11.0.101 and Node.js 26.14.0 in an isolated workspace. Follow the [setup instructions](docs/en/quickstart.md).
+3. Open Dashboard from Aspire, sign in with a test account and open `/shield`. Check the [user guide](docs/en/product.md) and [limitations](docs/en/known-limitations.md).
+
+[Security](SECURITY.md) · [License](LICENSE) · [Notice](NOTICE) · [Attributions](THIRD-PARTY-NOTICES.md)
