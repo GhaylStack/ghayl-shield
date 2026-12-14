@@ -6,7 +6,7 @@ import { toast } from "sonner";
 import { Hash, Lock, MessageCircle, Users2, X } from "lucide-react";
 import { ChannelType, type ChannelDto, type MessageDto } from "@/api/chat";
 import { useAuth } from "@/auth/use-auth";
-import { useRealtimeEvent } from "@/realtime/realtime-context";
+import { useRealtimeEvent } from "@/realtime/use-realtime";
 import { useUserDisplay } from "@/lib/use-user-display";
 import { Avatar } from "@/components/ui/avatar";
 import { cn } from "@/lib/cn";

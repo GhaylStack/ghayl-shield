@@ -143,7 +143,32 @@ test.describe("tenant create dialog", () => {
       adminEmail: "admin@acme.example",
       adminPassword: "Sup3rSecret!",
       issuer: "acme-corp",
+      planKey: "free",
     });
+  });
+
+  test("clears the tenant preview and restores the cached default plan on reopen", async ({ page }) => {
+    await page.goto("/tenants");
+    const open = page.getByRole("button", { name: "New tenant", exact: true });
+    const dialog = page.getByRole("dialog");
+    await open.click();
+    const plan = dialog.getByText(/^Free ·/).first();
+    await expect(plan).toBeVisible();
+    await dialog.getByLabel(/^Display name/).fill("First Tenant");
+    await dialog.getByLabel(/^Admin email/).fill("first@example.test");
+    await expect(dialog.getByText("first@example.test", { exact: true })).toBeVisible();
+    await dialog.getByRole("button", { name: /^Advanced/ }).click();
+    const issuer = dialog.getByLabel(/^JWT issuer/);
+    await issuer.fill("manual-issuer");
+    await dialog.getByLabel(/^Display name/).fill("Updated Tenant");
+    await expect(dialog.getByLabel(/^Identifier/)).toHaveValue("updated-tenant");
+    await expect(issuer).toHaveValue("manual-issuer");
+    await dialog.getByRole("button", { name: "Cancel" }).click();
+    await open.click();
+    await expect(dialog.getByLabel(/^Display name/)).toHaveValue("");
+    await expect(dialog.getByLabel(/^Admin email/)).toHaveValue("");
+    await expect(dialog.getByText("first@example.test", { exact: true })).toHaveCount(0);
+    await expect(plan).toBeVisible();
   });
 
   test("unlocking the identifier lets you type a custom slug", async ({ page }) => {

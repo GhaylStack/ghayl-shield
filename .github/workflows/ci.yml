@@ -150,7 +150,7 @@ jobs:
           for app in dashboard admin; do
             npm ci --prefix "clients/$app" --no-audit --no-fund
             npm run build --prefix "clients/$app"
-            npm run lint --prefix "clients/$app"
+            npm run lint --prefix "clients/$app" -- --max-warnings=0
           done
       - name: Product browser tests with screenshots
         working-directory: clients/dashboard
@@ -180,3 +180,29 @@ jobs:
             clients/dashboard/product-report.json
           if-no-files-found: warn
           retention-days: 7
+
+  archive:
+    name: Clean archive and live sign-in
+    needs: source
+    if: >-
+      github.event_name == 'pull_request' && github.base_ref == 'preview' &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      needs.source.outputs.ready == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    env:
+      DOTNET_CLI_TELEMETRY_OPTOUT: '1'
+      DOTNET_NOLOGO: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73
+        with:
+          global-json-file: global.json
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: '26.14.0'
+          package-manager-cache: false
+      - name: Run the Linux launcher and authenticate both clients from a fresh ZIP
+        run: bash .github/scripts/check-archive-runtime.sh

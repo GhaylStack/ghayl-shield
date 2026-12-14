@@ -1,8 +1,7 @@
+import { MobileNavContext, useMobileNav } from "./mobile-nav-context";
 ﻿import { BRAND_WORDMARK } from "@/lib/brand-wordmark";
 import {
-  createContext,
   useCallback,
-  useContext,
   useMemo,
   useState,
   type ReactNode,
@@ -35,19 +34,6 @@ import type { NavSection } from "@/components/layout/nav-items";
  *     <MobileNavTrigger />    ← the hamburger (place in Topbar)
  *   </MobileNavProvider>
  */
-
-type MobileNavContextValue = {
-  open: boolean;
-  setOpen: (next: boolean) => void;
-};
-
-const MobileNavContext = createContext<MobileNavContextValue | null>(null);
-
-export function useMobileNav() {
-  const ctx = useContext(MobileNavContext);
-  if (!ctx) throw new Error("useMobileNav must be used within MobileNavProvider");
-  return ctx;
-}
 
 export function MobileNavProvider({ children }: { children: ReactNode }) {
   const [open, setOpen] = useState(false);

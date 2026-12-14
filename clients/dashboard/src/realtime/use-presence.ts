@@ -1,6 +1,6 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { getPresence } from "@/api/chat";
-import { useRealtimeEvent } from "@/realtime/realtime-context";
+import { useRealtimeEvent } from "@/realtime/use-realtime";
 
 /**
  * Resolves a user id to a live online/offline boolean.

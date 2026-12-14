@@ -38,7 +38,7 @@ import { TypingIndicator } from "@/pages/chat/typing-indicator";
 import { channelTitle } from "@/pages/chat/chat-utils";
 import { cn } from "@/lib/cn";
 import { useUserDisplay } from "@/lib/use-user-display";
-import { useRealtime } from "@/realtime/realtime-context";
+import { useRealtime } from "@/realtime/use-realtime";
 
 /**
  * /chat — top-level chat shell.

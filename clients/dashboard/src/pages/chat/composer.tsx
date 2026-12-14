@@ -6,7 +6,7 @@ import { toast } from "sonner";
 import { ChannelType, sendMessage, type ChannelTypeValue, type MessageDto } from "@/api/chat";
 import { getFileDownloadUrl, Visibility } from "@/api/files";
 import { searchUsers, type UserDto } from "@/api/identity";
-import { useRealtime } from "@/realtime/realtime-context";
+import { useRealtime } from "@/realtime/use-realtime";
 import { formatBytes, useFileUpload } from "@/hooks/use-file-upload";
 import { cn } from "@/lib/cn";
 import { useUserDisplay } from "@/lib/use-user-display";

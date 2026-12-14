@@ -47,7 +47,7 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { EntityDetailSection } from "@/components/list";
 import { useAuth } from "@/auth/use-auth";
-import { useSseEvents, useSseStatus, type SseEvent, type SseStatus } from "@/sse/sse-context";
+import { useSseEvents, useSseStatus, type SseEvent, type SseStatus } from "@/sse/use-sse";
 import i18n from "@/i18n";
 import { formatDate, formatNumber } from "@/lib/list-helpers";
 import { cn } from "@/lib/cn";

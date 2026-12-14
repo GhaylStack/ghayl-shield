@@ -27,7 +27,7 @@ import { RealtimeStatusPill } from "@/components/realtime/realtime-status-pill";
 import { cn } from "@/lib/cn";
 import { useUserDisplay } from "@/lib/use-user-display";
 import { usePresence } from "@/realtime/use-presence";
-import { useRealtimeEvent } from "@/realtime/realtime-context";
+import { useRealtimeEvent } from "@/realtime/use-realtime";
 import { channelTitle } from "@/pages/chat/chat-utils";
 
 /**

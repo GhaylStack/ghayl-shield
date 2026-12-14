@@ -17,7 +17,7 @@ import {
   Sun,
   UserRound,
 } from "lucide-react";
-import { useCommandPalette } from "@/components/command-palette/command-palette";
+import { useCommandPalette } from "@/components/command-palette/use-command-palette";
 import { MobileNavTrigger } from "@/components/layout/mobile-nav";
 import { ChatUnreadBadge } from "@/components/notifications/chat-unread-badge";
 import { NotificationBell } from "@/components/notifications/notification-bell";
@@ -45,8 +45,8 @@ import { refreshAccessToken } from "@/lib/api-client";
 import { formatNumber } from "@/lib/list-helpers";
 import i18n, { changeLanguage, supportedLanguage, SUPPORTED } from "@/i18n";
 import { useAuth } from "@/auth/use-auth";
-import { useSseStatus } from "@/sse/sse-context";
-import { useTheme } from "@/components/theme/theme-provider";
+import { useSseStatus } from "@/sse/use-sse";
+import { useTheme } from "@/components/theme/use-theme";
 import { cn } from "@/lib/cn";
 
 // ─────────────────────────────────────────────────────────────────────

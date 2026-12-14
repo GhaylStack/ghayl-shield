@@ -93,12 +93,8 @@ if (-not (Get-Command 'docker.exe' -ErrorAction SilentlyContinue)) {
 
 # npm adds several project-specific .bin directories before invoking cmd.exe.
 if ($clients.Count -gt 0 -and $env:PATH.Length -ge 7500) {
-    if ($Recover) {
-        $env:PATH = Get-LocalToolPath
-        Write-Host "[OK] Short PATH for this launch only / اختُصر مسار الأدوات لهذا التشغيل فقط."
-    } else {
-        Write-Warning 'Long PATH may hide Vite or tsc from npm. Try .\run-local.cmd -Recover / مسار الأدوات طويل. جرّب أمر الاستعادة.'
-    }
+    $env:PATH = Get-LocalToolPath
+    Write-Host "[OK] Short PATH for this launch only / اختُصر مسار الأدوات لهذا التشغيل فقط."
 }
 $dockerPath = (Get-Command docker.exe -CommandType Application | Select-Object -First 1).Source
 $dockerOs = Wait-LocalDockerEngine -DockerPath $dockerPath -Recover:$Recover

@@ -17,7 +17,7 @@ import {
   type ChannelMemberDto,
   type MessageDto,
 } from "@/api/chat";
-import { useRealtimeEvent } from "@/realtime/realtime-context";
+import { useRealtimeEvent } from "@/realtime/use-realtime";
 import { canMerge, dayKey, dayRuleLabel } from "@/pages/chat/chat-utils";
 import { Message } from "@/pages/chat/message";
 
