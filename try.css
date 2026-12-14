@@ -1,0 +1,174 @@
+.try-grid{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin-top:28px}.try-grid article{background:var(--panel);border:1px solid var(--line);border-radius:22px 7px;padding:28px;min-width:0}.try-grid h3{font-size:30px;line-height:1.4;letter-spacing:-.4px}.try-grid p{font-size:18px}.try-label{font-size:13px;font-weight:700;color:var(--accent);letter-spacing:.5px}.try-grid .try-note{font-size:14px;margin-top:20px;max-width:420px}.try-poster{display:block;position:relative;margin-top:20px}.try-poster img{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:10px}.try-poster span{position:absolute;inset:0;margin:auto;width:54px;height:54px;display:grid;place-items:center;border-radius:50%;background:#45dde4;color:#071827;font-size:22px;box-shadow:0 4px 18px #0006}.try-grid article:first-child{display:flex;flex-direction:column;align-items:flex-start;justify-content:center}.try-grid article:first-child h3{font-size:38px}.try-grid .secondary{font-size:16px}[dir=rtl] .try-grid h3{letter-spacing:0}@media(max-width:760px){.try-grid{grid-template-columns:1fr}.try-grid article{padding:24px}.try-grid article:first-child h3{font-size:32px}.try-grid h3{font-size:27px}.try-grid p{font-size:17px}}@media(max-width:400px){.try-grid article{padding:20px}}
+
+
+.stack-start,.stack-foot,.stack-brand,.stack-links,.stack-start .cta{display:flex;align-items:center}
+.stack-start,.stack-foot{justify-content:space-between;gap:24px}
+.stack-start{margin:clamp(36px,5vw,72px) auto 80px;padding:clamp(22px,4vw,46px);border:1px solid var(--line);border-radius:14px;background:linear-gradient(115deg,#12b8c418,transparent 80%),var(--panel)}
+.stack-start strong{color:var(--accent);font-size:14px}
+.stack-start h2{font-size:clamp(26px,3vw,36px);line-height:1.35;margin:12px 0;text-align:start}
+.stack-start p{max-width:620px;margin:0;line-height:1.9;color:var(--muted)}
+.stack-start .cta{gap:14px;margin:0;padding:11px 21px;border:0;border-radius:10px;white-space:nowrap;font-size:16px}
+.stack-foot{border-top:1px solid var(--line);padding:30px 0;color:var(--muted);font-size:13px}
+.stack-brand{direction:ltr;gap:10px;color:var(--fg);font-weight:750;font-size:15px}
+.stack-links{flex-wrap:wrap;gap:4px 16px;justify-content:flex-end;max-width:51%}
+.stack-links a{color:inherit;white-space:nowrap;display:inline-flex;align-items:center;min-height:32px}
+.stack-links a:hover{color:var(--accent);text-decoration:underline}
+@media(max-width:940px){.stack-foot{flex-direction:column;gap:12px}.stack-links{max-width:100%;justify-content:center}}
+@media(max-width:720px){.stack-start{flex-direction:column;align-items:flex-start;margin-bottom:44px}}
+
+/* Keep the two primary actions and the wadi artwork ahead of supporting links. */
+.try-actions {
+  display:flex; flex-wrap:wrap; gap:12px; margin-block:24px 18px;
+}
+.hero .try-actions a, .try-grid :is(.cta,.secondary), .stack-start .cta {
+  display:inline-flex; align-items:center; justify-content:center; gap:12px;
+  min-height:48px; line-height:1.4; border-radius:10px;
+}
+.hero .try-actions a {margin:0}
+.try-grid :is(.cta,.secondary) {max-width:100%; margin-inline:0; text-align:center}
+.action-arrow {flex:none}
+[dir=rtl] :is(.action-arrow,.stack-start .cta svg) {transform:scaleX(-1)}
+.hero-resources {
+  display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center;
+  gap:4px 10px; max-width:min(95%,530px); padding-top:10px;
+  border-top:1px solid var(--line);
+}
+.hero .hero-resources :is(a,button) {
+  display:inline-flex; align-items:center; justify-content:center; gap:6px;
+  margin:0; padding:0; border:0; min-height:40px; font-size:15px; font-weight:500;
+  line-height:1.45; color:var(--muted); background:none; white-space:normal;
+  text-underline-offset:4px;
+}
+.hero .hero-resources :is(a,button):is(:hover,:focus-visible) {
+  color:var(--accent); text-decoration:underline;
+}
+.hero-resources > a svg {color:var(--accent); flex:none}
+.hero-resources button svg {width:16px; transition:transform .2s}
+.hero .hero-resources button[aria-expanded=true] {color:var(--accent)}
+.hero-resources button[aria-expanded=true] svg {transform:rotate(180deg)}
+#project-tools:not([hidden]) {
+  display:grid; grid-template-columns:repeat(2,minmax(0,1fr));
+  flex-basis:100%; gap:4px; padding:8px; background:var(--panel);
+  border:1px solid var(--line); border-radius:14px;
+}
+.hero #project-tools a {justify-content:flex-start; padding:6px 10px; border-radius:8px}
+.hero #project-tools a:first-child {grid-column:1/-1; color:var(--accent)}
+.hero #project-tools a:is(:hover,:focus-visible) {background:var(--shine)}
+.hero :is(a,button):focus-visible {outline:3px solid var(--accent); outline-offset:4px}
+nav :is(#theme,#search,#language) {min-height:40px}
+nav .git {display:grid; place-items:center; min-height:40px; min-width:32px}
+@media(max-width:1090px) {
+  .hero-resources {
+    display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:4px 10px;
+  }
+  .hero .hero-resources :is(a,button) {width:auto; min-height:44px; text-wrap:balance}
+  #project-tools {grid-column:1/-1}
+}
+@media(max-width:850px) {
+  .hero {grid-template-columns:minmax(0,1fr)}
+  .hero>div:first-child {display:contents}
+  .hero .landscape,.light .hero .landscape {margin:6px auto 24px}
+  .hero .try-actions {width:100%; min-width:0; justify-self:stretch; justify-content:center; margin:0 0 18px}
+  .hero-resources {order:1; width:100%; max-width:520px; margin:auto}
+  .hero #project-tools a {justify-content:center; text-align:center}
+}
+@media(max-width:620px) {
+  /* Use explicit tracks so the five controls always share the first row. */
+  header nav {
+    display:grid; grid-template-columns:minmax(0,1fr) auto 36px 36px 32px;
+    grid-template-areas:"brand language search theme github" "sections sections sections sections sections";
+    gap:4px clamp(4px,1.4vw,8px); padding:8px 0;
+  }
+  header nav .logo {
+    grid-area:brand; min-width:0; gap:5px; margin:0;
+    font-size:clamp(14px,4.5vw,18px); white-space:nowrap;
+  }
+  header nav .logo img {width:24px; height:28px}
+  header nav #language {grid-area:language; font-size:12px; padding:5px 7px}
+  header nav #search {grid-area:search}
+  header nav #theme {grid-area:theme}
+  header nav :is(#search,#theme) {width:100%; min-width:0; padding:4px}
+  header nav #search kbd {display:none}
+  header nav .git {grid-area:github; min-width:0}
+  header nav .links {
+    grid-area:sections; display:flex; flex-wrap:nowrap; gap:4px;
+    justify-content:space-between; margin:0; min-width:0; width:100%;
+    font-size:clamp(11px,3.3vw,13px);
+  }
+  header nav .links a {white-space:nowrap}
+  header nav .links a::after {bottom:0}
+  .hero .try-actions {
+    display:grid; grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:10px; max-width:460px; margin-inline:auto;
+  }
+  .hero .try-actions a {
+    width:100%; min-width:0; padding:9px 4px;
+    font-size:clamp(14px,4.15vw,16px); gap:6px;
+  }
+  .hero .try-actions .action-arrow {width:16px; height:16px}
+  .hero .try-actions .local-brand {display:none}
+}
+@media(max-width:510px) {
+  .hero #project-tools a {font-size:14px; padding:5px}
+  .stack-links {gap:2px 16px}
+  .stack-links a {min-height:40px}
+}
+@media(max-width:390px) {
+  html[lang=en] .hero h1 {font-size:clamp(28px,9.25vw,36px)}
+}
+@media(max-width:359px) {
+  [dir=rtl] .hero h1 {font-size:clamp(26px,8.6vw,30px)}
+  .hero .try-actions a {font-size:14px; gap:4px}
+  header nav {grid-template-columns:minmax(0,1fr) auto 34px 34px 26px; column-gap:4px}
+  header nav .logo {font-size:14px}
+  header nav .links {font-size:11px}
+  .hero .hero-resources :is(a,button) {font-size:14px}
+}
+/* The root already reserves the sticky header height via scroll-padding. */
+#main section[id] {scroll-margin-top:0}
+nav .links a[aria-current=location] {color:var(--accent)}
+nav .links a[aria-current=location]::after {transform:scaleX(1)}
+
+#products {
+  display:grid; grid-template-columns:minmax(0, 4fr) minmax(0, 6fr);
+  align-items:center; gap:clamp(24px,4vw,64px); scroll-margin-top:100px;
+}
+#products img {
+  display:block; width:100%; aspect-ratio:16/10; object-fit:contain;
+  border-radius:14px; background:var(--panel); border:1px solid var(--line);
+  box-shadow:0 22px 56px #0517281c;
+}
+#products h2 {font-size:clamp(26px,3vw,40px); line-height:1.35; margin:0}
+#products h3 {font-size:22px; margin:0}
+#products p {font-size:17px; margin:8px 0 20px; line-height:1.75}
+#products .secondary {display:inline-flex; align-items:center; gap:10px; margin:0}
+.product-picker {display:flex; flex-wrap:wrap; gap:6px; margin-block:22px 28px}
+.product-picker button {
+  color:var(--fg); font:inherit; font-weight:650; font-size:14px; cursor:pointer;
+  min-height:44px; padding:6px 12px; border:1px solid var(--line);
+  background:var(--panel); border-radius:10px;
+}
+.product-picker button:is(:hover,:focus-visible) {border-color:var(--accent)}
+.product-picker button[aria-pressed=true] {background:var(--accent); color:var(--bg)}
+@media(max-width:900px) {
+  #products {grid-template-columns:1fr}
+  .product-picker button {flex:auto; font-size:13px; padding-inline:6px}
+}
+
+.product-versions {
+  margin-top:20px; padding-top:12px; border-top:1px solid var(--line);
+  color:var(--muted); font-size:15px; line-height:1.85;
+}
+.product-versions a {color:var(--accent); text-decoration:underline; text-underline-offset:3px}
+.product-versions .published {display:inline-block; margin-inline:4px; font-weight:700}
+
+.product-guides {display:flex; flex-wrap:wrap; gap:0 15px; margin-top:16px}
+.product-guides a {
+  display:inline-flex; align-items:center; min-height:38px;
+  color:var(--accent); font-size:15px; text-underline-offset:4px;
+}
+.product-guides a:last-child {font-weight:750; text-decoration:underline}
+.product-guides a:is(:hover,:focus-visible) {text-decoration:underline}
+
+.product-actions {display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center}
+.product-actions .easy-link {color:var(--accent);padding-block:10px;text-decoration:underline;text-underline-offset:4px;font-weight:700}
