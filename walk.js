@@ -13,17 +13,20 @@
   let locale = ar ? "ar" : "en";
   function renderScene() {
     const img = $("screen");
-    const url = "showcase/" + locale + (view === "focus" ? "-focus" : "") + ".webp";
+    const mode = document.documentElement.dataset.theme;
+    const scene = view === "focus" ? "focus" : "desktop";
+    const url = "showcase/" + scene + "-" + locale + "-" + mode + ".png";
     const caption = sceneButtons.find(b => b.dataset.view === view).textContent + " · " +
       langButtons.find(b => b.dataset.shot === locale).textContent;
     for (const b of sceneButtons) b.setAttribute("aria-pressed", String(b.dataset.view === view));
     for (const b of langButtons) b.setAttribute("aria-pressed", String(b.dataset.shot === locale));
-    img.src = $("full").href = url;
+    if (img.getAttribute("src") !== url) img.src = $("full").href = url;
     $("caption").textContent = caption;
     img.alt = caption + " · " + sceneButtons.find(b => b.dataset.view === view).dataset.detail;
   }
   langButtons.forEach(b => b.onclick = () => {locale = b.dataset.shot; renderScene();});
   sceneButtons.forEach(b => b.onclick = () => {view = b.dataset.view; renderScene();});
+  document.addEventListener("ghayl:theme", renderScene);
   renderScene();
   const fields = [...box.querySelectorAll("input")];
   const out = $("walk-result");

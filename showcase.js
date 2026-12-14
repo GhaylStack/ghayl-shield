@@ -10,21 +10,59 @@
     return;
   }
   $("language").onclick = () => { location.href = other + location.hash; };
-  function theme(light) {
-    document.documentElement.classList.toggle("light", light);
-    $("theme").textContent = light ? "☾" : "☼";
-    $("theme").setAttribute("aria-pressed", String(light));
-  }
-  let light = !matchMedia("(prefers-color-scheme: dark)").matches;
-  try {
-    const saved = localStorage.getItem("ghayl-site-theme");
-    if (saved === "light" || saved === "dark") light = saved === "light";
-  } catch {}
-  theme(light);
-  $("theme").onclick = () => {
-    theme(light = !light);
-    try { localStorage.setItem("ghayl-site-theme", light ? "light" : "dark"); } catch {}
+  // A single site preference, including the handbook and other open tabs.
+  const scheme = matchMedia("(prefers-color-scheme: dark)");
+  const root = document.documentElement;
+  const validTheme = value => value === "light" || value === "dark";
+  const readTheme = () => {
+    try {
+      const saved = localStorage.getItem("theme");
+      if (validTheme(saved)) return saved;
+      const previous = localStorage.getItem("ghayl-site-theme");
+      if (validTheme(previous)) return previous;
+    } catch {}
+    return null;
   };
+  let chosen = readTheme();
+  document.addEventListener("ghayl:controls", applyTheme);
+  function applyTheme() {
+    const mode = chosen || (scheme.matches ? "dark" : "light");
+    const light = mode === "light";
+    root.classList.toggle("light", light);
+    root.dataset.theme = mode;
+    const ar = root.lang === "ar";
+    const label = light
+      ? (ar ? "التبديل إلى الوضع الداكن" : "Switch to dark mode")
+      : (ar ? "التبديل إلى الوضع الفاتح" : "Switch to light mode");
+    const shape = light
+      ? '<path d="M20.8 13.35A9 9 0 0 1 10.65 3.2 9 9 0 1 0 20.8 13.35Z"/>'
+      : '<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/>';
+    for (const button of document.querySelectorAll("#theme, #theme-toggle, [data-tour-theme]")) {
+      button.innerHTML = '<svg aria-hidden="true" focusable="false" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + shape + '</svg>';
+      button.title = label;
+      button.setAttribute("aria-label", label);
+      button.dataset.icon = light ? "moon" : "sun";
+      button.hidden = false;
+    }
+    document.dispatchEvent(new CustomEvent("ghayl:theme", {detail: mode}));
+  }
+  document.addEventListener("click", event => {
+    if (!event.target.closest?.("#theme, #theme-toggle, [data-tour-theme]")) return;
+    chosen = root.dataset.theme === "light" ? "dark" : "light";
+    try { localStorage.setItem("theme", chosen); } catch {}
+    applyTheme();
+  });
+  window.addEventListener("storage", event => {
+    if (event.key === "theme" || event.key === null) {
+      chosen = validTheme(event.newValue) ? event.newValue : null;
+      applyTheme();
+    }
+  });
+  window.addEventListener("pageshow", event => {
+    if (event.persisted) { chosen = readTheme(); applyTheme(); }
+  });
+  scheme.addEventListener?.("change", () => { if (!chosen) applyTheme(); });
+  applyTheme();
 
   const finder = $("finder"), input = $("term"), results = $("results");
   const normalize = value => value.normalize("NFKC").toLowerCase()
@@ -86,7 +124,7 @@
   const t = (en, arabic) => ar ? arabic : en;
   const reduce = matchMedia("(prefers-reduced-motion: reduce)");
 
-  const links = [...document.querySelectorAll(".links a")];
+  const links = [...document.querySelectorAll('.links a[href^="#"]')];
   const sections = links.map(link => document.querySelector(link.hash));
   const header = document.querySelector("header");
   let frame = 0;
@@ -148,6 +186,16 @@
   $("[data-fit]").textContent = t("Fit","ملاءمة");
   $("[data-close]").textContent = t("Close","إغلاق");
   pan.setAttribute("aria-label",t("Application screenshot. Use the arrow keys to pan.","صورة التطبيق. استخدم الأسهم للتنقّل داخلها."));
+  const appearance = document.createElement("button");
+  appearance.type = "button";
+  appearance.dataset.tourTheme = "";
+  $(".magnify").prepend(appearance);
+  document.addEventListener("ghayl:theme", () => {
+    if (viewer.open) queueMicrotask(() => {
+      image.src = screen.src;
+      image.alt = screen.alt;
+    });
+  });
   let scale = 1;
   function zoom(next) {
     const x = (pan.scrollLeft+pan.clientWidth/2)/Math.max(image.clientWidth,1);
@@ -180,6 +228,7 @@
     image.src = screen.src;
     image.alt = screen.alt;
     viewer.showModal();
+    document.dispatchEvent(new Event("ghayl:controls"));
     zoom(1);
     $("[data-close]").focus();
   });
