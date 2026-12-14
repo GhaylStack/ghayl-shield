@@ -24,6 +24,25 @@ public sealed class RulesTests
     }
 
     [Fact]
+    public void AcceptanceUsesPrimaryControlsAndTheStartOfTheExpiryDate()
+    {
+        var unit = Guid.NewGuid();
+        Entry Item(string code, int? days, string? primary = null) => new()
+        {
+            UnitId = unit, TenantId = "acme", Code = code, RiskCode = primary ?? code, Status = "approved", Payload = "{}",
+            Risk = new Risk { TenantId = "acme", UnitId = unit, RiskCode = primary ?? code, Title = "Test",
+                PrimaryCode = primary ?? code, AcceptedUntil = days is int offset ? Today.AddDays(offset) : null }
+        };
+        var rows = new[] { Item("NOW", 0), Item("LINK", 0, "NOW"), Item("NONE", null),
+            Item("FIRST", 1), Item("LAST", 30), Item("FUTURE", 31) }.AsQueryable();
+        Assert.Same(rows, Records.FilterAcceptance(rows, null, Today));
+        Assert.Null(Records.FilterAcceptance(rows, "unknown", Today));
+        Assert.Equal("NOW", Records.FilterAcceptance(rows, "expired", Today)!.Single().Code);
+        Assert.Equal(["FIRST", "LAST"], Records.FilterAcceptance(rows, "month", Today)!.Select(x => x.Code).ToArray());
+        Assert.Equal(3, Records.FilterAcceptance(rows, "active", Today)!.Count());
+    }
+
+    [Fact]
     public void RemediationUsesOnlyScopedActionDatesAndOrdersBeforePaging()
     {
         var unit = Guid.NewGuid();

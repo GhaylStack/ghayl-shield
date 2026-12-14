@@ -382,6 +382,7 @@ public sealed class ProductBoundaryTests(GhaylWebApplicationFactory factory, ITe
         csv.ShouldNotContain("example.invalid");
         await Send(reviewer, 6, "applicable", "Restored");
         await Send(owner, 7, "request", "Limited", future);
+        (await Page("acceptance=active")).GetProperty("total").GetInt32().ShouldBe(0);
         await Send(owner, 8, "accept", "Self", expected: invalid);
         await Send(reviewer, 8, "accept", "Approved", null);
         await Send(owner, 9, "renew", due: future);
@@ -404,6 +405,16 @@ public sealed class ProductBoundaryTests(GhaylWebApplicationFactory factory, ITe
         linked.EnsureSuccessStatusCode();
         (await Page("mine=true&overdue=true")).GetProperty("items").GetArrayLength().ShouldBe(0);
 
+        (await Page("acceptance=active")).GetProperty("total").GetInt32().ShouldBe(1);
+        (await Page("acceptance=month")).GetProperty("items")[0].GetProperty("code").GetString().ShouldBe("P1");
+        (await Page("acceptance=expired")).GetProperty("total").GetInt32().ShouldBe(0);
+        (await Page("acceptance=active&code=P2")).GetProperty("total").GetInt32().ShouldBe(0);
+        using var invalidFilter = await owner.GetAsync($"{Route}?acceptance=unknown");
+        invalidFilter.StatusCode.ShouldBe(HttpStatusCode.BadRequest);
+        var upcoming = await reviewer.GetStringAsync($"{Route}?unitId={unitId}&acceptance=month&export=true");
+        upcoming.ShouldContain("P1");
+        upcoming.ShouldNotContain("P2");
+
         // Age only the synthetic risk projection on the disposable test database.
         var connectionString = factory.Services.GetRequiredService<Microsoft.Extensions.Options.IOptions<
             GhaylShield.Framework.Shared.Persistence.DatabaseOptions>>().Value.ConnectionString;
@@ -417,6 +428,12 @@ public sealed class ProductBoundaryTests(GhaylWebApplicationFactory factory, ITe
         audit.Parameters.AddWithValue(tenant);
         audit.Parameters.AddWithValue(reviewerId);
         (await audit.ExecuteScalarAsync()).ShouldBe(1L);
+        audit.CommandText = """
+            SELECT count(*) FROM shield."Downloads"
+            WHERE "TenantId" = $1 AND "Actor" = $2 AND "Rows" = 1
+              AND "Filters"::jsonb->>'acceptance' = 'month'
+            """;
+        (await audit.ExecuteScalarAsync()).ShouldBe(1L);
         await using var expire = new Npgsql.NpgsqlCommand("""
             UPDATE shield."Risks" SET "AcceptedUntil" = $1
             WHERE "TenantId" = $2 AND "UnitId" = $3 AND "RiskCode" = 'R1' AND "AcceptedUntil" = $4
@@ -427,6 +444,8 @@ public sealed class ProductBoundaryTests(GhaylWebApplicationFactory factory, ITe
         expire.Parameters.AddWithValue(future);
         (await expire.ExecuteNonQueryAsync()).ShouldBe(1);
         (await Page("overdue=true")).GetProperty("items").GetArrayLength().ShouldBe(1);
+        (await Page("acceptance=expired&mine=true")).GetProperty("total").GetInt32().ShouldBe(1);
+        (await Page("acceptance=month")).GetProperty("total").GetInt32().ShouldBe(0);
         var assigned = await Page("mine=true&overdue=true");
         assigned.GetProperty("overdueCount").GetInt32().ShouldBe(1);
         assigned.GetProperty("items")[0].GetProperty("code").GetString().ShouldBe("P1");

@@ -324,5 +324,10 @@
   "product.primary": "قرارات الخطر على الضابط",
   "product.attention": "مسند إليك",
   "product.revision": "الإصدار",
-  "product.assignee": "المكلّف"
+  "product.assignee": "المكلّف",
+  "product.acceptanceExpiry": "انتهاء قبول الخطر",
+  "product.acceptanceActive": "القبول الساري",
+  "product.acceptanceExpired": "القبول المنتهي",
+  "product.acceptanceMonth": "ينتهي خلال ٣٠ يومًا",
+  "product.acceptanceHint": "عند التصفية حسب انتهاء القبول يظهر كل خطر مرة واحدة عند ضابطه الرئيسي. ينتهي القبول في بداية التاريخ المحدّد بتوقيت مسقط."
 }

@@ -166,10 +166,19 @@ export function ShieldPage() {
               <option value="week">{t("product.vendorWeek")}</option>
             </select>
           </label>
+          <label className="min-w-0">{t("product.acceptanceExpiry")}
+            <select name="acceptance" className={select} aria-describedby="acceptance-help">
+              <option value="">{t("product.all")}</option>
+              <option value="active">{t("product.acceptanceActive")}</option>
+              <option value="month">{t("product.acceptanceMonth")}</option>
+              <option value="expired">{t("product.acceptanceExpired")}</option>
+            </select>
+          </label>
           <label className="self-center"><input type="checkbox" name="overdue" value="true" /> {t("product.controlLate")}</label>
           <label className="self-center"><input type="checkbox" name="mine" value="true" /> {t("product.attention")} <output>{result?.assignedCount}</output></label>
         </div>
         <p id="remediation-help" className={subtle}>{t("product.remediationHelp")}</p>
+        <p id="acceptance-help" className={subtle}>{t("product.acceptanceHint")}</p>
         <p id="vendor-help" className={subtle}>{t("product.vendorHelp")}</p>
         <div className="flex flex-wrap items-center gap-3">
           <Button type="submit" disabled={busy}>{t("product.filter")}</Button>

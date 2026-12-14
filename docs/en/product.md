@@ -55,3 +55,11 @@ Use `map` and `unmap` for framework links, `assessVendor`, `clearVendor` and `fl
 ## Vendor review deadline
 
 Choose all pending, overdue or next-seven-day reviews. Apply filters before export. Reviews become overdue at the start of the due date in Muscat. The seven-day window begins tomorrow. The server intersects filters within your authorized units before pagination and records the vendor filter in the export audit.
+
+## Review risk acceptances before expiry
+
+Choose **Risk acceptance expiry** and **Expires in the next 30 days**. Apply the filters. The earliest expiry appears first. Each accepted risk appears on its primary control once per authorized unit, even if several controls address the same risk. Filtering by a linked secondary control can therefore return no results. Pending requests without an acceptance date are excluded.
+
+If today in Muscat is June 10, June 10 is already expired. The upcoming window covers June 11 through July 10 inclusive. **Active acceptances** includes all future expiries. **Expired acceptances** includes earlier dates and today. Clear the overdue and assignment checkboxes to review all matching risks in scope. Apply edits before downloading the CSV. The download audit includes the selected expiry filter.
+
+Use `acceptance=active`, `acceptance=month` (rolling 30 days) or `acceptance=expired` on the records list or export. Omit it for all controls and for activity history. The filter never changes approval, extends a date or sends a notification.

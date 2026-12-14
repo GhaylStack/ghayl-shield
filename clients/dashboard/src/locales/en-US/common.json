@@ -272,5 +272,10 @@
   "product.primary": "Risk decisions on control",
   "product.attention": "Assigned to you",
   "product.revision": "Revision",
-  "product.assignee": "Assigned to"
+  "product.assignee": "Assigned to",
+  "product.acceptanceExpiry": "Risk acceptance expiry",
+  "product.acceptanceActive": "Active acceptances",
+  "product.acceptanceExpired": "Expired acceptances",
+  "product.acceptanceMonth": "Expires in the next 30 days",
+  "product.acceptanceHint": "With an expiry filter, each risk appears once on its primary control. Acceptance expires at the start of the date in Muscat."
 }

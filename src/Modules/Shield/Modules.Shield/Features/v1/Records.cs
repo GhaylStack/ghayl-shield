@@ -49,6 +49,21 @@ internal static class Records
         _ => null
     };
 
+    // One decision belongs to the risk, even if several controls share it.
+    internal static IQueryable<Entry>? FilterAcceptance(IQueryable<Entry> scoped, string? mode, DateOnly today)
+    {
+        var primary = scoped.Where(x => x.Code == x.Risk.PrimaryCode);
+        var end = today.AddDays(30);
+        return mode switch
+        {
+            null => scoped,
+            "expired" => primary.Where(x => x.Risk.AcceptedUntil <= today),
+            "month" => primary.Where(x => x.Risk.AcceptedUntil > today && x.Risk.AcceptedUntil <= end),
+            "active" => primary.Where(x => x.Risk.AcceptedUntil > today),
+            _ => null
+        };
+    }
+
     internal static IOrderedQueryable<Entry> OrderRecords(IQueryable<Entry> scoped, bool byDeadline) =>
         byDeadline
             ? scoped.OrderBy(x => x.TaskDue).ThenBy(x => x.Code).ThenBy(x => x.UnitId)
@@ -58,7 +73,7 @@ internal static class Records
         IMultiTenantContextAccessor<AppTenantInfo> accessor, IOrganizationParticipants participants,
         IUserPermissionService permissions, bool impersonated, CancellationToken ct, int page = 1, bool overdue = false, Guid? unitId = null, string? risk = null,
         Guid? owner = null, string? status = null, string? code = null, bool export = false, int? before = null, bool mine = false,
-        string? remediation = null, string? vendorReview = null)
+        string? remediation = null, string? vendorReview = null, string? acceptance = null)
     {
         var tenant = accessor.MultiTenantContext.TenantInfo?.Id;
         if (!Allowed(tenant, user.GetTenant(), user.GetUserId())) return Results.Forbid();
@@ -96,7 +111,9 @@ internal static class Records
             query = query.Where(x => x.Code == control);
         }
         if (FilterRemediation(query, remediation, today) is not { } filtered) return Results.BadRequest();
-        query = filtered;
+        if ((before.HasValue && acceptance is not null) ||
+            FilterAcceptance(filtered, acceptance, today) is not { } accepted) return Results.BadRequest();
+        query = accepted;
         if (vendorReview is not null)
         {
             if (before.HasValue || VendorWindow(vendorReview, today) is not { } window) return Results.BadRequest();
@@ -124,7 +141,10 @@ internal static class Records
         query = query.Include(x => x.Risk);
         var late = query.Where(x => x.ReviewDue < today || x.TaskDue < today ||
             (x.Code == x.Risk.PrimaryCode && x.Risk.AcceptedUntil <= today));
-        var ordered = OrderRecords(overdue ? late : query, remediation is not null);
+        var results = overdue ? late : query;
+        var ordered = acceptance is null
+            ? OrderRecords(results, remediation is not null)
+            : results.OrderBy(x => x.Risk.AcceptedUntil).ThenBy(x => x.Code).ThenBy(x => x.UnitId);
         if (export)
         {
             if (impersonated) return Results.Forbid();
@@ -133,7 +153,7 @@ internal static class Records
             db.Downloads.Add(new Download
             {
                 TenantId = tenant!, Actor = user.GetUserId(), At = TimeProvider.System.GetUtcNow(), Rows = records.Count,
-                Filters = JsonSerializer.Serialize(new { overdue, mine, unitId, risk, owner, status, code, remediation, vendorReview })
+                Filters = JsonSerializer.Serialize(new { overdue, mine, unitId, risk, owner, status, code, remediation, vendorReview, acceptance })
             });
             await db.SaveChangesAsync(ct).ConfigureAwait(false);
             return Results.File(Report.Render(records), "text/csv; charset=utf-8", "shield.csv");

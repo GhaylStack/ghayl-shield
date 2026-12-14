@@ -22,7 +22,7 @@ for (const manage of [false, true]) {
 }
 
 for (const ar of [false, true]) {
-  test("remediation filters and vendor reviews carry through paging and CSV " + (ar ? "ar" : "en"), async ({ page }) => {
+  test("remediation, vendor and acceptance filters carry through paging and CSV " + (ar ? "ar" : "en"), async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 900 });
     await seedAuthedSession(page, TEST_USER);
     await installShellMocks(page);
@@ -41,6 +41,9 @@ for (const ar of [false, true]) {
     const vendors = page.getByLabel(ar ? "موعد مراجعة المورّد" : "Vendor review deadline");
     const download = page.getByRole("button", { name: /CSV/ });
     await expect(download).toBeEnabled();
+    const acceptance = page.getByLabel(ar ? "انتهاء قبول الخطر" : "Risk acceptance expiry");
+    await acceptance.selectOption("month");
+    await expect(download).toBeDisabled();
     await vendors.selectOption("waiting");
     await expect(download).toBeDisabled();
     await expect(page.getByText(ar ? /طبّق المرشحات المعدّلة/ : /Apply the changed filters/)).toBeVisible();
@@ -58,6 +61,7 @@ for (const ar of [false, true]) {
     expect(params.get("page")).toBe("2");
     expect(params.get("remediation")).toBe("week");
     expect(params.get("vendorReview")).toBe("waiting");
+    expect(params.get("acceptance")).toBe("month");
     await expect(download).toBeEnabled();
     await vendors.selectOption("late");
     await expect(download).toBeDisabled();
@@ -69,9 +73,18 @@ for (const ar of [false, true]) {
     expect(report.get("export")).toBe("true");
     expect(report.get("remediation")).toBe("week");
     expect(report.get("vendorReview")).toBe("waiting");
+    expect(report.get("acceptance")).toBe("month");
     expect(report.get("risk")).toBe("R1");
     expect(report.get("unitId")).toBe("u");
     expect(report.has("page")).toBe(false);
+    for (const mode of ["expired", "active", ""]) {
+      await acceptance.selectOption(mode);
+      const refreshed = request();
+      await apply.press("Enter");
+      const query = new URL((await refreshed).url()).searchParams;
+      expect(query.get("page")).toBe("1");
+      expect(query.get("acceptance")).toBe(mode || null);
+    }
     for (const mode of ["late", "active", ""]) {
       await filter.selectOption(mode);
       const refreshed = request();

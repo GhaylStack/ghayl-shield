@@ -46,3 +46,7 @@ Reviewed the upstream README files through GitHub. The values below identify the
 - [Unicis CE](https://github.com/UnicisTech/unicis-platform-ce#readme) · `61ccf898b0d1a4f05edcc8d9be1190abb409069a` · Domain health cards and tasks linked to controls informed the overdue queue and return follow-up.
 
 No competitor content or source code was incorporated. Acceptance status belongs in the verification record.
+
+## Workflow review · 2026-12-14
+
+[CISO Assistant](https://github.com/intuitem/ciso-assistant-community) lists risk acceptance workflows. Shield uses the existing risk date and primary control to show expiring decisions once per risk. Verify the Muscat cutoff, linked controls, scope and the audit of the filtered export independently of evidence approval. This is a documentation review only. No competitor code or assets were used.
