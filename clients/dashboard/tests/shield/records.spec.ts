@@ -22,7 +22,7 @@ for (const manage of [false, true]) {
 }
 
 for (const ar of [false, true]) {
-  test("remediation filters carry through paging and CSV " + (ar ? "ar" : "en"), async ({ page }) => {
+  test("remediation filters and vendor reviews carry through paging and CSV " + (ar ? "ar" : "en"), async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 900 });
     await seedAuthedSession(page, TEST_USER);
     await installShellMocks(page);
@@ -38,6 +38,8 @@ for (const ar of [false, true]) {
     await page.goto("/shield?culture=" + (ar ? "ar-OM" : "en-US"));
     const filter = page.getByLabel(ar ? "موعد الإجراء التصحيحي" : "Corrective action deadline");
     await expect(filter).toBeVisible();
+    const vendors = page.getByLabel(ar ? "موعد مراجعة المورّد" : "Vendor review deadline");
+    await vendors.selectOption("waiting");
     const apply = page.locator("section > form button[type=submit]");
     const request = () => page.waitForRequest(req => req.url().includes("/shield/records?"));
     await page.locator("section > form input[name=risk]").fill("R1");
@@ -50,11 +52,13 @@ for (const ar of [false, true]) {
     const params = new URL((await second).url()).searchParams;
     expect(params.get("page")).toBe("2");
     expect(params.get("remediation")).toBe("week");
+    expect(params.get("vendorReview")).toBe("waiting");
     const exported = request();
     await page.getByRole("button", { name: /CSV/ }).click();
     const report = new URL((await exported).url()).searchParams;
     expect(report.get("export")).toBe("true");
     expect(report.get("remediation")).toBe("week");
+    expect(report.get("vendorReview")).toBe("waiting");
     expect(report.get("risk")).toBe("R1");
     expect(report.has("page")).toBe(false);
     for (const mode of ["late", "active", ""]) {
@@ -64,6 +68,16 @@ for (const ar of [false, true]) {
       const query = new URL((await refreshed).url()).searchParams;
       expect(query.get("page")).toBe("1");
       expect(query.get("remediation")).toBe(mode || null);
+    }
+    for (const mode of ["late", "week", ""]) {
+      await vendors.selectOption(mode);
+      const refreshed = request();
+      await apply.press("Enter");
+      const query = new URL((await refreshed).url()).searchParams;
+      expect(query.get("page")).toBe("1");
+      expect(query.get("vendorReview")).toBe(mode || null);
+      expect(query.has("remediation")).toBe(false);
+      expect(query.has("overdue")).toBe(false);
     }
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   });

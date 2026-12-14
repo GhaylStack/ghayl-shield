@@ -58,3 +58,31 @@ for (const ar of [false, true]) for (const owner of [false, true]) {
         : { action: "map", confirmed: true, authorization: "ABC" }) });
   });
 }
+
+for (const ar of [false, true]) {
+  test("vendor expiry applies only to waiting reviews " + (ar ? "ar" : "en"), async ({ page }) => {
+    await seedAuthedSession(page, TEST_USER);
+    await installShellMocks(page);
+    await mockJsonResponse(page, "**/api/v1/identity/permissions**", ["Permissions.Shield.Records.View"]);
+    const items = ["waiting", "cleared", "flagged"].map((state, i) => ({
+      unitId: "u", code: "C" + i, primaryCode: "C0", version: 2, data: {
+        owner: "other", reviewer: TEST_USER.sub, riskCode: "R1", control: "Review", risk: "Access",
+        history: [], status: "open", due: "2026-06-11",
+        vendor: { vendor: "SUP-" + i, revision: 2, reference: "EV", assessment: "Reviewed", state,
+          exposure: "limited", reviewBy: "2026-06-10" },
+      },
+    }));
+    await mockJsonResponse(page, "**/api/v1/shield/records**", {
+      units: [{ id: "u", name: "Audit", canManage: false }], today: "2026-06-10",
+      items, more: false, total: 3, overdueCount: 0, assignedCount: 1,
+    });
+    await page.goto("/shield?culture=" + (ar ? "ar-OM" : "en-US"));
+    const cards = page.locator("article");
+    await expect(cards).toHaveCount(3);
+    const late = ar ? "تأخرت مراجعة المورّد" : "Vendor review overdue";
+    await expect(cards.first()).toContainText(late);
+    await expect(cards.nth(1)).not.toContainText(late);
+    await expect(cards.nth(2)).not.toContainText(late);
+    await expect(cards.locator("form")).toHaveCount(0);
+  });
+}

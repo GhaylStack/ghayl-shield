@@ -151,15 +151,24 @@ export function ShieldPage() {
               <option value="week">{t("product.weekActions")}</option>
             </select>
           </label>
-          <label className="self-center"><input type="checkbox" name="overdue" value="true" /> {t("product.late")}</label>
+          <label className="min-w-0">{t("product.vendorDeadline")}
+            <select name="vendorReview" className={select} aria-describedby="vendor-help">
+              <option value="">{t("product.all")}</option>
+              <option value="waiting">{t("product.vendorPending")}</option>
+              <option value="late">{t("product.vendorLate")}</option>
+              <option value="week">{t("product.vendorWeek")}</option>
+            </select>
+          </label>
+          <label className="self-center"><input type="checkbox" name="overdue" value="true" /> {t("product.controlLate")}</label>
           <label className="self-center"><input type="checkbox" name="mine" value="true" /> {t("product.attention")} <output>{result?.assignedCount}</output></label>
         </div>
         <p id="remediation-help" className={subtle}>{t("product.remediationHelp")}</p>
+        <p id="vendor-help" className={subtle}>{t("product.vendorHelp")}</p>
         <div className="flex flex-wrap items-center gap-3">
           <Button type="submit" disabled={busy}>{t("product.filter")}</Button>
           {!impersonation && <Button type="button" variant="outline" disabled={!result || busy || report.isPending}
             onClick={() => report.mutate(filters)}>{t("product.download")}</Button>}
-          {result && <output>{t("product.total")} {result.total} · {t("product.late")} {result.overdueCount}</output>}
+          {result && <output>{t("product.total")} {result.total} · {t("product.controlLate")} {result.overdueCount}</output>}
         </div>
       </form>
       {canEdit && result && <details className={panel}>
@@ -243,7 +252,7 @@ export function ShieldPage() {
       {(page > 1 || result?.more) && <div className="flex flex-wrap items-center justify-between gap-3">
         <Button variant="outline" disabled={busy || page === 1} onClick={() => setPage(page - 1)}>{t("product.previous")}</Button>
         <span>{t("product.page")} {page}</span>
-        <Button variant="outline" disabled={busy || !result?.more} onClick={() => setPage(page + 1)}>{t("product.next")}</Button>
+        <Button variant="outline" disabled={busy || !result?.more || page >= 100000} onClick={() => setPage(page + 1)}>{t("product.next")}</Button>
       </div>}
     </section>
   );

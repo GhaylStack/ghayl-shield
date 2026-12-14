@@ -21,7 +21,7 @@ export function ProvenanceDetails({ data, today }: { data: Provenance; today?: s
       <p><bdi dir="ltr">#{vendor.revision} · {vendor.reference}</bdi> · <bdi>{vendor.assessment}</bdi></p>
       {vendor.reason && <p>{t("product.reason")} · <bdi>{vendor.reason}</bdi></p>}
       <p>{t("product.reviewBy")} · <bdi dir="ltr">{vendor.reviewBy}</bdi>
-        {today && vendor.reviewBy <= today && <> · {t("product.late")}</>}</p>
+        {today && vendor.state === "waiting" && vendor.reviewBy <= today && <strong> · {t("product.vendorLate")}</strong>}</p>
     </div>}
     {receipt && <div>
       <strong>{t("product.receipt")} · <bdi dir="ltr">#{receipt.revision} · {receipt.reference}</bdi></strong>
