@@ -519,7 +519,7 @@ public sealed class ProductBoundaryTests(GhaylWebApplicationFactory factory, ITe
         var elsewhere = await UnitAsync(owner, type);
         var (client, reviewerId) = await MemberAsync(owner, tenant, true);
         using var reviewer = client;
-        await GrantAsync(owner, unitId, reviewerId);
+        var reviewerGrant = await GrantAsync(owner, unitId, reviewerId);
         var (other, outsiderId) = await MemberAsync(owner, tenant, true);
         using var outsider = other;
         await GrantAsync(owner, elsewhere, outsiderId);
@@ -583,6 +583,10 @@ public sealed class ProductBoundaryTests(GhaylWebApplicationFactory factory, ITe
         csv.ShouldNotContain(hash);
         csv.ShouldNotContain("SUP-5");
         csv.ShouldNotContain("GRANT-7");
+        await Send(reviewer, "authorizeSource");
+        using var revoke = await owner.PostAsync($"/api/v1/organizations/units/{unitId}/grants/{reviewerGrant}/revoke", null);
+        revoke.EnsureSuccessStatusCode();
+        await Send(owner, "collect", HttpStatusCode.Forbidden, manifest: Convert.ToBase64String(Report(unitId)));
     }
 
     private async Task MeasureScopedReadsAsync(HttpClient reviewer, HttpClient other, Guid unit, Guid otherUnit)

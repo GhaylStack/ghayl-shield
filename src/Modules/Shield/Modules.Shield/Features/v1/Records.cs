@@ -152,6 +152,9 @@ internal static class Records
         var current = row is null ? null : Read(row) with { AcceptedUntil = row.Risk.AcceptedUntil };
         var next = Rules.Apply(current, request, actor, TimeProvider.System.GetUtcNow());
         if (next is null) return Results.UnprocessableEntity();
+        if (request.Action == "collect" &&
+            !await CanManageAsync(profiles, participants, next.Reviewer, unit, ct).ConfigureAwait(false))
+            return Results.Forbid();
         if (row is not null && request.Action is "request" or "accept" or "decline" && row.Risk.PrimaryCode != code)
             return Results.UnprocessableEntity();
         if ((row is null || request.Action == "assign") &&
