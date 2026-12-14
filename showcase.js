@@ -15,8 +15,11 @@
     $("theme").textContent = light ? "☾" : "☼";
     $("theme").setAttribute("aria-pressed", String(light));
   }
-  let light = false;
-  try { light = localStorage.getItem("ghayl-site-theme") === "light"; } catch {}
+  let light = !matchMedia("(prefers-color-scheme: dark)").matches;
+  try {
+    const saved = localStorage.getItem("ghayl-site-theme");
+    if (saved === "light" || saved === "dark") light = saved === "light";
+  } catch {}
   theme(light);
   $("theme").onclick = () => {
     theme(light = !light);
