@@ -52,10 +52,21 @@ def start():
     def dc(*args, capture=False):
         return run(*compose, *args, capture=capture)
 
+    services = set(dc("config", "--services", capture=True).splitlines())
+    required = {"postgres", "redis", "rustfs", "mailpit", "api", "admin", "dashboard",
+                "config-check", "migrator", "rustfs-init"}
+    check(required <= services, "Missing required Compose service")
+    # The base stack runs a single migrator. A split-role deployment must
+    # also complete provisioning and grants before it can pass this check.
+    roles = services & {"db-roles", "db-grants"}
+    check(len(roles) in (0, 2), "Incomplete database role configuration")
+    if not roles:
+        print("::warning::Shared database identity. Review runtime privileges before deployment.")
+    steps = ["config-check", "migrator", "rustfs-init"] + sorted(roles)
     dc("config", "--quiet")
     dc("build")
     dc("up", "-d", "--no-build", "--pull", "never")
-    for service in ("config-check", "db-roles", "migrator", "db-grants", "rustfs-init"):
+    for service in steps:
         container = dc("ps", "-a", "-q", service, capture=True)
         state = run("docker", "inspect", "--format", "{{.State.Status}} {{.State.ExitCode}}",
                     container, capture=True)
