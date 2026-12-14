@@ -262,6 +262,7 @@
   "product.decline": "رفض قبول الخطر",
   "product.until": "تاريخ الانتهاء",
   "product.note": "السبب أو التحديث",
+  "product.unapplied": "طبّق المرشحات المعدّلة لتحديث النتائج قبل التصدير.",
   "product.filter": "تطبيق المرشحات",
   "product.all": "الكل",
   "product.total": "الضوابط",

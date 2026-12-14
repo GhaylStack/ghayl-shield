@@ -15,6 +15,8 @@ const fields = (form: HTMLFormElement) => Object.fromEntries(
   Array.from(new FormData(form), ([key, value]) => [key, String(value).trim()] as const).filter(([, value]) => value),
 );
 
+const filterParams = (form: HTMLFormElement) => new URLSearchParams(fields(form)).toString();
+
 function History({ row }: { row: Row }) {
   const { t, i18n } = useTranslation("common");
   const [events, setEvents] = useState(row.data.history);
@@ -78,6 +80,8 @@ export function ShieldPage() {
   const { user, permissionsHydrated, impersonation } = useAuth();
   const [page, setPage] = useState(1);
   const [filters, setFilters] = useState("");
+  const [unapplied, setUnapplied] = useState(false);
+  const [selectedUnit, setSelectedUnit] = useState("");
   const client = useQueryClient();
   const canView = !!user?.permissions.includes("Permissions.Shield.Records.View");
   const canEdit = !impersonation && !!user?.permissions.includes("Permissions.Shield.Records.Manage");
@@ -132,11 +136,14 @@ export function ShieldPage() {
           : status === 400 || status === 422 ? t("product.invalid") : t("product.failure")}
       </p>}
       {mutation.isSuccess && <p role="status">{t("product.saved")}</p>}
-      <form className={panel} onSubmit={e => {
-        e.preventDefault(); setFilters(new URLSearchParams(fields(e.currentTarget)).toString()); setPage(1);
+      <form className={panel} onChange={e => setUnapplied(filterParams(e.currentTarget) !== filters)} onSubmit={e => {
+        e.preventDefault(); setFilters(filterParams(e.currentTarget)); setUnapplied(false); setPage(1);
       }}>
         <div className="grid gap-3 sm:grid-cols-3">
-          <label>{t("product.unit")}<select name="unitId" className={select}><option value="">{t("product.all")}</option>{options}</select></label>
+          <label>{t("product.unit")}<select name="unitId" className={select} value={selectedUnit}
+            onChange={event => setSelectedUnit(event.target.value)}>
+            <option value="">{t("product.all")}</option>{options}
+          </select></label>
           <label>{t("product.riskCode")}<Input name="risk" dir="ltr" maxLength={64} /></label>
           <label>{t("product.code")}<Input name="code" dir="ltr" maxLength={64} /></label>
           <label>{t("product.owner")}<Input name="owner" dir="ltr" /></label>
@@ -166,8 +173,13 @@ export function ShieldPage() {
         <p id="vendor-help" className={subtle}>{t("product.vendorHelp")}</p>
         <div className="flex flex-wrap items-center gap-3">
           <Button type="submit" disabled={busy}>{t("product.filter")}</Button>
-          {!impersonation && <Button type="button" variant="outline" disabled={!result || busy || report.isPending}
-            onClick={() => report.mutate(filters)}>{t("product.download")}</Button>}
+          {!impersonation && <Button type="button" variant="outline" disabled={!result || busy || report.isPending || unapplied}
+            onClick={event => {
+              const form = event.currentTarget.form;
+              if (!form || filterParams(form) !== filters) { setUnapplied(true); return; }
+              report.mutate(filters);
+            }}>{t("product.download")}</Button>}
+          {unapplied && <p className={subtle} role="status">{t("product.unapplied")}</p>}
           {result && <output>{t("product.total")} {result.total} · {t("product.controlLate")} {result.overdueCount}</output>}
         </div>
       </form>

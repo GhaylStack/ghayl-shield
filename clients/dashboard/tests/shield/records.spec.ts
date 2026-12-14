@@ -31,7 +31,7 @@ for (const ar of [false, true]) {
       const query = new URL(route.request().url()).searchParams;
       if (query.has("export")) return route.fulfill({ contentType: "text/csv", body: "Control ID\r\nC21" });
       return route.fulfill({ json: {
-        items: [], units: [], total: 21, overdueCount: 0, assignedCount: 0, today: "2026-06-10",
+        items: [], units: [{ id: "u", name: "Audit", canManage: false }], total: 21, overdueCount: 0, assignedCount: 0, today: "2026-06-10",
         more: query.get("remediation") === "week" && query.get("page") === "1",
       } });
     });
@@ -39,9 +39,14 @@ for (const ar of [false, true]) {
     const filter = page.getByLabel(ar ? "موعد الإجراء التصحيحي" : "Corrective action deadline");
     await expect(filter).toBeVisible();
     const vendors = page.getByLabel(ar ? "موعد مراجعة المورّد" : "Vendor review deadline");
+    const download = page.getByRole("button", { name: /CSV/ });
+    await expect(download).toBeEnabled();
     await vendors.selectOption("waiting");
+    await expect(download).toBeDisabled();
+    await expect(page.getByText(ar ? /طبّق المرشحات المعدّلة/ : /Apply the changed filters/)).toBeVisible();
     const apply = page.locator("section > form button[type=submit]");
     const request = () => page.waitForRequest(req => req.url().includes("/shield/records?"));
+    await page.locator("section > form select[name=unitId]").selectOption("u");
     await page.locator("section > form input[name=risk]").fill("R1");
     await filter.selectOption("week");
     const first = request();
@@ -53,13 +58,19 @@ for (const ar of [false, true]) {
     expect(params.get("page")).toBe("2");
     expect(params.get("remediation")).toBe("week");
     expect(params.get("vendorReview")).toBe("waiting");
+    await expect(download).toBeEnabled();
+    await vendors.selectOption("late");
+    await expect(download).toBeDisabled();
+    await vendors.selectOption("waiting");
+    await expect(download).toBeEnabled();
     const exported = request();
-    await page.getByRole("button", { name: /CSV/ }).click();
+    await download.click();
     const report = new URL((await exported).url()).searchParams;
     expect(report.get("export")).toBe("true");
     expect(report.get("remediation")).toBe("week");
     expect(report.get("vendorReview")).toBe("waiting");
     expect(report.get("risk")).toBe("R1");
+    expect(report.get("unitId")).toBe("u");
     expect(report.has("page")).toBe(false);
     for (const mode of ["late", "active", ""]) {
       await filter.selectOption(mode);

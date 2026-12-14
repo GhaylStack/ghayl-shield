@@ -210,6 +210,7 @@
   "product.decline": "Decline risk acceptance",
   "product.until": "Expiry date",
   "product.note": "Reason or update",
+  "product.unapplied": "Apply the changed filters to update the results before exporting.",
   "product.filter": "Apply filters",
   "product.all": "All",
   "product.total": "Controls",
