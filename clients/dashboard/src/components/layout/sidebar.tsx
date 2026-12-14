@@ -100,9 +100,9 @@ export function Sidebar({ tenantLogo }: { tenantLogo?: string }) {
           {!collapsed && !logo && (
             <div className="flex flex-col">
               <span dir="ltr" className="whitespace-nowrap font-display text-[15px] font-bold leading-none tracking-tight text-[var(--color-foreground)]">
-                {BRAND_WORDMARK.lead}<span className="text-teal-600 dark:text-teal-400">{BRAND_WORDMARK.accent}</span>
+                {BRAND_WORDMARK.lead}<span className="text-teal-700 dark:text-teal-400">{BRAND_WORDMARK.accent}</span>
               </span>
-              <span className="mt-1 text-[10px] font-semibold uppercase tracking-wider text-[oklch(from_var(--color-muted-foreground)_l_c_h_/_0.7)]">
+              <span className="mt-1 text-[10px] font-semibold uppercase tracking-wider text-[var(--color-muted-foreground)]">
                 {t("brand.dashboard")}
               </span>
             </div>
@@ -356,6 +356,7 @@ function AccordionSection({
         <div className="min-h-0 overflow-hidden">
           <div
             aria-hidden={!isOpen}
+            inert={!isOpen}
             className={cn(
               "space-y-0.5",
               "transition-opacity ease-[var(--ease-out-cubic)]",
@@ -413,7 +414,7 @@ function NavItemLink({
           "transition-colors duration-[var(--duration-fast)] ease-[var(--ease-out-cubic)]",
           "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-ring)]",
           isActive
-            ? "bg-[var(--color-primary-soft)] text-[var(--color-primary)]"
+            ? "bg-[var(--color-primary-soft)] text-[var(--color-foreground)]"
             : "text-[var(--color-muted-foreground)] hover:bg-[var(--color-accent)] hover:text-[var(--color-foreground)]",
           collapsed ? "justify-center px-0" : indent ? "px-3" : "px-3",
         )

@@ -72,10 +72,9 @@ function ProfileTile({ src, initials }: { src: string | null; initials: string }
   const showImage = Boolean(src) && !failed;
   return (
     <span
-      aria-hidden
       className={cn(
         "grid size-8 shrink-0 place-items-center overflow-hidden rounded-lg",
-        "bg-[oklch(from_var(--color-primary)_l_c_h_/_0.15)] text-[var(--color-primary)]",
+        "bg-[oklch(from_var(--color-primary)_l_c_h_/_0.15)] text-[var(--color-foreground)]",
         "font-display text-[11px] font-bold tracking-tight",
       )}
     >
@@ -310,7 +309,6 @@ export function Topbar() {
         <DropdownMenuTrigger asChild>
           <button
             type="button"
-            aria-label={t("shell.openProfileMenu")}
             className={cn(
               "group flex cursor-pointer items-center gap-2.5 rounded-lg py-1 ps-1 pe-2 outline-none",
               "transition-colors duration-[var(--duration-fast)] ease-[var(--ease-out-cubic)]",
@@ -319,6 +317,7 @@ export function Topbar() {
               "data-[state=open]:bg-[var(--color-accent)]",
             )}
           >
+            <span className="sr-only">{t("shell.openProfileMenu")}</span>
           {/* Square avatar tile — uploaded image with initials fallback */}
           <ProfileTile
             key={avatarUrl ?? "none"}

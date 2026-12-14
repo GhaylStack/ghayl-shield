@@ -25,7 +25,7 @@ cp .env.example .env
 
 On Windows PowerShell: `Copy-Item .env.example .env`.
 
-Set `GHAYL_ACME_EMAIL`, a strong generated `JWT_SIGNING_KEY` (e.g. `openssl rand -base64 48`), and distinct required `POSTGRES_PASSWORD`, `REDIS_PASSWORD`, `RUSTFS_ACCESS_KEY`, `RUSTFS_SECRET_KEY`, `SEED_ADMIN_PASSWORD`, `HANGFIRE_USERNAME` and `HANGFIRE_PASSWORD`. Remove the default Mailpit profile and configure a real SMTP provider before real users register. Never check `.env` into Git; restrict its filesystem permissions and use a secrets manager where possible.
+Set `GHAYL_ACME_EMAIL`, a strong generated `JWT_SIGNING_KEY` (e.g. `openssl rand -base64 48`), and distinct required `POSTGRES_PASSWORD`, `POSTGRES_APP_PASSWORD`, `POSTGRES_MIGRATOR_PASSWORD`, `REDIS_PASSWORD`, `RUSTFS_ACCESS_KEY`, `RUSTFS_SECRET_KEY`, `SEED_ADMIN_PASSWORD`, `HANGFIRE_USERNAME` and `HANGFIRE_PASSWORD`. Remove the default Mailpit profile and configure a real SMTP provider before real users register. Never check `.env` into Git; restrict its filesystem permissions and use a secrets manager where possible.
 
 ## Validate and deploy | التحقق والنشر
 
@@ -60,3 +60,9 @@ curl -sI http://admin.example.com/  # Check Location: https://...
 Replace examples with your actual domains. Verify certificate issuance, HTTPS redirect, Admin/Dashboard login, allowed origins/CORS, S3 upload/download with presigned URLs, SignalR WebSocket and backups. Use `docker compose -f docker-compose.yml -f docker-compose.https.yml logs caddy` to troubleshoot ACME: check DNS, inbound 80/443, incorrect AAAA records and port conflicts.
 
 **Security:** NEVER use development TLS certificates, demo passwords or default RustFS credentials in production. Rotate secrets, limit storage/admin access, back up Postgres + object storage + Caddy state, and monitor renewal. HTTP between Caddy and its services is restricted to the private Docker network.
+
+## Database credentials · حسابات قاعدة البيانات
+
+Use three different PostgreSQL passwords. Configure the bootstrap login for initialization, the migration login for schema changes, and the runtime login for application work. Review [ownership and rollback](../deploy/docker/README.md#database-separation) before upgrading. The grant step runs [the permission checks](../deploy/docker/database-policy/verify.sql). Keep the API stopped if a check fails.
+
+استخدم ثلاث كلمات مرور مستقلة. خصّص حساب التهيئة لإعداد القاعدة، وحساب الترحيل لتغيير بنيتها، وحساب التطبيق للاستخدام اليومي. راجع تعليمات الترقية والاستعادة قبل نقل أي ملكية. إذا فشل فحص الصلاحيات، أبقِ التطبيق متوقفًا إلى أن تعالج السبب.

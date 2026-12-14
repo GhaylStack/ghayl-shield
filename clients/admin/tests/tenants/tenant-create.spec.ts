@@ -41,6 +41,24 @@ test.beforeEach(async ({ page }) => {
 });
 
 test.describe("tenant create dialog", () => {
+  for (const ar of [false, true]) {
+    test("keyboard dismissal restores the launch button in " + (ar ? "Arabic" : "English"), async ({ page }) => {
+      await page.setViewportSize({ width: 360, height: 640 });
+      await page.goto("/tenants?culture=" + (ar ? "ar-OM" : "en-US"));
+      const trigger = page.getByRole("button", { name: ar ? "مؤسسة جديدة" : "New tenant", exact: true });
+      await trigger.press("Enter");
+      const dialog = page.getByRole("dialog");
+      await expect(dialog).toBeVisible();
+      await expect(dialog).toHaveCSS("overflow-y", "auto");
+      const submit = dialog.locator('button[type="submit"]');
+      await submit.scrollIntoViewIfNeeded();
+      await expect(submit).toBeInViewport();
+      await page.keyboard.press("Escape");
+      await expect(dialog).toBeHidden();
+      await expect(trigger).toBeFocused();
+    });
+  }
+
   test("renders the core fields and tucks issuer/database behind Advanced", async ({ page }) => {
     await page.goto("/tenants");
 

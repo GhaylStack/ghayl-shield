@@ -156,14 +156,14 @@ function PreviewRail({
         </p>
 
         {email.trim() && (
-          <p className="mt-0.5 hidden truncate font-mono text-[11px] text-[var(--color-muted-foreground)]/80 sm:block">
+          <p className="mt-0.5 hidden truncate font-mono text-[11px] text-[var(--color-muted-foreground)] sm:block">
             {email.trim()}
           </p>
         )}
 
         {/* Live facts — hidden on mobile to keep the banner compact */}
-        <dl className="mt-4 hidden space-y-2 sm:block">
-          <div className="flex items-center gap-2">
+        <ul className="mt-4 hidden space-y-2 sm:block">
+          <li className="flex items-center gap-2">
             <span
               aria-hidden
               className="size-1.5 rounded-full bg-[var(--color-primary)] ring-2 ring-[oklch(from_var(--color-primary)_l_c_h_/_0.18)]"
@@ -171,8 +171,8 @@ function PreviewRail({
             <span className="text-[12px] text-[var(--color-muted-foreground)]">
               {planLabel ?? t("create.preview.defaultPlan")}
             </span>
-          </div>
-          <div className="flex items-center gap-2">
+          </li>
+          <li className="flex items-center gap-2">
             <span
               aria-hidden
               className="size-1.5 rounded-full bg-[var(--color-success)] ring-2 ring-[oklch(from_var(--color-success)_l_c_h_/_0.18)]"
@@ -180,11 +180,11 @@ function PreviewRail({
             <span className="text-[12px] text-[var(--color-muted-foreground)]">
               {t("create.preview.activeOnCreation")}
             </span>
-          </div>
-        </dl>
+          </li>
+        </ul>
       </div>
 
-      <p className="relative mt-auto hidden pt-6 text-[11px] leading-relaxed text-[var(--color-muted-foreground)]/75 sm:block">
+      <p className="relative mt-auto hidden pt-6 text-[11px] leading-relaxed text-[var(--color-muted-foreground)] sm:block">
         {t("create.preview.provisioningNote")}
       </p>
     </aside>
@@ -196,8 +196,10 @@ function PreviewRail({
 export function CreateTenantDialog({
   open,
   onOpenChange,
+  triggerRef,
 }: {
   open: boolean;
+  triggerRef?: React.RefObject<HTMLButtonElement | null>;
   onOpenChange: (open: boolean) => void;
 }) {
   const { t } = useTranslation("tenants");
@@ -348,7 +350,18 @@ export function CreateTenantDialog({
         else onOpenChange(true);
       }}
     >
-      <DialogContent size="lg" className="overflow-hidden p-0 sm:max-w-3xl">
+      <DialogContent
+        size="lg"
+        className="overflow-x-hidden p-0 sm:max-w-3xl"
+        onCloseAutoFocus={(event) => {
+          // The list button lives outside this controlled Radix dialog.
+          const trigger = triggerRef?.current;
+          if (trigger?.isConnected) {
+            event.preventDefault();
+            trigger.focus();
+          }
+        }}
+      >
         <form onSubmit={onSubmit} className="grid sm:grid-cols-[13.5rem_1fr]">
           {/* ── Live preview rail ── */}
           <PreviewRail
@@ -389,8 +402,8 @@ export function CreateTenantDialog({
                 required
                 hint={
                   idTouched && idValid ? (
-                    <span className="inline-flex items-center gap-1 text-[var(--color-success)]">
-                      <CircleCheck className="size-3.5" aria-hidden />
+                    <span className="inline-flex items-center gap-1 text-[var(--color-foreground)]">
+                      <CircleCheck className="size-3.5 text-[var(--color-success)]" aria-hidden />
                       {t("create.field.identifierValid")}
                     </span>
                   ) : (

@@ -40,6 +40,9 @@ public static class Extensions
                     config.UsePostgreSqlStorage(o =>
                     {
                         o.UseNpgsqlConnection(dbOptions.ConnectionString);
+                    }, new PostgreSqlStorageOptions
+                    {
+                        PrepareSchemaIfNecessary = !configuration.GetValue<bool>("HangfireOptions:SchemaManagedByMigrator")
                     });
                     break;
 

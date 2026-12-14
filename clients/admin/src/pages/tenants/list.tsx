@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
 import { useQuery, keepPreviousData } from "@tanstack/react-query";
@@ -23,6 +23,7 @@ export function TenantsListPage() {
   const { t } = useTranslation("tenants");
   const [pageNumber, setPageNumber] = useState(1);
   const [createOpen, setCreateOpen] = useState(false);
+  const createTrigger = useRef<HTMLButtonElement>(null);
   const navigate = useNavigate();
   const { user: currentUser } = useAuth();
   const canCreateTenant = (currentUser?.permissions ?? []).includes(
@@ -61,6 +62,7 @@ export function TenantsListPage() {
       >
         {canCreateTenant && (
           <Button
+            ref={createTrigger}
             onClick={() => setCreateOpen(true)}
             className="h-9 flex-1 gap-1.5 rounded-lg px-4 text-[13px] font-semibold sm:flex-none"
           >
@@ -173,7 +175,7 @@ export function TenantsListPage() {
         </div>
       )}
 
-      <CreateTenantDialog open={createOpen} onOpenChange={setCreateOpen} />
+      <CreateTenantDialog open={createOpen} onOpenChange={setCreateOpen} triggerRef={createTrigger} />
     </div>
   );
 }

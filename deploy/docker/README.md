@@ -10,6 +10,7 @@ This brings up the full stack on a single host:
 | `api` | `ghaylshield-local/api:local` (built locally) | `GHAYL_API_PORT` (default 8080) | ASP.NET Core API |
 | `admin` | `ghaylshield-local/admin:local` | `GHAYL_ADMIN_PORT` (default 8081) | Operator console (nginx + React) |
 | `dashboard` | `ghaylshield-local/dashboard:local` | `GHAYL_DASHBOARD_PORT` (default 8082) | Tenant dashboard (nginx + React) |
+| `db-roles` / `db-grants` | Same PostgreSQL image | — | Prepare roles before migration, then apply and check runtime grants |
 | `migrator` | `ghaylshield-local/dbmigrator:local` | — | One-shot: applies EF migrations + seeds the root tenant + creates the default admin user |
 | `postgres` | `${COMPOSE_PROJECT_NAME}-postgres:18.7-local` | (internal) | Identity, tenant catalog, module schemas |
 | `redis` | `${COMPOSE_PROJECT_NAME}-valkey-alpine:9.2.1-local` | (internal) | HybridCache L2, Data Protection keys, idempotency store |
@@ -17,6 +18,36 @@ This brings up the full stack on a single host:
 | `mailpit` | `${COMPOSE_PROJECT_NAME}-mailpit:v1.34.1-local` | `127.0.0.1:GHAYL_MAILPIT_PORT` (default 8025), SMTP 1025 internal | Local mail catcher ([Mailpit](https://mailpit.axllent.org)), only with the `mail-catcher` profile, which `.env.example` enables |
 
 The base compose file does **not** include a reverse proxy or TLS terminator. For an included production-ready starting configuration, use [the Caddy HTTPS overlay](../../docs/DEPLOY-HTTPS.md) and `docker-compose.https.yml`. You bring your own edge — Cloudflare Tunnel, AWS ALB, Tailscale Funnel, your existing nginx, anything that can route a TLS subdomain to a host:port on this machine.
+
+## Database separation
+
+The included deployment assumes a dedicated PostgreSQL cluster, database `ghaylshield-db`, and tenants sharing that database. Supply three **different** secrets through protected configuration. Keep the existing `POSTGRES_PASSWORD` for the cluster initializer `ghaylshield`. Generate each new password independently with a password manager or `openssl rand -hex 32`. The two new values must contain 32–128 ASCII letters and digits. Never store real values in the example file, shell history or review evidence. Avoid printing rendered Compose configuration.
+
+| Step | Login | Responsibility |
+| --- | --- | --- |
+| postgres then db-roles | ghaylshield | Install extensions on fresh volume, create and rotate scoped logins. The bootstrap secret is never the API or migration credential. |
+| migrator | shield_migrator, POSTGRES_MIGRATOR_PASSWORD | Apply all EF migrations, install Hangfire under the advisory lock and seed the catalog. No cluster administration. |
+| db-grants | shield_migrator | Grant schema usage, sequence usage and table operations after each migration. Verify denial of runtime DDL and history edits. |
+| api | shield_app, POSTGRES_APP_PASSWORD | Run the API, provision tenant data and operate Hangfire with existing schema. The audit retention task needs DELETE. See the product policy in database-policy/grants.sql for the exact write restrictions. |
+
+The DB role password prompts in `roles.sql` are supplied automatically by the non-interactive Compose service. Use `docker compose run --rm -T db-roles` only with writers stopped. Keep `HangfireOptions__SchemaManagedByMigrator=true` on both processes. A tenant-specific or catalog-only command does not install Hangfire. After any schema change run the full migrator then `db-grants` before restarting the API. The application checks migration history when onboarding tenants. A tenant with a separate database needs its own DBA-provisioned schema, runtime login and migration plan. Never register a DDL or bootstrap credential in the tenant catalog. Check for such overrides on old installations before upgrading.
+
+### تشغيل آمن وترقية قاعدة موجودة
+
+يفصل هذا الإعداد بين حساب تهيئة PostgreSQL وحساب الترحيل `shield_migrator` وحساب التطبيق `shield_app`. استخدم كلمة مرور مستقلة لكل حساب. أنشئ لكل حساب جديد سرًا عشوائيًا من ٣٢ إلى ١٢٨ حرفًا لاتينيًا ورقمًا واحفظه في مدير الأسرار. لا تضع كلمات المرور في المستودع أو سطر الأوامر أو سجل الاختبار. الترتيب عند بدء التشغيل هو تهيئة الأدوار ثم الترحيل بما فيه جداول المهام، ثم التحقق من الصلاحيات، ثم بدء التطبيق.
+
+لترقية تثبيت سابق، احتفظ بنسخة متزامنة من قاعدة البيانات والملفات ومفاتيح التشفير والإعدادات والصور السابقة. جرّب الاستعادة أولًا على جهاز معزول. أوقف الكتابة بما فيها المهام الخلفية، وتحقّق من ملكية المخططات ومن عدم وجود اتصال خاص بمستأجر يستعمل حسابًا إداريًا. لا تغيّر اسم المشروع أو وحدة التخزين أو كلمة مرور التهيئة الحالية. نقل الملكية يحتاج موافقة مسؤول النظام وتفعيل POSTGRES_ADOPT_LEGACY=true لأول تشغيل فقط، ثم إعادته إلى false. تحقّق من نجاح خدمات الأدوار والترحيل والمنح ومن القراءة والكتابة بعد إعادة التشغيل. إذا فشلت أي خطوة فاترك الكتابة متوقفة واستعد المجموعة المحفوظة في بيئة مستقلة قبل تحويل الاتصال. لا تحذف وحدة التخزين القديمة.
+
+### Existing single-login installations
+
+1. Preserve the database, objects, key ring, old binaries, Compose project name, volumes and protected environment together. Stop writes, including background workers. Test this process on a restored copy first. Verify schema ownership and inspect tenant connection overrides privately.
+2. Keep the existing cluster password unchanged. Set the two fresh role secrets above. Set `POSTGRES_ADOPT_LEGACY=true` for the first upgrade only after confirming the dedicated product schemas have no unrelated objects. The script transfers the listed schemas and their tables and sequences plus public EF history from the original owner. It refuses foreign owners and existing unmarked roles. It never runs cluster-wide reassignment.
+3. Run `docker compose up -d --build` and check `docker compose ps -a`. The three one-shot database services must exit successfully. Reset `POSTGRES_ADOPT_LEGACY=false`. Confirm readiness, tenant creation, background work and saved Shield data. Check `docker compose run --rm -T --no-deps db-grants` after future migration runs.
+4. If a step fails, keep writes frozen and retain the failed state. Restore the pre-upgrade set on an isolated target with the matching prior credentials. Compare audit, row and private object hashes before switching. Preserve and reconcile any post-cutover writes. Never delete a volume to recover a password.
+
+### Windows with Docker Desktop
+
+Use PowerShell in the matching source archive under `deploy/docker`. Use the existing .env on upgrades. For a new installation copy `.env.example` to `.env`, restrict access and set the secrets and URLs as above. Run the same Compose command and checks. This path uses the Linux containers and keeps PostgreSQL internal. For a native Windows API and migrator against PostgreSQL see [the native procedure](../../src/Host/GhaylShield.DbMigrator/README.md#native-postgresql-role-setup).
 
 ## Check the HTTPS routing before startup · التحقّق من النطاقات قبل التشغيل
 
@@ -149,9 +180,9 @@ docker run --rm \
 
 Single-host compose is the default story; production deployments often point at managed Postgres / Redis / S3. To do that:
 
-1. Comment out the `postgres` / `redis` / `rustfs` service blocks (and `rustfs-init`) AND remove them from the `depends_on:` of `api` and `migrator`.
+1. For managed replacements remove the matching service blocks, initialization jobs and dependent edges. Managed PostgreSQL replaces `postgres`, `db-roles` and `db-grants`. Have the DBA provision equivalent scoped roles and extensions, run the full migration, then apply and verify equivalent grants before allowing API startup. Retain a successful migration prerequisite. A managed object store also replaces `rustfs-init`.
 2. Swap the matching env vars on `api` and `migrator`:
-   - `DatabaseOptions__ConnectionString` → your managed Postgres connection string (keep `GSS Encryption Mode=Disable` unless your server uses Kerberos: the chiseled images have no `libgssapi_krb5`)
+   - `DatabaseOptions__ConnectionString` → the corresponding separate managed Postgres credential for each process (keep `GSS Encryption Mode=Disable` unless your server uses Kerberos: the distroless migrator uses password-based authentication)
    - `CachingOptions__Redis` → your managed Redis connection string (`host:port,password=...,ssl=True` etc.). If that Redis is shared with another app or environment, also set `GHAYL_REDIS_KEY_PREFIX` (see [Sharing a Redis server](#sharing-a-redis-server)).
    - `Storage__Provider`, `Storage__S3__*` → your S3-compatible store (drop `Storage__S3__PresignServiceUrl` when the store's own endpoint is reachable from browsers, as with AWS S3)
 3. `docker compose up -d`.
@@ -183,9 +214,13 @@ Turning the prefix on for a deployment that already has data:
 | An avatar or product image doesn't render (`403 AccessDenied` on the image URL) | The URL's key doesn't start with `public/`, or the bucket policy is missing. Check `docker compose logs rustfs-init` (it must exit 0) and the API log for the legacy-file migration. |
 | File upload fails in the browser (network error, CORS error, or `403 SignatureDoesNotMatch`) | `GHAYL_S3_PUBLIC_URL` doesn't match what your proxy serves on the S3 port, the proxy rewrites the `Host` header, or the page's origin isn't `GHAYL_ADMIN_URL` / `GHAYL_DASHBOARD_URL` (the RustFS CORS allow-list). |
 | No e-mail arrives, or the API logs `The SMTP server does not support the STARTTLS extension` | `GHAYL_SMTP_SECURITY` does not match the server. The bundled Mailpit needs `None`; a provider on port 587 needs `StartTls`, on 465 `SslOnConnect`. |
-| `Cannot load library libgssapi_krb5.so.2` in the API or migrator log | A connection string without `GSS Encryption Mode=Disable`. Npgsql tries GSS encryption by default and the chiseled images do not ship the Kerberos library. Harmless, but append the setting to silence it. |
-| `migrator` retries Postgres for 2 minutes then fails | Postgres didn't come up — check `docker compose logs postgres`. Most often a `POSTGRES_PASSWORD` change against an existing `pg_data` volume; delete the volume with `docker compose down -v` (destructive) and start over. |
+| `Cannot load library libgssapi_krb5.so.2` in the API or migrator log | A connection string without `GSS Encryption Mode=Disable`. Npgsql tries GSS encryption by default and the distroless migrator may lack the Kerberos library. Harmless, but append the setting to silence it. |
+| `migrator` retries Postgres for 2 minutes then fails | Postgres didn't come up — check `docker compose logs postgres`. Most often a `POSTGRES_PASSWORD` change against an existing `pg_data` volume; restore the known working bootstrap secret and retry without replacing any volume. |
 
 The maintenance Dockerfile keeps the pinned cache, object storage, database administration, mail and bootstrap tools on their upstream images. Each named build stage applies targeted updates from that image’s OS repositories and preserves its original service user. The web builds also apply the audited Alpine fixes.
 
 The default Compose project is ghaylshield-local. Docker scopes the writable volumes, local build tags and container names to that project. To run another stack at the same time, select distinct published host ports in .env.
+
+## Shield runtime verification
+
+Use the pinned nginx runtime for both web images. The migration container is a one-shot, non-root Azure Linux distroless process. Run migrations using the entrypoint, without a shell. The API starts dotnet directly. Review [upgrade and rollback](../../docs/CLOSURE.md#safe-upgrade-and-recovery) before admitting traffic.

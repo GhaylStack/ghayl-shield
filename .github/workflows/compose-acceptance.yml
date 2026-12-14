@@ -5,6 +5,10 @@ on:
     branches: [preview]
     paths:
       - '.github/scripts/compose-acceptance.py'
+      - '.github/scripts/verify-runtime.py'
+      - '.github/scripts/paired-recovery.py'
+      - 'src/BuildingBlocks/Jobs/**'
+      - 'src/Host/*.DbMigrator/**'
       - '.github/workflows/compose-acceptance.yml'
       - 'deploy/docker/**'
       - '**/Dockerfile'
@@ -19,9 +23,94 @@ jobs:
       github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
     timeout-minutes: 40
+    outputs:
+      fixture: ${{ steps.release.outputs.fixture }}
+      digest: ${{ steps.release.outputs.digest }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
       - name: Build, migrate and restart the isolated production stack
+        id: release
         run: python3 .github/scripts/compose-acceptance.py
+
+  recovery:
+    name: Independent record and file recovery
+    needs: compose
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Restore one synthetic business row and object on a fresh VM
+        env:
+          RECOVERY_INPUT: ${{ needs.compose.outputs.fixture }}
+          RECOVERY_DIGEST: ${{ needs.compose.outputs.digest }}
+        run: python3 .github/scripts/compose-acceptance.py recover
+
+  windows:
+    name: Clean Windows packages and web clients
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: windows-2025
+    timeout-minutes: 45
+    env:
+      DOTNET_CLI_TELEMETRY_OPTOUT: '1'
+      DOTNET_NOLOGO: '1'
+      DOTNET_GENERATE_ASPNET_CERTIFICATE: 'false'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73
+        with:
+          global-json-file: global.json
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: '26.14.0'
+          package-manager-cache: false
+      - name: Extract and publish a clean source archive
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $true
+          $base = Join-Path $env:RUNNER_TEMP 'app'
+          $zip = Join-Path $env:RUNNER_TEMP 'src.zip'
+          git -c core.autocrlf=false -c core.eol=lf archive HEAD --format=zip "--output=$zip"
+          [IO.Compression.ZipFile]::ExtractToDirectory($zip, $base)
+          Set-Location -LiteralPath $base
+          if (Test-Path -LiteralPath '.git') { throw 'Expected detached source' }
+          foreach ($name in 'LICENSE','NOTICE','THIRD-PARTY-NOTICES.md','run-local.cmd','run-local.ps1') {
+            if (!(Test-Path -LiteralPath $name -PathType Leaf)) { throw "Missing $name" }
+          }
+          $product = (Get-Content product.json -Raw | ConvertFrom-Json).project
+          foreach ($name in 'DbMigrator','Api') {
+            $assembly = "$product.$name"
+            $output = Join-Path $env:RUNNER_TEMP $name
+            dotnet publish "src/Host/$assembly/$assembly.csproj" -c Release --no-self-contained -warnaserror -o $output
+            if (!(Test-Path "$output/$assembly.dll") -or !(Test-Path "$output/$assembly.deps.json")) { throw 'Incomplete server publish' }
+          }
+      - name: Build both Windows clients and test the production login screens
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $true
+          foreach ($app in 'admin','dashboard') {
+            Set-Location -LiteralPath (Join-Path $env:RUNNER_TEMP "app/clients/$app")
+            npm.cmd ci --no-audit --no-fund
+            npm.cmd run build
+            npx.cmd --no-install playwright install chromium
+            @'
+          import { defineConfig } from '@playwright/test';
+          export default defineConfig({
+            testDir: './tests', timeout: 60000, retries: 0, workers: 1, forbidOnly: true,
+            use: { baseURL:'http://127.0.0.1:4173', actionTimeout:20000, navigationTimeout:30000 },
+            expect: { timeout:15000 },
+            webServer: {command:'node node_modules/vite/bin/vite.js preview --host 127.0.0.1 --port 4173 --strictPort',
+                        url:'http://127.0.0.1:4173', timeout:60000}
+          });
+          '@ | Set-Content -LiteralPath acceptance.config.ts -Encoding utf8NoBOM
+            npx.cmd --no-install playwright test --config=acceptance.config.ts tests/auth/login.spec.ts --grep-invert 'DEV demo dialog' --reporter=line
+          }
