@@ -1,0 +1,20 @@
+.walk-views,.walk-footer{display:flex;align-items:center;flex-wrap:wrap;gap:10px}
+.walk-views{padding:8px 0 4px}
+.walk-views button,.walk-footer button{font:inherit;font-size:15px;font-weight:700;line-height:1.4;border:1px solid var(--line);padding:10px 16px;min-height:44px;background:var(--panel);color:var(--fg);border-radius:9px;cursor:pointer}
+.walk-views button[aria-pressed=true]{background:var(--accent);border-color:transparent;color:var(--bg)}
+html.light .walk-views button[aria-pressed=true]{color:white;background:#075973}
+#tour :focus-visible,.walk-box :focus-visible{outline:3px solid var(--accent);outline-offset:4px}
+#tour .screens{margin-block:14px 32px}
+#tour #screen{display:block;max-width:100%;height:auto;border:1px solid var(--line);border-radius:13px}
+#tour #caption{margin-block:12px 4px;font-size:15px;text-align:center}
+.walk-box{margin-block:28px;padding:clamp(20px,3.2vw,38px);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,4vw,58px);background:var(--panel);border:1px solid var(--line);border-radius:20px;text-align:start}
+.walk-box h3{color:var(--fg);font-size:clamp(22px,2.65vw,34px);line-height:1.35;margin:14px 0}
+.walk-box p{font-size:16px;line-height:1.7;color:var(--muted);margin:0 0 16px}
+.walk-box a{color:var(--accent);text-decoration:underline;text-underline-offset:5px}
+.walk-box form{display:grid;gap:12px;min-width:0}
+.walk-box label{display:flex;align-items:center;gap:12px;line-height:1.45;color:var(--fg);font-size:16px;text-align:start;min-height:44px;cursor:pointer}
+.walk-box input[type=number]{margin-inline-start:auto;min-width:0;max-width:42%;width:150px;border-radius:8px;border:1px solid var(--muted);font:inherit;background:var(--bg);color:var(--fg);padding:9px 12px;min-height:44px}
+.walk-box input[type=checkbox]{width:22px;height:22px;accent-color:var(--accent);flex-shrink:0}
+.walk-footer{border-top:1px solid var(--line);padding-top:18px;justify-content:space-between}
+.walk-footer output{font-size:20px;font-weight:700;color:var(--accent);overflow-wrap:anywhere}
+@media(max-width:760px){.walk-box{grid-template-columns:1fr}.walk-box label{font-size:15px}.walk-footer output{font-size:17px}}

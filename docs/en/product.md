@@ -51,3 +51,7 @@ Use 1–64 ASCII letters, digits, underscores or hyphens for IDs. Codes normaliz
 Use `map` and `unmap` for framework links, `assessVendor`, `clearVendor` and `flagVendor` for vendor review, and `authorizeSource`, `disableSource` and `collect` for intake. For `collect`, send the Base64 of the file in `manifest` with the control code, unit and current version. License and source authorization require `confirmed: true`.
 
 [Deployment](deployment.md) · [Verification](testing.md)
+
+## Vendor review deadline
+
+Choose all pending, overdue or next-seven-day reviews. Apply filters before export. Reviews become overdue at the start of the due date in Muscat. The seven-day window begins tomorrow. The server intersects filters within your authorized units before pagination and records the vendor filter in the export audit.
