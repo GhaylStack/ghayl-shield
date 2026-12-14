@@ -1,179 +1,171 @@
-<!doctype html>
-<html class="light" lang="en" dir="ltr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Ghayl Shield · GhaylStack</title><meta name="description" content="Assign each control to its owner and set a review date. Separate independent review from ownership and follow overdue actions."><link rel="canonical" href="https://ghaylstack.github.io/ghayl-shield/index.en.html"><link rel="icon" href="a/mark.svg"><link rel="stylesheet" href="type.css"><link rel="stylesheet" href="field-guide.css"><link rel="stylesheet" href="depth.css"></head>
+<!DOCTYPE html>
+
+<html class="light" dir="ltr" lang="en"><head><meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/><title>Ghayl Shield · Take review findings through to follow-up</title><meta content="Connect a control to its risk, owner and evidence reference. When a reviewer returns it, the owner sees what needs fixing and when, without hunting through messages." name="description"/><link href="https://ghaylstack.github.io/ghayl-shield/index.en.html" rel="canonical"/><link href="a/mark.svg" rel="icon"/><link href="type.css" rel="stylesheet"/><link href="field-guide.css" rel="stylesheet"/><link href="depth.css" rel="stylesheet"/><link href="launch-story.css" rel="stylesheet"/><link href="launch-layers.css" rel="stylesheet"/><link href="launch-setup.css" rel="stylesheet"/><link href="launch-tour.css" rel="stylesheet"/></head>
 <body class="product-shield"><a class="skip" href="#main">Skip to content</a>
-<header><nav><a class="logo" href="#"><img alt="" src="a/mark.svg">Ghayl Shield</a><div class="links"><a href="#tour">Tour</a><a href="#modules">Features</a><a href="#architecture">Architecture</a><a href="#start">Setup</a><a href="#docs">Docs</a></div>
-<button id="language" lang="ar">العربية</button><button id="search" aria-label="Search documentation" aria-keyshortcuts="Control+k Meta+k"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><kbd>Ctrl K</kbd></button><button id="theme" aria-label="Change theme">☼</button><a class="git" href="https://github.com/GhaylStack/ghayl-shield/tree/preview"><img alt="GitHub" src="a/github.png"></a></nav></header>
+<header><nav><a class="logo" href="#"><img alt="" src="a/mark.svg"/>Ghayl Shield</a><div class="links"><a href="#tour">Tour</a><a href="#modules">Features</a><a href="#architecture">Architecture</a><a href="#start">Setup</a><a href="#docs">Docs</a></div>
+<button id="language" lang="ar">العربية</button><button aria-keyshortcuts="Control+k Meta+k" aria-label="Search documentation" id="search"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"></circle><path d="m15 15 6 6"></path></svg><kbd>Ctrl K</kbd></button><button aria-label="Change theme" id="theme">☼</button><a class="git" href="https://github.com/GhaylStack/ghayl-shield"><img alt="GitHub" src="a/github.png"/></a></nav></header>
 <main id="main"><section class="hero">
-  <div class="intro">
-    <div class="eyebrow">GhaylStack · Risk and control reviews</div>
-    <h1>Know when a risk<br><em>needs review.</em></h1>
-    <p>Assign each control to its owner and set a review date. Separate independent review from ownership and follow overdue actions.</p>
-    <div class="actions">
-      <a class="cta" data-demo href="#tour">Try the demo <span aria-hidden="true">→</span></a>
-      <a data-start-source class="secondary" href="docs/en/quickstart/index.html">Run locally <span aria-hidden="true">→</span></a>
-      <a data-source-zip title="Download source code (ZIP)" href="https://github.com/GhaylStack/ghayl-shield/archive/refs/heads/preview.zip">
-        <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>
+<div class="intro">
+<div class="eyebrow">GhaylStack · Risk and control reviews</div>
+<h1>Take review findings<br/> <em>through to follow-up.</em></h1>
+<p>Connect a control to its risk, owner and evidence reference. When a reviewer returns it, the owner sees what needs fixing and when, without hunting through messages.</p>
+<div class="actions">
+<a class="cta" data-demo="" href="#case">Try the demo <span aria-hidden="true">→</span></a>
+<a class="secondary" data-start-source="" href="#start">Run locally <span aria-hidden="true">→</span></a>
+<a data-source-zip="" href="https://github.com/GhaylStack/ghayl-shield/releases/download/source-2026.12/ghayl-shield-2026.12-source.zip" title="Download source code (ZIP)">
+<svg aria-hidden="true" fill="none" height="19" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" width="19"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"></path></svg>
         Download source <bdi>ZIP</bdi>
-      </a>
-    </div>
-    <div class="paths">
-  <a href="docs/en/product/index.html">Product guide <span aria-hidden="true">→</span></a>
-  <a href="docs/en/known-limitations/index.html">Usage limits <span aria-hidden="true">→</span></a>
-  <a href="https://github.com/GhaylStack/ghayl-shield/tree/preview/docs/TEST-EVIDENCE.md">Test evidence <span aria-hidden="true">→</span></a>
+</a>
 </div>
-  </div>
-  <svg class="current" viewBox="0 0 1200 500" preserveAspectRatio="none" aria-hidden="true"><path class="ribbon" d="M-40 270 C250 480 370 70 615 205 S980 345 1240 90"/><path class="ribbon" d="M-40 275 C250 476 370 81 615 210 S980 334 1240 96"/><path class="ribbon" d="M-40 280 C250 472 370 92 615 215 S980 323 1240 102"/><path class="glint" style="animation-delay:-0.86s" d="M-40 280 C250 472 370 92 615 215 S980 323 1240 102"/><path class="ribbon" d="M-40 285 C250 468 370 103 615 220 S980 312 1240 108"/><path class="ribbon" d="M-40 290 C250 464 370 114 615 225 S980 301 1240 114"/><path class="ribbon" d="M-40 295 C250 460 370 125 615 230 S980 290 1240 120"/><path class="ribbon" d="M-40 300 C250 456 370 136 615 235 S980 279 1240 126"/><path class="ribbon" d="M-40 305 C250 452 370 147 615 240 S980 268 1240 132"/><path class="ribbon" d="M-40 310 C250 448 370 158 615 245 S980 257 1240 138"/><path class="ribbon" d="M-40 315 C250 444 370 169 615 250 S980 246 1240 144"/><path class="ribbon" d="M-40 320 C250 440 370 180 615 255 S980 235 1240 150"/><path class="glint" style="animation-delay:-4.3s" d="M-40 320 C250 440 370 180 615 255 S980 235 1240 150"/><path class="ribbon" d="M-40 325 C250 436 370 191 615 260 S980 224 1240 156"/><path class="ribbon" d="M-40 330 C250 432 370 202 615 265 S980 213 1240 162"/><path class="ribbon" d="M-40 335 C250 428 370 213 615 270 S980 202 1240 168"/><path class="ribbon" d="M-40 340 C250 424 370 224 615 275 S980 191 1240 174"/><path class="ribbon" d="M-40 345 C250 420 370 235 615 280 S980 180 1240 180"/><path class="ribbon" d="M-40 350 C250 416 370 246 615 285 S980 169 1240 186"/><path class="ribbon" d="M-40 355 C250 412 370 257 615 290 S980 158 1240 192"/><path class="ribbon" d="M-40 360 C250 408 370 268 615 295 S980 147 1240 198"/><path class="ribbon" d="M-40 365 C250 404 370 279 615 300 S980 136 1240 204"/><path class="glint" style="animation-delay:-8.17s" d="M-40 365 C250 404 370 279 615 300 S980 136 1240 204"/><path class="ribbon" d="M-40 370 C250 400 370 290 615 305 S980 125 1240 210"/><path class="ribbon" d="M-40 375 C250 396 370 301 615 310 S980 114 1240 216"/><path class="ribbon" d="M-40 380 C250 392 370 312 615 315 S980 103 1240 222"/></svg>
-  <figure id="example" class="lab" aria-labelledby="example-title" hidden>
-    <div class="lab-head"><strong id="example-title">Risk acceptance expiry</strong><span class="scene-no">Offline example</span></div>
-    <div class="lab-view" aria-hidden="true"></div>
-    <figcaption>
-      <div class="switch" role="group" aria-labelledby="example-title"></div>
-      <output class="readout" aria-live="polite" aria-atomic="true"></output>
-    </figcaption>
-  </figure>
+<div class="paths"><a href="#tour">See the workspace <span aria-hidden="true">→</span></a><a href="docs/en/product/index.html">User guide <span aria-hidden="true">→</span></a><a href="https://github.com/GhaylStack/ghayl-shield/releases/tag/source-2026.12">Source <bdi>2026.12</bdi> <span aria-hidden="true">↗</span></a></div>
+</div>
+<svg aria-hidden="true" class="current" preserveAspectRatio="none" viewBox="0 0 1200 500"><path class="ribbon" d="M-40 270 C250 480 370 70 615 205 S980 345 1240 90"></path><path class="ribbon" d="M-40 275 C250 476 370 81 615 210 S980 334 1240 96"></path><path class="ribbon" d="M-40 280 C250 472 370 92 615 215 S980 323 1240 102"></path><path class="glint" d="M-40 280 C250 472 370 92 615 215 S980 323 1240 102" style="animation-delay:-0.86s"></path><path class="ribbon" d="M-40 285 C250 468 370 103 615 220 S980 312 1240 108"></path><path class="ribbon" d="M-40 290 C250 464 370 114 615 225 S980 301 1240 114"></path><path class="ribbon" d="M-40 295 C250 460 370 125 615 230 S980 290 1240 120"></path><path class="ribbon" d="M-40 300 C250 456 370 136 615 235 S980 279 1240 126"></path><path class="ribbon" d="M-40 305 C250 452 370 147 615 240 S980 268 1240 132"></path><path class="ribbon" d="M-40 310 C250 448 370 158 615 245 S980 257 1240 138"></path><path class="ribbon" d="M-40 315 C250 444 370 169 615 250 S980 246 1240 144"></path><path class="ribbon" d="M-40 320 C250 440 370 180 615 255 S980 235 1240 150"></path><path class="glint" d="M-40 320 C250 440 370 180 615 255 S980 235 1240 150" style="animation-delay:-4.3s"></path><path class="ribbon" d="M-40 325 C250 436 370 191 615 260 S980 224 1240 156"></path><path class="ribbon" d="M-40 330 C250 432 370 202 615 265 S980 213 1240 162"></path><path class="ribbon" d="M-40 335 C250 428 370 213 615 270 S980 202 1240 168"></path><path class="ribbon" d="M-40 340 C250 424 370 224 615 275 S980 191 1240 174"></path><path class="ribbon" d="M-40 345 C250 420 370 235 615 280 S980 180 1240 180"></path><path class="ribbon" d="M-40 350 C250 416 370 246 615 285 S980 169 1240 186"></path><path class="ribbon" d="M-40 355 C250 412 370 257 615 290 S980 158 1240 192"></path><path class="ribbon" d="M-40 360 C250 408 370 268 615 295 S980 147 1240 198"></path><path class="ribbon" d="M-40 365 C250 404 370 279 615 300 S980 136 1240 204"></path><path class="glint" d="M-40 365 C250 404 370 279 615 300 S980 136 1240 204" style="animation-delay:-8.17s"></path><path class="ribbon" d="M-40 370 C250 400 370 290 615 305 S980 125 1240 210"></path><path class="ribbon" d="M-40 375 C250 396 370 301 615 310 S980 114 1240 216"></path><path class="ribbon" d="M-40 380 C250 392 370 312 615 315 S980 103 1240 222"></path></svg>
+<figure aria-labelledby="ls-name" class="ls-stage">
+<div class="ls-head"><strong id="ls-name">Quarterly access review</strong><bdi class="ls-code" dir="ltr">GHAYL · SHIELD</bdi></div>
+<div aria-hidden="true" class="ls-board"></div>
+<noscript><p>The reviewer returned last quarter’s access list. Inspect the replacement, check the due date and follow the impact of the review decision.</p><p>The team can identify open actions and their owners while keeping a reference to the exact revision reviewed.</p></noscript>
+<div class="ls-controls" hidden=""><div aria-label="Quarterly access review" class="ls-tabs" role="group"><button data-step="0" type="button">Control</button><button data-step="1" type="button">Evidence</button><button data-step="2" type="button">Follow-up</button></div><output aria-atomic="true" aria-live="polite"></output></div>
+<figcaption><span>Illustrative data</span><a href="#case">Try the scenario →</a></figcaption>
+</figure>
 </section>
-<div class="strip"><span><img alt="" src="a/net.svg?v=47a549c"/>.NET</span><span><img alt="" src="a/aspire.svg?v=47a549c"/>Aspire</span><span><img alt="" src="a/pg-small.png?v=47a549c"/>PostgreSQL</span><span><img alt="" src="a/docker.png?v=47a549c"/>Docker</span><span><img alt="" src="a/react.svg?v=47a549c"/>React</span><span><img alt="" src="a/typescript.svg?v=47a549c"/>TypeScript</span><span><img alt="" src="a/nodejs.svg?v=47a549c"/>Node.js</span><span><img alt="" src="a/github.png?v=47a549c"/>GitHub</span></div>
-<section id="tour"><small>01 / PRODUCT TOUR</small><h2>Explore the workspace.</h2><p>Open the vendor assessment, check the evidence source and review date. The author cannot approve their own assessment. Switch the view or language below. Select the screenshot to enlarge it.</p>
-<div class="choices" role="group" aria-label="Screenshot language"><button data-shot="ar" aria-pressed="false" lang="ar">العربية</button><button data-shot="en" aria-pressed="true" lang="en">English</button></div><div class="walk-views" role="group" aria-label="View"><button type="button" data-view="overview" data-detail="Main application screen and navigation controls" aria-pressed="false">Workspace</button><button type="button" data-view="focus" data-detail="Vendor assessment, review date and evidence source" aria-pressed="true">Vendor review</button></div><div class="screens"><div><a id="full" href="showcase/en.webp"><img id="screen" src="showcase/en.webp" loading="lazy" alt="Ghayl Shield in English"></a><p id="caption" aria-live="polite">Ghayl Shield in English</p></div></div><div class="walk-box"><div><small>Local exercise · inputs are not saved</small><h3 id="walk-title">Is an independent review possible?</h3><p>The server checks identity and current permissions. This exercise cannot validate evidence provenance or approval and records no decision.</p><a href="docs/en/product/index.html">Read the walkthrough</a></div><form data-walk="shield" aria-labelledby="walk-title"><label><input type="checkbox" checked><span>Review permission active</span></label><label><input type="checkbox" ><span>Reviewer differs from author</span></label><label><input type="checkbox" checked><span>Unit in reviewer scope</span></label><div class="walk-footer"><output id="walk-result" aria-live="polite"></output><button type="reset">Reset</button></div></form></div></section>
-<section id="modules"><small>02 / FEATURES</small><h2>What can you do?</h2><div class="grid"><a class="card" href="docs/en/product/index.html"><svg aria-hidden="true" class="glyph" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6" viewBox="0 0 24 24"><path d="M3 21V5l8-3v19M11 9h10v12M1 21h22M6 8h2m-2 4h2m-2 4h2m7-3h2m-2 4h2"></path></svg><small>01 / Ghayl Shield</small><h3>Risk register</h3><p>Find controls by risk, unit and owner.</p></a><a class="card" href="docs/en/product/index.html"><svg aria-hidden="true" class="glyph" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6" viewBox="0 0 24 24"><path d="M12 2l9 4v6q0 6-9 10Q3 18 3 12V6zM8 12l3 3 5-6"></path></svg><small>02 / Ghayl Shield</small><h3>Independent review</h3><p>Send the control to another reviewer and check the decision.</p></a><a class="card" href="docs/en/product/index.html"><svg aria-hidden="true" class="glyph" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6" viewBox="0 0 24 24"><path d="M9 2h6v5H9zM12 7v5M5 16v-4h14v4M2 16h6v5H2zM16 16h6v5h-6z"></path></svg><small>03 / Ghayl Shield</small><h3>Action plans</h3><p>Track remediation deadlines independently of review dates.</p></a></div>
-<div class="guide-links"><a href="#case">Try a decision <span aria-hidden="true">→</span></a><a href="#access">Check permissions <span aria-hidden="true">→</span></a><a href="#api">Read the API <span aria-hidden="true">→</span></a></div>
+<div class="strip"><span><img alt="" src="a/net.svg?v=47a549c">.NET</img></span><span><img alt="" src="a/aspire.svg?v=47a549c">Aspire</img></span><span><img alt="" src="a/pg-small.png?v=47a549c"/>PostgreSQL</span><span><img alt="" src="a/docker.png?v=47a549c"/>Docker</span><span><img alt="" src="a/react.svg?v=47a549c"/>React</span><span><img alt="" src="a/typescript.svg?v=47a549c"/>TypeScript</span><span><img alt="" src="a/nodejs.svg?v=47a549c"/>Node.js</span><span><img alt="" src="a/github.png?v=47a549c"/>GitHub</span></div>
+<section id="tour"><small>01 / PRODUCT TOUR</small><h2>Inside Ghayl Shield</h2><p>Open a control and review the return reason and corrective due date before making another decision.</p>
+<div aria-label="Screenshot language" class="choices" role="group"><button aria-pressed="false" data-shot="ar" lang="ar">العربية</button><button aria-pressed="true" data-shot="en" lang="en">English</button></div><div aria-label="View" class="walk-views" role="group"><button aria-pressed="false" data-detail="Main application screen and navigation controls" data-view="overview" type="button">Workspace</button><button aria-pressed="true" data-detail="Vendor assessment, review date and evidence source" data-view="focus" type="button">Vendor review</button></div><div class="screens"><div><a href="showcase/en.webp" id="full"><img alt="Ghayl Shield in English" id="screen" loading="lazy" src="showcase/en.webp"/></a><p aria-live="polite" id="caption">Ghayl Shield in English</p></div></div><div class="walk-box"><div><small>Local exercise · inputs are not saved</small><h3 id="walk-title">Is an independent review possible?</h3><p>The server checks identity and current permissions. This exercise cannot validate evidence provenance or approval and records no decision.</p><a href="docs/en/product/index.html">Read the walkthrough</a></div><form aria-labelledby="walk-title" data-walk="shield"><label><input checked="" type="checkbox"/><span>Review permission active</span></label><label><input type="checkbox"/><span>Reviewer differs from author</span></label><label><input checked="" type="checkbox"/><span>Unit in reviewer scope</span></label><div class="walk-footer"><output aria-live="polite" id="walk-result"></output><button type="reset">Reset</button></div></form></div></section>
+<section id="modules"><small>02 / FEATURES</small><h2>What does Ghayl Shield simplify?</h2><div class="grid"><a class="card" href="docs/en/product/index.html"><svg aria-hidden="true" class="glyph" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6" viewBox="0 0 24 24"><path d="M3 21V5l8-3v19M11 9h10v12M1 21h22M6 8h2m-2 4h2m-2 4h2m7-3h2m-2 4h2"></path></svg><small>01 / Ghayl Shield</small><h3>Risk register</h3><p>Bring each risk, control and owner together so responsibilities are clear.</p></a><a class="card" href="docs/en/product/index.html"><svg aria-hidden="true" class="glyph" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6" viewBox="0 0 24 24"><path d="M12 2l9 4v6q0 6-9 10Q3 18 3 12V6zM8 12l3 3 5-6"></path></svg><small>02 / Ghayl Shield</small><h3>Independent review</h3><p>Tie a review to the evidence revision instead of circulating copies of sensitive files.</p></a><a class="card" href="docs/en/product/index.html"><svg aria-hidden="true" class="glyph" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6" viewBox="0 0 24 24"><path d="M9 2h6v5H9zM12 7v5M5 16v-4h14v4M2 16h6v5H2zM16 16h6v5h-6z"></path></svg><small>03 / Ghayl Shield</small><h3>Action plans</h3><p>Track overdue actions and distinguish risk acceptance from evidence approval.</p></a></div>
+<div class="guide-links"><a href="#case">Try the scenario →</a><a href="#access">Check permissions <span aria-hidden="true">→</span></a><a href="#api">Read the API <span aria-hidden="true">→</span></a></div>
 </section>
-<section id="case" class="guide-split">
-  <div>
-    <small>03 / DECISION</small>
-    <h2>The evidence needs another look.</h2>
-    <p id="situation">An assigned reviewer finds that the evidence refers to an older revision. The control owner needs a reason and a deadline. Which decision captures both?</p>
-    <div class="guide-links"><a href="#records">Explore sample records <span aria-hidden="true">→</span></a></div>
-  </div>
-  <div class="guide-panel">
-    <div class="case-tag"><svg aria-hidden="true" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M6 21V8h11M6 14h11M6 21h11"/><circle cx="20" cy="8" r="3"/><circle cx="20" cy="14" r="2"/><circle cx="20" cy="21" r="3"/></svg>Choose one answer</div>
-    <ol class="guide-list" aria-labelledby="situation">
-      <li class="case-option">
-        <div class="case-label"><span class="letter" aria-hidden="true">A</span> <bdi dir="auto">Return the evidence with a reason</bdi></div>
-        <p class="explanation"><strong>Correct.</strong> Set a due date for the corrective action. The owner can then submit a revised reference for review.</p>
-      </li>
-      <li class="case-option">
-        <div class="case-label"><span class="letter" aria-hidden="true">B</span> <bdi dir="auto">Approve the control now</bdi></div>
-        <p class="explanation"><strong>Try another option.</strong> Approval records the reviewer’s decision on this revision. It would leave the outdated reference unresolved.</p>
-      </li>
-      <li class="case-option">
-        <div class="case-label"><span class="letter" aria-hidden="true">C</span> <bdi dir="auto">Paste the entire evidence file</bdi></div>
-        <p class="explanation"><strong>Try another option.</strong> Keep the file in its approved repository. Use an opaque reference without credentials or private content.</p>
-      </li>
-    </ol>
-    <div class="case-feedback" role="status" aria-atomic="true"></div>
-  </div>
+<section class="guide-split" id="case">
+<div><small>03 / Interactive scenario</small>
+<h2>New evidence arrived after the deadline</h2><p>The reviewer returned last quarter’s access list. Inspect the replacement, check the due date and follow the impact of the review decision.</p>
+<div class="ls-gain"><strong>What you save</strong>The team can identify open actions and their owners while keeping a reference to the exact revision reviewed.</div>
+<div class="guide-links"><a href="#records">Explore related records →</a></div></div>
+<div class="ls-calculator" hidden="">
+<div class="ls-toolbar"><b>Quarterly access review</b><button type="button">Reset</button></div>
+<div class="ls-fields"></div><output aria-atomic="true" aria-live="polite"></output>
+<small>This browser exercise uses illustrative data. No changes are saved.</small>
+</div>
+<noscript><a href="#records">View sample data</a></noscript>
 </section>
 <section id="records">
-  <small>04 / SAMPLE DATA</small>
-    <h2>Control review queue</h2>
-  <p>These fictional rows stay in your browser. Filter by status to compare the entries.</p>
-  <div class="records-shell">
-    <div class="record-tools" hidden>
-      <label>Show <select id="record-status">
-        <option value="all">All records</option>
-        <option value="0">Returned</option>
-        <option value="1">Pending</option>
-        <option value="2">Approved</option>
-      </select></label>
-      <output id="record-count" for="record-status" aria-live="polite"></output>
-    </div>
-    <table aria-label="Control review queue">
-      <thead><tr><th scope="col">Control</th><th scope="col">Evidence</th><th scope="col">Status</th></tr></thead>
-      <tbody>
-        <tr data-group="0"><th scope="row">Quarterly access</th><td><bdi>EV-007</bdi></td><td><span class="status-pill">Returned</span></td></tr>
-        <tr data-group="1"><th scope="row">Backup review</th><td><bdi>EV-008</bdi></td><td><span class="status-pill">Pending</span></td></tr>
-        <tr data-group="1"><th scope="row">Supplier access</th><td><bdi>EV-009</bdi></td><td><span class="status-pill">Pending</span></td></tr>
-        <tr data-group="2"><th scope="row">Asset register</th><td><bdi>EV-010</bdi></td><td><span class="status-pill">Approved</span></td></tr>
-      </tbody>
-    </table>
-  </div>
-</section>
+<small>04 / SAMPLE DATA</small>
+<h2>Access evidence follow-up</h2>
+<p>Trace AC-07 across two access lists. The reviewer returned the first because it covered the prior quarter. The replacement arrived late and still awaits a decision. These sample records stay in your browser.</p>
+<div class="records-shell">
+<div class="record-tools" hidden="">
+<label>Show <select id="record-status">
+<option value="all">All records</option>
+<option value="0">Returned</option>
+<option value="1">In review</option>
+<option value="2">Approved</option>
+</select></label>
+<output aria-live="polite" for="record-status" id="record-count"></output>
+</div>
+<table aria-label="Access evidence follow-up">
+<thead><tr><th scope="col">Control</th><th scope="col">Evidence and note</th><th scope="col">Decision</th></tr></thead>
+<tbody>
+<tr data-group="0"><th scope="row"><bdi>AC-07</bdi><br/><bdi>User access</bdi></th><td><bdi>v1</bdi><br/><bdi>Prior quarter</bdi></td><td><span class="status-pill">Returned</span></td></tr>
+<tr data-group="1"><th scope="row"><bdi>AC-07</bdi><br/><bdi>User access</bdi></th><td><bdi>v2</bdi><br/><bdi>Received late</bdi></td><td><span class="status-pill">In review</span></td></tr>
+<tr data-group="1"><th scope="row"><bdi>AC-08</bdi><br/><bdi>Admin accounts</bdi></th><td><bdi>v3</bdi><br/><bdi>Updated list</bdi></td><td><span class="status-pill">In review</span></td></tr>
+<tr data-group="0"><th scope="row"><bdi>AC-11</bdi><br/><bdi>Guest access</bdi></th><td><bdi>v1</bdi><br/><bdi>Expiry missing</bdi></td><td><span class="status-pill">Returned</span></td></tr>
+<tr data-group="2"><th scope="row"><bdi>AC-12</bdi><br/><bdi>Access removal</bdi></th><td><bdi>v2</bdi><br/><bdi>Removal log</bdi></td><td><span class="status-pill">Approved</span></td></tr>
+<tr data-group="2"><th scope="row"><bdi>AC-14</bdi><br/><bdi>Service accounts</bdi></th><td><bdi>v1</bdi><br/><bdi>Owner list</bdi></td><td><span class="status-pill">Approved</span></td></tr>
+</tbody>
+</table>
+</div>
+<details class="ls-mini" hidden=""><summary>More to explore · Risk acceptance expiry</summary><figure aria-labelledby="example-title" class="lab" hidden="" id="example">
+<div class="lab-head"><strong id="example-title">Risk acceptance expiry</strong><span class="scene-no">Offline example</span></div>
+<div aria-hidden="true" class="lab-view"></div>
+<figcaption>
+<div aria-labelledby="example-title" class="switch" role="group"></div>
+<output aria-atomic="true" aria-live="polite" class="readout"></output>
+</figcaption>
+</figure></details></section>
 <section id="access">
-  <small>05 / ACCESS</small>
-    <h2>Who can do what?</h2>
-  <p>Open the organization dashboard at <bdi dir="ltr">/shield</bdi>. Check the active unit and role grants together.</p>
-  <ul class="guide-list">
-    <li><h3>Control owner</h3><p>Submit the evidence reference and address the reason for any corrective action.</p><code>Records.View + Manage</code></li>
-    <li><h3>Assigned reviewer</h3><p>Review the submitted revision independently and record a reason when returning evidence.</p><code>Records.View + Manage</code></li>
-  </ul>
-  <div class="guide-links"><a href="docs/en/product/index.html">Read the full permission rules <span aria-hidden="true">→</span></a><a href="docs/en/testing/index.html">Test access boundaries <span aria-hidden="true">→</span></a></div>
+<small>05 / ACCESS</small>
+<h2>Who can do what?</h2>
+<p>Open the organization dashboard at <bdi dir="ltr">/shield</bdi>. Check the active unit and role grants together.</p>
+<ul class="guide-list">
+<li><h3>Control owner</h3><p>Submit the evidence reference and address the reason for any corrective action.</p><code>Records.View + Manage</code></li>
+<li><h3>Assigned reviewer</h3><p>Review the submitted revision independently and record a reason when returning evidence.</p><code>Records.View + Manage</code></li>
+</ul>
+<div class="guide-links"><a href="docs/en/product/index.html">Read the full permission rules <span aria-hidden="true">→</span></a><a href="docs/en/testing/index.html">Test access boundaries <span aria-hidden="true">→</span></a></div>
 </section>
 <section id="architecture"><small>06 / ARCHITECTURE</small><h2>From the browser to storage.</h2><div class="grid">
 <a class="card" href="docs/en/product/index.html"><h3>React · TypeScript</h3><p>Separate workspaces for tenant users and platform administrators.</p></a>
 <a class="card" href="docs/en/architecture/index.html"><h3>ASP.NET Core</h3><p>The server checks tenant scope and user permissions.</p><bdi>/api/v1/shield/records</bdi></a>
 <a class="card" href="docs/en/deployment/index.html"><h3>PostgreSQL</h3><p>Database records and object content use separate stores.</p></a></div></section>
-<section id="api" class="guide-split">
-  <div>
-    <small>07 / API</small>
-    <h2>Read from the application</h2>
-    <p>Read authorized controls and the overdue count. Each page contains at most 20 rows. Apply filters before requesting an export.</p>
-    <div class="guide-links"><a href="docs/en/architecture/index.html">Request lifecycle <span aria-hidden="true">→</span></a><a href="docs/en/product/index.html">API details <span aria-hidden="true">→</span></a></div>
-  </div>
-  <div>
-    <div class="guide-terminal">
-      <div class="bar"><span>HTTP · GET</span><button type="button" class="copy" aria-live="polite" hidden>Copy</button></div>
-      <pre><code>/api/v1/shield/records?page=1</code></pre>
-    </div>
-    <p style="margin-block-start:16px">Use an authenticated session for the selected tenant.</p>
-  </div>
+<section class="guide-split" id="api">
+<div>
+<small>07 / API</small>
+<h2>Read from the application</h2>
+<p>Read authorized controls and the overdue count. Each page contains at most 20 rows. Apply filters before requesting an export.</p>
+<div class="guide-links"><a href="docs/en/architecture/index.html">Request lifecycle <span aria-hidden="true">→</span></a><a href="docs/en/product/index.html">API details <span aria-hidden="true">→</span></a></div>
+</div>
+<div>
+<div class="guide-terminal">
+<div class="bar"><span>HTTP · GET</span><button aria-live="polite" class="copy" hidden="" type="button">Copy</button></div>
+<pre><code>/api/v1/shield/records?page=1</code></pre>
+</div>
+<p style="margin-block-start:16px">Use an authenticated session for the selected tenant.</p>
+</div>
 </section>
 <section id="technology"><small>08 / GHAYLSTACK</small><h2>Technology ecosystem</h2><p>Review tool versions before running the application from source.</p><a class="secondary" href="docs/en/development/index.html">.NET 11 · PostgreSQL 18 · Valkey · RustFS · Docker</a>
 </section>
-<section id="start" class="guide-split">
-  <div>
-    <small>09 / LOCAL SETUP</small>
-    <h2>From ZIP to your first sign-in</h2>
-    <p>Extract the source to a short path. Use a separate test environment with <bdi>.NET SDK 11.0.101</bdi> · <bdi>Node.js 26.14.0</bdi> · <bdi>Docker</bdi> running Linux containers.</p>
-    <p>Choose one launcher in the extracted folder. First startup downloads packages, creates storage and applies migrations. Wait for DbMigrator to finish, then open Dashboard in Aspire.</p>
-    <div class="guide-links"><a href="https://github.com/GhaylStack/ghayl-shield/archive/refs/heads/preview.zip">Download source ZIP <span aria-hidden="true">→</span></a><a href="docs/en/quickstart/index.html">Sign-in and setup guide <span aria-hidden="true">→</span></a></div>
-  </div>
-  <div>
-    <div class="guide-terminal">
-      <div class="bar"><span>Windows · PowerShell</span><button type="button" class="copy" aria-live="polite" hidden>Copy</button></div>
-      <pre><code>.\run-local.cmd -CheckOnly
+<section class="guide-split" id="start">
+<div>
+<small>09 / LOCAL SETUP</small>
+<h2>From ZIP to your first sign-in</h2>
+<p>Extract the source to a short path. Use a separate test environment with <bdi>.NET SDK 11.0.101</bdi> · <bdi>Node.js 26.14.0</bdi> · <bdi>Docker</bdi> running Linux containers.</p>
+<p>Choose one launcher in the extracted folder. First startup downloads packages, creates storage and applies migrations. Wait for DbMigrator to finish, then open Dashboard in Aspire.</p>
+<div class="guide-links"><a href="https://github.com/GhaylStack/ghayl-shield/releases/download/source-2026.12/ghayl-shield-2026.12-source.zip">Download source ZIP <span aria-hidden="true">→</span></a><a href="docs/en/quickstart/index.html">Sign-in and setup guide <span aria-hidden="true">→</span></a></div>
+</div>
+<div>
+<div class="guide-terminal">
+<div class="bar"><span>Windows · PowerShell</span><button aria-live="polite" class="copy" hidden="" type="button">Copy</button></div>
+<pre><code>.\run-local.cmd -CheckOnly
 if ($LASTEXITCODE -eq 0) { .\run-local.cmd }</code></pre>
-    </div>
-    <div class="guide-terminal">
-      <div class="bar"><span>Linux · macOS</span><button type="button" class="copy" aria-live="polite" hidden>Copy</button></div>
-      <pre><code>bash run-local.sh</code></pre>
-    </div>
-  </div>
+</div>
+<div class="guide-terminal">
+<div class="bar"><span>Linux · macOS</span><button aria-live="polite" class="copy" hidden="" type="button">Copy</button></div>
+<pre><code>bash run-local.sh</code></pre>
+</div>
+</div>
 </section>
-<section id="rollout" class="guide-split">
-  <div>
-    <small>10 / DEPLOYMENT</small>
-    <h2>Before using live data</h2>
-    <p>The ZIP contains source code. Review the evidence for your chosen revision and complete the outstanding checks before production use.</p>
-    <div class="guide-links"><a href="docs/en/deployment/index.html">Deployment guide <span aria-hidden="true">→</span></a><a href="https://github.com/GhaylStack/ghayl-shield/blob/preview/RELEASE-CHECKLIST.md">Release checklist <span aria-hidden="true">→</span></a><a href="https://github.com/GhaylStack/ghayl-shield/blob/preview/docs/TEST-EVIDENCE.md">Test evidence <span aria-hidden="true">→</span></a></div>
-  </div>
-  <div class="guide-panel">
-    <div id="review-progress" hidden>
-      <div class="count-line"><label for="review-meter">Your review</label><output id="review-count" aria-live="polite"></output></div>
-      <progress id="review-meter" max="4" value="0"></progress>
-    </div>
-    <ul class="guide-list">
-      <li><label><input type="checkbox" autocomplete="off"><span>Try submitting and reviewing as different people. Verify the revision history and restrict the export to the selected unit.</span></label></li>
-      <li><label><input type="checkbox" autocomplete="off"><span>Rehearse the upgrade and restore the tenant database, objects and keys on an isolated host.</span></label></li>
-      <li><label><input type="checkbox" autocomplete="off"><span>Test the exact build with real roles, screen readers and both supported languages.</span></label></li>
-      <li><label><input type="checkbox" autocomplete="off"><span>Review CI results, configuration and load measurements for the version you will deploy.</span></label></li>
-    </ul>
-    <p class="guide-note">This checklist runs locally. Checking a box records your selection only.</p>
-  </div>
+<section class="guide-split" id="rollout">
+<div>
+<small>10 / DEPLOYMENT</small>
+<h2>Prepare your environment</h2>
+<p>This source edition passed seven isolated checks, including database privileges and a new write after restore. Use this checklist for your own environment before entering live data.</p>
+<div class="guide-links"><a href="docs/en/deployment/index.html">Deployment guide <span aria-hidden="true">→</span></a><a href="https://github.com/GhaylStack/ghayl-shield/releases/tag/source-2026.12">Source release and checksum →</a><a href="https://github.com/GhaylStack/ghayl-shield/pull/8/checks">Test evidence <span aria-hidden="true">→</span></a></div>
+</div>
+<div class="guide-panel">
+<div hidden="" id="review-progress">
+<div class="count-line"><label for="review-meter">Your review</label><output aria-live="polite" id="review-count"></output></div>
+<progress id="review-meter" max="4" value="0"></progress>
+</div>
+<ul class="guide-list">
+<li><label><input autocomplete="off" type="checkbox"/><span>Try submitting and reviewing as different people. Verify the revision history and restrict the export to the selected unit.</span></label></li>
+<li><label><input autocomplete="off" type="checkbox"/><span>Rehearse the upgrade and restore the tenant database, objects and keys on an isolated host.</span></label></li>
+<li><label><input autocomplete="off" type="checkbox"/><span>Test the exact build with real roles, screen readers and both supported languages.</span></label></li>
+<li><label><input autocomplete="off" type="checkbox"/><span>Review CI results, configuration and load measurements for the version you will deploy.</span></label></li>
+</ul>
+<p class="guide-note">This checklist runs locally. Checking a box records your selection only.</p>
+</div>
 </section>
-<section id="questions" class="guide-split">
-  <div>
-    <small>11 / FAQ</small>
-    <h2>Practical questions</h2>
-    <div class="guide-links"><a href="docs/en/known-limitations/index.html">All documented limits <span aria-hidden="true">→</span></a></div>
-  </div>
-  <div>
-    <details><summary>Does an approval certify compliance?</summary><p>Approval records a decision about the evidence examined. Risk acceptance follows a separate process.</p></details>
-    <details><summary>How many controls can I export?</summary><p>Narrow the selection to 2,000 controls or fewer. Review the authorized scope and filters before downloading the CSV.</p></details>
-    <details><summary>Can I try this offline?</summary><p>Extract the source ZIP and open the file below. The browser example uses fictional data. Starting the full application for the first time requires internet access. <bdi dir="ltr">site/index.en.html</bdi></p></details>
-  </div>
+<section class="guide-split" id="questions">
+<div>
+<small>11 / FAQ</small>
+<h2>Practical questions</h2>
+<div class="guide-links"><a href="docs/en/known-limitations/index.html">All documented limits <span aria-hidden="true">→</span></a></div>
+</div>
+<div>
+<details><summary>Does an approval certify compliance?</summary><p>Approval records a decision about the evidence examined. Risk acceptance follows a separate process.</p></details>
+<details><summary>How many controls can I export?</summary><p>Narrow the selection to 2,000 controls or fewer. Review the authorized scope and filters before downloading the CSV.</p></details>
+<details><summary>Can I try this offline?</summary><p>Extract the source ZIP and open the file below. The browser example uses fictional data. Starting the full application for the first time requires internet access. <bdi dir="ltr">site/index.en.html</bdi></p></details>
+</div>
 </section>
-<div id="docs" class="stack-start"><div><strong>Getting started</strong><h2>User and developer handbook</h2><p>Check setup, permissions and operating limits.</p></div><a class="cta" href="docs/en/index.html">Browse the docs →</a></div></main>
-<footer class="stack-foot"><a class="stack-brand" href="https://ghaylstack.github.io/?lang=en"><img alt="" height="29" width="27" src="a/mark.svg"><bdi dir="ltr">GhaylStack</bdi></a><span>Ghayl Shield</span><div class="stack-links"><a href="http://localhost:21450/login?culture=en-US">Local sign-in</a><a href="docs/en/known-limitations/index.html">Limitations</a><a href="https://github.com/GhaylStack/ghayl-shield/tree/preview">GitHub</a></div></footer>
-<dialog id="finder" aria-labelledby="searchTitle"><form method="dialog"><label for="term" id="searchTitle">Search the handbook</label><button>Close</button></form><input id="term" type="search" autocomplete="off"><div id="results" aria-live="polite"></div></dialog>
-<script type="application/json" id="catalog"><!--HANDBOOK_SEARCH--></script><script src="showcase.js"></script><script src="walk.js"></script><script src="example.js"></script><script src="depth.js"></script></body></html>
+<div class="stack-start" id="docs"><div><strong>Getting started</strong><h2>User and developer handbook</h2><p>Check setup, permissions and operating limits.</p></div><a class="cta" href="docs/en/index.html">Browse the docs →</a></div></main>
+<footer class="stack-foot"><a class="stack-brand" href="https://ghaylstack.github.io/?lang=en"><img alt="" height="29" src="a/mark.svg" width="27"/><bdi dir="ltr">GhaylStack</bdi></a><span>Ghayl Shield</span><div class="stack-links"><a href="http://localhost:21450/login?culture=en-US">Local sign-in</a><a href="docs/en/known-limitations/index.html">Limitations</a><a href="https://github.com/GhaylStack/ghayl-shield">GitHub</a></div></footer>
+<dialog aria-labelledby="searchTitle" id="finder"><form method="dialog"><label for="term" id="searchTitle">Search the handbook</label><button>Close</button></form><input autocomplete="off" id="term" type="search"/><div aria-live="polite" id="results"></div></dialog>
+<script id="catalog" type="application/json"><!--HANDBOOK_SEARCH--></script><script src="showcase.js"></script><script src="walk.js"></script><script src="example.js"></script><script src="depth.js"></script><script defer="" src="launch-story.js"></script><script defer="" src="launch-layers.js"></script><script defer="" src="launch-setup.js"></script><script defer="" src="launch-tour.js"></script></body></html>
+
