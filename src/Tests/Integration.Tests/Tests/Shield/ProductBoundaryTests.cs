@@ -552,7 +552,7 @@ public sealed class ProductBoundaryTests(GhaylWebApplicationFactory factory, ITe
         await Send(reviewer, "clearVendor");
         await Send(owner, "authorizeSource", invalid);
         await Send(reviewer, "authorizeSource");
-        byte[] Report(Guid unit) => JsonSerializer.SerializeToUtf8Bytes(new
+        static byte[] Report(Guid unit) => JsonSerializer.SerializeToUtf8Bytes(new
         {
             source = "QA", unitId = unit, control = "P1", reference = "EV-55", capturedAt = DateTimeOffset.UtcNow,
             passed = 3, total = 4

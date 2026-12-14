@@ -22,7 +22,7 @@ public sealed class AssuranceTests
             Source: "QA", Authorization: "REF", Confirmed: true);
         Assert.Null(Rules.Apply(Start(), authorize with { Confirmed = false }, Reviewer, Now));
         var granted = Rules.Apply(Start(), authorize, Reviewer, Now)!;
-        Change Import(string json) => new("C1", 2, "collect", UnitId: Unit,
+        static Change Import(string json) => new("C1", 2, "collect", UnitId: Unit,
             Manifest: Convert.ToBase64String(Encoding.UTF8.GetBytes(json)));
         var json = JsonSerializer.Serialize(new
         {
