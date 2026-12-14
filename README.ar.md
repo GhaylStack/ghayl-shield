@@ -1,5 +1,3 @@
-<p align="center"><a href="README.md" lang="en">English</a></p>
-
 <p align="center">
   <a href="https://ghaylstack.github.io/ghayl-shield/"><img src="branding/showcase/cover-ar.svg" width="100%" alt="غيل شيلد — الحوكمة والمخاطر والضوابط"></a>
 </p>
@@ -8,11 +6,23 @@
 يرفع مالك الضابط مرجع الدليل لمراجعة مستقلة ويتابع أسباب إعادته.</p>
 
 <p align="center" dir="rtl">
-  <a href="https://ghaylstack.github.io/ghayl-shield/#tour"><strong>جرّب الآن</strong></a> &nbsp; · &nbsp;
-  <a href="https://github.com/GhaylStack/ghayl-shield/archive/refs/heads/codex/ghayl-experience.zip"><strong>نزّل المصدر ZIP</strong></a> &nbsp; · &nbsp;
-  <a href="docs/ar/quickstart.md"><strong>دليل التشغيل</strong></a>
-  <br><sub>مثال تفاعلي بلا حساب · نسخة تطوير للتجربة ببيانات وهمية</sub>
+  <a href="https://ghaylstack.github.io/ghayl-shield/#tour"><strong>جرّب غيل شيلد الآن ←</strong></a> ·
+  <a href="https://github.com/GhaylStack/ghayl-shield/archive/refs/heads/preview.zip"><strong>نزّل المصدر ZIP</strong></a> ·
+  <a href="https://ghaylstack.github.io/ghayl-shield/docs/ar/quickstart/"><strong>شغّل التطبيق محليًا ←</strong></a>
 </p>
+
+<p align="center" dir="rtl">
+  <a href="https://ghaylstack.github.io/ghayl-shield/#modules">المميزات</a> ·
+  <a href="https://ghaylstack.github.io/ghayl-shield/#architecture">بنية النظام</a> ·
+  <a href="https://ghaylstack.github.io/ghayl-shield/docs/ar/">دليل المطوّر</a> ·
+  <a href="START-HERE.md">التجربة دون اتصال</a>
+</p>
+
+<p align="center">
+  <a href="https://github.com/GhaylStack/ghayl-shield/actions/workflows/ci.yml"><img alt="اختبارات طلبات المراجعة" src="https://github.com/GhaylStack/ghayl-shield/actions/workflows/ci.yml/badge.svg?event=pull_request"></a>
+</p>
+
+<p align="center"><strong>العربية</strong> · <a href="README.md">English</a> · <a href="RELEASE-CHECKLIST.md">نسخة تطويرية</a></p>
 
 <div dir="rtl" lang="ar">
 
@@ -27,6 +37,10 @@
 </p>
 
 استخدم **لوحة الإدارة** لإعدادات المستأجر و**لوحة المؤسسة** للعمل اليومي. افتح `/shield` بعد تسجيل الدخول.
+
+### جرّب التطبيق في المتصفّح
+
+[افتح المثال](https://ghaylstack.github.io/ghayl-shield/). غيّر تاريخ انتهاء القبول يومًا واحدًا وراقب تصنيف الضابط عند منتصف الليل بتوقيت مسقط. استخدم زر الإعادة للبدء من جديد. تعمل التجربة ببيانات افتراضية دون حساب.
 
 ### أول مهمة بعد التشغيل المحلي
 
@@ -62,7 +76,7 @@
 
 ### 1. جهّز بيئة العمل
 
-فكّ [ملف المصدر](https://github.com/GhaylStack/ghayl-shield/archive/refs/heads/codex/ghayl-experience.zip) في مسار قصير. افتح `site/index.html` لتجربة المثال دون اتصال. لتشغيل التطبيق كاملًا استخدم بيئة تطوير معزولة. ثبّت حزمة تطوير ‎.NET بالإصدار 11.0.101 وNode.js بالإصدار 26.14.0 وشغّل Docker بحاويات لينكس.
+فكّ [ملف المصدر](https://github.com/GhaylStack/ghayl-shield/archive/refs/heads/preview.zip) في مسار قصير. افتح `site/index.html` لتجربة المثال دون اتصال. لتشغيل التطبيق كاملًا استخدم بيئة تطوير معزولة. ثبّت حزمة تطوير ‎.NET بالإصدار 11.0.101 وNode.js بالإصدار 26.14.0 وشغّل Docker بحاويات لينكس.
 
 شغّل Docker أولًا. احتفظ بنسخة احتياطية من البيانات الدائمة والمفاتيح قبل الترقية.
 
@@ -96,7 +110,7 @@ if ($LASTEXITCODE) { throw "Preflight" }
 
 | المهمة | الدليل |
 | --- | --- |
-| البدء وحل المشكلات | [المقدمة](docs/ar/introduction.md) · [التشغيل السريع](docs/ar/quickstart.md) · [دليل ويندوز](docs/WINDOWS-LOCAL.md) |
+| البدء وحل المشكلات | [المقدمة](docs/ar/introduction.md) · [التشغيل السريع](https://ghaylstack.github.io/ghayl-shield/docs/ar/quickstart/) · [دليل ويندوز](docs/WINDOWS-LOCAL.md) |
 | استخدام التطبيق | [دليل الاستخدام](docs/ar/product.md) · [الدليل المنشور](https://ghaylstack.github.io/ghayl-shield/docs/ar/) |
 | التطوير والاختبار | [التطوير](docs/ar/development.md) · [الاختبارات](docs/ar/testing.md) |
 | النشر والاستعادة | [النشر](docs/ar/deployment.md) · [التقدّم](PROGRESS.md) |

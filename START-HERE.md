@@ -1,6 +1,6 @@
 # Ghayl Shield · غيل شيلد
 
-[جرّب في المتصفّح](https://ghaylstack.github.io/ghayl-shield/#tour) · [Try in browser](https://ghaylstack.github.io/ghayl-shield/index.en.html#tour) · [المصدر · Source ZIP](https://github.com/GhaylStack/ghayl-shield/archive/refs/heads/codex/ghayl-experience.zip)
+[جرّب في المتصفّح](https://ghaylstack.github.io/ghayl-shield/#tour) · [Try in browser](https://ghaylstack.github.io/ghayl-shield/index.en.html#tour) · [المصدر · Source ZIP](https://github.com/GhaylStack/ghayl-shield/archive/refs/heads/preview.zip)
 
 ## العربية
 
