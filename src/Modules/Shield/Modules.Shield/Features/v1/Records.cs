@@ -62,6 +62,7 @@ internal static class Records
             (x.Code == x.Risk.PrimaryCode && x.Risk.AcceptedUntil <= today))) ||
             (EF.Functions.JsonContains(x.Payload, reviewer) &&
                 (x.Status == "pending" || EF.Functions.JsonContains(x.Payload, """{"awaitingVerification":true}""") ||
+                    EF.Functions.JsonContains(x.Payload, """{"vendor":{"state":"waiting"}}""") ||
                     (EF.Functions.JsonExists(x.Payload, "requestedUntil") &&
                         !EF.Functions.JsonContains(x.Payload, """{"requestedUntil":null}""")))));
         var assignedCount = await assigned.CountAsync(ct).ConfigureAwait(false);

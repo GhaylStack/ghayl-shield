@@ -37,15 +37,19 @@ internal static class Rules
         bool owner = actor == current.Owner;
         bool reviewer = !owner && actor == current.Reviewer && actor != current.Submitter;
         bool future = change.Due > today;
+        if (change.Action is "map" or "unmap" or "authorizeSource" or "disableSource" or "collect" or
+            "assessVendor" or "clearVendor" or "flagVendor")
+            return Assurance.Apply(current, change, actor, now, owner, reviewer, Valid(change.Text) ? note : null);
         var next = change.Action switch
         {
             "assign" when owner && change.Owner != Guid.Empty && change.Reviewer != Guid.Empty &&
                 change.Owner != change.Reviewer && change.Reviewer != current.Submitter &&
-                change.Reviewer != current.Requester && Valid(note)
+                change.Reviewer != current.Requester && Valid(note) &&
+                !(current.Vendor is { State: "waiting" } vendor && vendor.SubmittedBy == change.Reviewer)
                 => current with { Owner = change.Owner, Reviewer = change.Reviewer, Status = "open",
-                    Evidence = null, EvidenceRevision = null, Submitter = null, AwaitingVerification = false },
+                    Evidence = null, EvidenceRevision = null, Receipt = null, Grant = null, Submitter = null, AwaitingVerification = false },
             "submit" when owner && current.Status is "open" or "returned" && Normalize(note) is not null
-                => current with { Status = "pending", Submitter = actor, Evidence = note, EvidenceRevision = current.Revision + 1,
+                => current with { Status = "pending", Submitter = actor, Evidence = note, Receipt = null, EvidenceRevision = current.Revision + 1,
                     AwaitingVerification = current.TaskDue.HasValue &&
                         ((!current.IndependentPlan && current.ReturnRevision.HasValue) || current.AwaitingVerification) },
             "approve" when reviewer && current.Status == "pending" => current with { Status = "approved", TaskDue = current.IndependentPlan ? current.TaskDue : null,
@@ -58,7 +62,7 @@ internal static class Rules
                     Task = current.IndependentPlan ? current.Task : note, ReturnReason = note,
                     ReturnRevision = current.Revision + 1, AwaitingVerification = current.IndependentPlan && current.AwaitingVerification },
             "renew" when owner && current.Status == "approved" && future
-                => current with { Status = "open", Due = change.Due!.Value, Evidence = null, EvidenceRevision = null, Submitter = null },
+                => current with { Status = "open", Due = change.Due!.Value, Evidence = null, Receipt = null, EvidenceRevision = null, Submitter = null },
             "applicable" or "exclude" when reviewer && Valid(note) => current with { Applicable = change.Action == "applicable", ApplicabilityReason = note },
             "plan" when owner && Valid(note) && current.TaskDue is null && change.Due >= today
                 => current with { TaskDue = change.Due, Task = note, IndependentPlan = true },

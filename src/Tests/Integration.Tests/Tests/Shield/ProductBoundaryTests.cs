@@ -508,6 +508,83 @@ public sealed class ProductBoundaryTests(GhaylWebApplicationFactory factory, ITe
             .GetProperty("evidenceRevision").GetInt32().ShouldBe(verifyPlanFirst ? 7 : 6);
     }
 
+    [Fact]
+    public async Task AuthorizedImportVendorAndLicensedMapStayScopedAndAudited()
+    {
+        using var root = await _auth.CreateRootAdminClientAsync();
+        var tenant = $"ext-{Guid.NewGuid():N}"[..14];
+        using var owner = await ProvisionAsync(root, tenant);
+        var type = await TypeAsync(owner);
+        var unitId = await UnitAsync(owner, type);
+        var elsewhere = await UnitAsync(owner, type);
+        var (client, reviewerId) = await MemberAsync(owner, tenant, true);
+        using var reviewer = client;
+        await GrantAsync(owner, unitId, reviewerId);
+        var (other, outsiderId) = await MemberAsync(owner, tenant, true);
+        using var outsider = other;
+        await GrantAsync(owner, elsewhere, outsiderId);
+        using var create = await owner.PostAsJsonAsync(Route, NewRecord("Review", unitId, reviewerId));
+        create.EnsureSuccessStatusCode();
+        var until = DateOnly.FromDateTime(DateTime.UtcNow.AddDays(10));
+        var version = 1;
+        async Task Send(HttpClient user, string action, HttpStatusCode expected = HttpStatusCode.OK,
+            bool confirmed = true, string? manifest = null)
+        {
+            using var response = await user.PostAsJsonAsync(Route, new
+            {
+                unitId, code = "P1", version, action, text = "Reviewed", framework = "ORG", edition = "V2",
+                requirement = "REQ-1", source = "QA", authorization = "GRANT-7", confirmed,
+                vendor = "SUP-5", exposure = "sensitive", reference = "REQUEST-4", due = until, manifest
+            });
+            response.StatusCode.ShouldBe(expected);
+            if (expected == HttpStatusCode.OK) version++;
+        }
+
+        const HttpStatusCode invalid = HttpStatusCode.UnprocessableEntity;
+        await Send(owner, "map", invalid);
+        await Send(reviewer, "map", invalid, confirmed: false);
+        await Send(reviewer, "map");
+        await Send(reviewer, "map", invalid);
+        await Send(owner, "assessVendor");
+        await Send(owner, "clearVendor", invalid);
+        using var mine = JsonDocument.Parse(await reviewer.GetStringAsync($"{Route}?mine=true"));
+        mine.RootElement.GetProperty("assignedCount").GetInt32().ShouldBe(1);
+        await Send(reviewer, "clearVendor");
+        await Send(owner, "authorizeSource", invalid);
+        await Send(reviewer, "authorizeSource");
+        byte[] Report(Guid unit) => JsonSerializer.SerializeToUtf8Bytes(new
+        {
+            source = "QA", unitId = unit, control = "P1", reference = "EV-55", capturedAt = DateTimeOffset.UtcNow,
+            passed = 3, total = 4
+        });
+        await Send(owner, "collect", invalid, manifest: Convert.ToBase64String(Report(elsewhere)));
+        var bytes = Report(unitId);
+        var payload = Convert.ToBase64String(bytes);
+        await Send(outsider, "collect", HttpStatusCode.Forbidden, manifest: payload);
+        await Send(owner, "collect", manifest: payload);
+        await Send(owner, "approve", invalid);
+        await Send(reviewer, "return");
+        await Send(reviewer, "disableSource");
+        await Send(owner, "collect", invalid, manifest: Convert.ToBase64String(Report(unitId)));
+        await Send(reviewer, "unmap");
+        var query = $"{Route}?unitId={unitId}&code=P1";
+        using var saved = JsonDocument.Parse(await owner.GetStringAsync(query));
+        var row = saved.RootElement.GetProperty("items")[0].GetProperty("data");
+        row.GetProperty("vendor").GetProperty("state").GetString().ShouldBe("cleared");
+        row.GetProperty("mappings").GetArrayLength().ShouldBe(0);
+        var hash = Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(bytes));
+        row.GetProperty("receipt").GetProperty("sha256").GetString().ShouldBe(hash);
+        var audit = await reviewer.GetStringAsync(query + "&before=10");
+        audit.ShouldContain("GRANT-7");
+        audit.ShouldContain(hash);
+        audit.ShouldNotContain(payload);
+        (await outsider.GetStringAsync(query + "&before=10")).ShouldBe("[]");
+        var csv = await owner.GetStringAsync(query + "&export=true");
+        csv.ShouldNotContain(hash);
+        csv.ShouldNotContain("SUP-5");
+        csv.ShouldNotContain("GRANT-7");
+    }
+
     private async Task MeasureScopedReadsAsync(HttpClient reviewer, HttpClient other, Guid unit, Guid otherUnit)
     {
         var wall = System.Diagnostics.Stopwatch.StartNew();
