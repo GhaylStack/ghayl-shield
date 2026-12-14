@@ -1,5 +1,5 @@
 import { useTranslation } from "react-i18next";
-import { useRealtime } from "@/realtime/realtime-context";
+import { useRealtime } from "@/realtime/use-realtime";
 import { cn } from "@/lib/cn";
 
 /**

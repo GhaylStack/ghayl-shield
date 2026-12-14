@@ -1,7 +1,4 @@
-import * as React from "react";
-import { Slot } from "@radix-ui/react-slot";
-import { cva, type VariantProps } from "class-variance-authority";
-import { cn } from "@/lib/cn";
+import { cva } from "class-variance-authority";
 
 /**
  * Button — GhaylShield unified design system.
@@ -17,7 +14,7 @@ import { cn } from "@/lib/cn";
  *   • soft        — primary-soft tinted background.
  *   • saffron     — saffron accent (warm second channel).
  */
-const buttonVariants = cva(
+export const buttonVariants = cva(
   [
     "inline-flex shrink-0 cursor-pointer select-none items-center justify-center gap-2 whitespace-nowrap",
     "rounded-md text-sm font-medium font-sans tracking-tight",
@@ -67,28 +64,3 @@ const buttonVariants = cva(
     },
   },
 );
-
-export interface ButtonProps
-  extends React.ButtonHTMLAttributes<HTMLButtonElement>,
-    VariantProps<typeof buttonVariants> {
-  asChild?: boolean;
-}
-
-export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
-  ({ className, variant, size, asChild = false, ...props }, ref) => {
-    const Comp = asChild ? Slot : "button";
-    return (
-      <Comp
-        data-slot="button"
-        data-variant={variant ?? "default"}
-        data-size={size ?? "default"}
-        className={cn(buttonVariants({ variant, size, className }))}
-        ref={ref}
-        {...props}
-      />
-    );
-  },
-);
-Button.displayName = "Button";
-
-export { buttonVariants };

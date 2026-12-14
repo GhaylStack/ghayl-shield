@@ -6,7 +6,7 @@ import { Link } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { Activity, History, Inbox, Radio, RefreshCw, ScrollText, type LucideIcon } from "lucide-react";
 import i18n from "@/i18n";
-import { useSseEvents, useSseStatus, type SseEvent } from "@/sse/sse-context";
+import { useSseEvents, useSseStatus, type SseEvent } from "@/sse/use-sse";
 import { useAuth } from "@/auth/use-auth";
 import {
   AuditEventType,

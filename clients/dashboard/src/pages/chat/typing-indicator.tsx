@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { useRealtimeEvent } from "@/realtime/realtime-context";
+import { useRealtimeEvent } from "@/realtime/use-realtime";
 import { useUserDisplay } from "@/lib/use-user-display";
 
 /** Auto-clear typing markers after 4s — slightly longer than the hub's 3s throttle. */

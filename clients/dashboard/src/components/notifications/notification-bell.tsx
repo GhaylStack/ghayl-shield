@@ -13,7 +13,7 @@ import {
   type NotificationDto,
 } from "@/api/notifications";
 import { useAuth } from "@/auth/use-auth";
-import { useRealtimeEvent } from "@/realtime/realtime-context";
+import { useRealtimeEvent } from "@/realtime/use-realtime";
 import {
   DropdownMenu,
   DropdownMenuContent,

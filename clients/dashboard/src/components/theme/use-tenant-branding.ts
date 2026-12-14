@@ -2,7 +2,7 @@ import { useLayoutEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useAuth } from "@/auth/use-auth";
 import { DEFAULT_DARK_PALETTE, DEFAULT_LIGHT_PALETTE, getTenantTheme, type PaletteDto } from "@/api/tenants";
-import { useTheme } from "@/components/theme/theme-provider";
+import { useTheme } from "@/components/theme/use-theme";
 import { isPaletteColor, safeBrandAsset } from "@/lib/branding-assets";
 
 export function useTenantTheme() {
