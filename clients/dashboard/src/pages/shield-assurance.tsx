@@ -27,7 +27,7 @@ export function ProvenanceDetails({ data, today }: { data: Provenance; today?: s
       <strong>{t("product.receipt")} · <bdi dir="ltr">#{receipt.revision} · {receipt.reference}</bdi></strong>
       <p>{t("product.source")} · <bdi dir="ltr">{receipt.grant.source}</bdi> · {t("product.authorization")} · <bdi dir="ltr">{receipt.grant.authorization}</bdi></p>
       <p>{t("product.checks")} · <bdi dir="ltr">{receipt.passed} / {receipt.total}</bdi> · <bdi dir="ltr">{receipt.capturedAt}</bdi></p>
-      <p><bdi dir="ltr">SHA-256 · {receipt.sha256}</bdi></p>
+      <p>{t("product.digest")} · <bdi dir="ltr">{receipt.sha256}</bdi></p>
     </div>}
   </div>;
 }

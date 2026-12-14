@@ -228,6 +228,7 @@
   "product.edition": "Edition ID",
   "product.requirement": "Requirement ID",
   "product.source": "Source ID",
+  "product.digest": "SHA-256 digest",
   "product.license": "License reference",
   "product.authorization": "Authorization reference",
   "product.sourceExpired": "Authorization expired",

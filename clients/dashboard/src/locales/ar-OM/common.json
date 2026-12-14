@@ -280,6 +280,7 @@
   "product.edition": "معرّف الإصدار",
   "product.requirement": "معرّف المتطلب",
   "product.source": "معرّف المصدر",
+  "product.digest": "بصمة SHA-256",
   "product.license": "مرجع الترخيص",
   "product.authorization": "مرجع التفويض",
   "product.sourceExpired": "انتهى التفويض",
