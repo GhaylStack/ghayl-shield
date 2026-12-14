@@ -17,9 +17,9 @@ Start Docker in Linux container mode. Open PowerShell in the directory containin
 
 Wait for database migration and demo seeding in Aspire. Open [Admin](http://localhost:5173) for the `root` operator or [Dashboard](http://localhost:5174) for the `acme` workspace and use the development account picker. Press `Ctrl+C` in the launcher to stop.
 
-Use `.\run-local.cmd -Recover -CheckOnly` to check prerequisites without installing packages or starting services. The normal Docker probe times out after 15 seconds. Recovery retries for up to two minutes and leaves Docker startup and context selection to you. With web clients and a PATH of at least 7,500 characters, recovery uses a short tool search path for this launch. If you need custom tools, use a shorter shell PATH that includes them and omit `-Recover`.
+Use `.\run-local.cmd -Recover -CheckOnly` to check prerequisites without installing packages or starting services. The normal Docker probe times out after 15 seconds. Recovery retries for up to two minutes and leaves Docker startup and context selection to you. With web clients and a PATH of at least 7,500 characters, the launcher automatically shortens PATH for its own process and children. Your Windows settings stay unchanged. If you need custom tools, start with a shorter shell PATH that includes them.
 
-للفحص فقط دون تثبيت أو تشغيل، أضف `-CheckOnly`. ينتظر الفحص العادي ١٥ ثانية، ويعيد وضع الاستعادة المحاولة حتى دقيقتين. لا يُشغّل Docker تلقائيًا ولا يغيّر إعداداته. عند طول مسار الأدوات يختصره مؤقتًا لهذا التشغيل دون تعديل إعدادات ويندوز. إذا احتجت أدوات إضافية فاستعمل مسارًا مختصرًا من اختيارك وشغّل المشروع دون `-Recover`.
+للفحص فقط دون تثبيت أو تشغيل، أضف `-CheckOnly`. ينتظر الفحص العادي ١٥ ثانية، ويعيد وضع الاستعادة المحاولة حتى دقيقتين. لا يُشغّل Docker تلقائيًا ولا يغيّر إعداداته. عند تشغيل الواجهات، يختصر المشغّل مسار الأدوات تلقائيًا إذا بلغ ٧٥٠٠ حرف، دون تعديل إعدادات ويندوز. إذا احتجت أدوات إضافية فاستعمل مسارًا أقصر يتضمنها.
 
 ## Start | التشغيل
 
