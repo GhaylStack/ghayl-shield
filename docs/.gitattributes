@@ -1,0 +1,2 @@
+# Handbook metadata and search extracts must match Linux on Windows checkouts.
+*.md text eol=lf
