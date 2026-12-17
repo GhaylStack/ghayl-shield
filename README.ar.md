@@ -21,7 +21,9 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/GhaylStack/ghayl-shield/actions/workflows/ci.yml"><img alt="اختبارات طلبات المراجعة" src="https://github.com/GhaylStack/ghayl-shield/actions/workflows/ci.yml/badge.svg?event=pull_request"></a>
+  <a href="https://github.com/GhaylStack/ghayl-shield/actions/workflows/ci.yml"><img alt="اختبارات المنتج" src="https://github.com/GhaylStack/ghayl-shield/actions/workflows/ci.yml/badge.svg?branch=main"></a>
+  <a href="https://github.com/GhaylStack/ghayl-shield/actions/workflows/compose-acceptance.yml"><img alt="قبول الحاويات" src="https://github.com/GhaylStack/ghayl-shield/actions/workflows/compose-acceptance.yml/badge.svg?event=pull_request"></a>
+  <a href="https://github.com/GhaylStack/ghayl-shield/actions/workflows/pages/pages-build-deployment"><img alt="نشر الصفحات" src="https://github.com/GhaylStack/ghayl-shield/actions/workflows/pages/pages-build-deployment/badge.svg"></a>
 </p>
 
 <p align="center"><strong>العربية</strong> · <a href="README.md">English</a> · <a href="RELEASE-CHECKLIST.md">قائمة الإصدار</a></p>

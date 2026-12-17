@@ -12,7 +12,7 @@
   "unit_project": "Shield.Tests",
   "e2e_test": "tests/shield/records.spec.ts",
   "integration_filter": "FullyQualifiedName~ProductBoundaryTests",
-  "stage": "development-preview",
+  "stage": "released",
   "execution": {
     "model": "gpt-6.3-astra",
     "reasoning_effort": "medium",
