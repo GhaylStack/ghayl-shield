@@ -117,7 +117,13 @@
       if (event.key === "+" || event.key === "=") zoom(true);
       if (event.key === "-" || event.key === "0") zoom(false);
     });
-    dialog.addEventListener("close", () => link.focus({ preventScroll: true }));
+    dialog.addEventListener("close", () => {
+      // Native focus restoration happens before the queued close event.
+      // Never take focus back from the next control or a reopened inspector.
+      if (!dialog.open && (document.activeElement === document.body || dialog.contains(document.activeElement))) {
+        link.focus({ preventScroll: true });
+      }
+    });
     tour.append(dialog);
     link.setAttribute("aria-haspopup", "dialog");
     link.addEventListener("click", event => {
