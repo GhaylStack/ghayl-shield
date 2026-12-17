@@ -29,11 +29,6 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
-      - name: Initialize CodeQL
-        uses: github/codeql-action/init@915412ff23e8b7659517e607487dbeae018f2934
-        with:
-          languages: csharp
-          build-mode: manual
       - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73
         with:
           global-json-file: global.json
@@ -43,14 +38,19 @@ jobs:
         run: |
           version=$(python3 -c 'import xml.etree.ElementTree as ET; print(next(p.attrib["Version"] for p in ET.parse("src/Directory.Packages.props").iter("PackageVersion") if p.get("Include") == "Aspire.Hosting.AppHost"))')
           [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
-          dnx --yes "aspire.cli@$version" -- setup --install-path "$RUNNER_TEMP/aspire"
-          test -d "$RUNNER_TEMP/aspire/bundle/dcp"
-          test -d "$RUNNER_TEMP/aspire/bundle/dashboard"
+          dnx --yes "aspire.cli@$version" -- setup --install-path "$HOME/.aspire"
+          test -d "$HOME/.aspire/bundle/dcp"
+          test -d "$HOME/.aspire/bundle/dashboard"
+      - name: Initialize CodeQL
+        uses: github/codeql-action/init@915412ff23e8b7659517e607487dbeae018f2934
+        with:
+          languages: csharp
+          build-mode: manual
       - name: Build the same solution as Product CI
         run: |
           solution="src/$(jq -er .project product.json).slnx"
           dotnet restore "$solution"
-          dotnet build "$solution" -c Release --no-restore -warnaserror -p:AspireCliBundlePath="$RUNNER_TEMP/aspire/bundle"
+          dotnet build "$solution" -c Release --no-restore -warnaserror -p:AspireCliBundlePath="$HOME/.aspire/bundle"
       - name: Perform CodeQL Analysis
         uses: github/codeql-action/analyze@915412ff23e8b7659517e607487dbeae018f2934
         with:
