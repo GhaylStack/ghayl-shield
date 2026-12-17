@@ -2,7 +2,7 @@ name: Compose acceptance
 on:
   workflow_dispatch:
   pull_request:
-    branches: [preview]
+    branches: [main, preview]
     paths:
       - '.github/scripts/compose-acceptance.py'
       - '.github/scripts/verify-runtime.py'

@@ -190,6 +190,19 @@ try {
     assert.equal(await page.locator(".phone-pan.phone-zoom").count(), 0);
     await page.keyboard.press("Escape");
     await page.waitForFunction(() => document.activeElement === document.querySelector(".phone-preview"));
+    // Moving to the next control before the close event must preserve focus.
+    await phone.press("Enter");
+    const keptFocus = await page.evaluate(async () => {
+      const inspector = document.querySelector("#phone-inspector");
+      const nextControl = document.querySelector(".gs-picker button");
+      if (!inspector.open) throw new Error("Phone inspector did not open");
+      const closed = new Promise(resolve => inspector.addEventListener("close", resolve, { once: true }));
+      inspector.close();
+      nextControl.focus();
+      await closed;
+      return document.activeElement === nextControl;
+    });
+    assert.equal(keptFocus, true);
     const layers = page.locator(".gs-picker button");
     assert.equal(await layers.count(), 4);
     const details = new Set();

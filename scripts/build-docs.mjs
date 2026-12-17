@@ -71,7 +71,7 @@ for (const lang of ["en", "ar"]) {
     renderer.link = function({href,tokens}) {
       const local = href.match(/^([a-z-]+)\.md$/);
       if (local && slugs.includes(local[1])) href = "../" + local[1] + "/index.html";
-      else if (href === "../research/competitors.md") href = repo + "/blob/preview/docs/research/competitors.md";
+      else if (href === "../research/competitors.md") href = repo + "/blob/main/docs/research/competitors.md";
       else if (!href.startsWith("https://")) throw Error("Unsupported link in " + slug + ": " + href);
       return `<a href="${attr(href)}" rel="noopener noreferrer">${this.parser.parseInline(tokens)}</a>`;
     };
@@ -97,7 +97,7 @@ for (const lang of ["en", "ar"]) {
       const index = slugs.indexOf(slug);
       const paging = [["previous",pages[index-1]],["next",pages[index+1]]].map(([dir,p]) => p ? `<a class="${dir}" href="${link(p.slug)}"><small>${t[dir]}</small><strong>${attr(p.title)}</strong></a>` : "").join("");
       content = `<header class="article-header"><p class="eyebrow">${page.section}</p><h1>${attr(page.title)}</h1><div class="article-meta"><span>${Math.ceil(page.text.split(" ").length/(rtl?165:210))} ${t.read}</span></div></header>
-<div class="prose">${page.body}</div><nav class="paging">${paging}</nav><div class="article-tools"><a href="${repo}/blob/preview/docs/${lang}/${slug}.md">${t.source}</a><a href="#top">${t.back}</a></div>`;
+<div class="prose">${page.body}</div><nav class="paging">${paging}</nav><div class="article-tools"><a href="${repo}/blob/main/docs/${lang}/${slug}.md">${t.source}</a><a href="#top">${t.back}</a></div>`;
     } else {
       const cards = [["product","book"],["architecture","layers"],["testing","terminal"],["deployment","shield"]].map(([s,glyph]) => `<a href="${link(s)}">${icon(glyph)}<h2>${attr(article(s).title)}</h2><p>${attr(article(s).description)}</p></a>`).join("");
       const directory = sections.map(row => `<section><h2>${section(row)}</h2><ul>${row[2].map(s=>`<li><a href="${link(s)}">${attr(article(s).title)}</a></li>`).join("")}</ul></section>`).join("");
