@@ -43,3 +43,5 @@ jobs:
               sys.exit(1)
           print("Documentation check passed.")
           PY
+      - name: Verify handbook links, language direction and search coverage
+        run: python3 scripts/check-handbook.py
