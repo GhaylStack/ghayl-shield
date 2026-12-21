@@ -42,7 +42,7 @@ jobs:
           test -d "$HOME/.aspire/bundle/dcp"
           test -d "$HOME/.aspire/bundle/dashboard"
       - name: Initialize CodeQL
-        uses: github/codeql-action/init@915412ff23e8b7659517e607487dbeae018f2934
+        uses: github/codeql-action/init@536ab0cf61cdc964bbc218ac93b5274e7c297b2c
         with:
           languages: csharp
           build-mode: manual
@@ -52,6 +52,6 @@ jobs:
           dotnet restore "$solution"
           dotnet build "$solution" -c Release --no-restore -warnaserror -p:AspireCliBundlePath="$HOME/.aspire/bundle"
       - name: Perform CodeQL Analysis
-        uses: github/codeql-action/analyze@915412ff23e8b7659517e607487dbeae018f2934
+        uses: github/codeql-action/analyze@536ab0cf61cdc964bbc218ac93b5274e7c297b2c
         with:
           category: "/language:csharp"
