@@ -11,7 +11,8 @@ import { SettingsSection } from "@/pages/settings/settings-layout";
  * state until `/api/v1/identity/api-keys` ships.
  */
 export function ApiKeysSettings() {
-  const { t } = useTranslation("settings");
+  const { t, i18n } = useTranslation("settings");
+  const locale = i18n.language.split("-")[0] === "ar" ? "ar" : "en";
   return (
     <div className="space-y-5 ghayl-enter">
       <SettingsSection
@@ -33,7 +34,7 @@ export function ApiKeysSettings() {
             variant="outline"
             onClick={() => {
               window.open(
-                "https://github.com/ghaylshield/dotnet-starter-kit",
+                `https://github.com/GhaylStack/ghayl-shield/blob/main/docs/${locale}/roadmap.md`,
                 "_blank",
                 "noopener,noreferrer",
               );
